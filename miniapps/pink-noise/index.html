@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pink Noise — mChatAI</title>
+<!--
+  Pink Noise (Phase PN, 2026-12-01). The Hub twin of the iPhone applet.
+
+  The noise is drawn in the page (same filters as the app's NoiseGenerator.swift:
+  Kellet pink, leaky-integrated brown, white), written as a 30-second WAV whose
+  ends are crossfaded so the loop has no seam, and played by an <audio> element.
+  An <audio> element, not Web Audio alone, because mobile Safari keeps an audio
+  element playing with the screen locked and shows it on the lock screen.
+  iOS ignores audio.volume, so the level is written into the samples: moving the
+  slider rebuilds the loop.
+
+  The research note mirrors content/sleep-sounds/sleep-sounds.json; keep the two
+  in step. No health claims.
+-->
+<style>
+  :root {
+    --bg: #fbf7f8; --card: #ffffff; --text: #1d1b1e; --muted: #6f6a70;
+    --accent: #e8336d; --accent-soft: rgba(232, 51, 109, 0.12); --line: rgba(0,0,0,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141214; --card: #1e1b1e; --text: #f3eff2; --muted: #a49ea4;
+      --accent: #ff5c8f; --accent-soft: rgba(255, 92, 143, 0.16); --line: rgba(255,255,255,0.1);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center;
+  }
+  main { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 22px; }
+  h1 { font-size: 1.15rem; margin: 0; text-align: center; font-weight: 650; }
+  .play {
+    align-self: center; width: 180px; height: 180px; border-radius: 50%; border: none;
+    background: var(--accent-soft); color: var(--accent); cursor: pointer;
+    display: grid; place-items: center; position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .play:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .play svg { width: 56px; height: 56px; }
+  .play.on::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid var(--accent); opacity: 0.5; animation: ring 2.4s ease-out infinite;
+  }
+  @keyframes ring { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.12); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .play.on::after { animation: none; opacity: 0; } }
+  .status { text-align: center; color: var(--muted); min-height: 1.45em; margin-top: -8px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--line); border-radius: 10px; padding: 2px; }
+  .seg button {
+    border: none; background: transparent; color: var(--text); font: inherit; font-size: 0.92rem;
+    padding: 7px 0; border-radius: 8px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .label { font-weight: 600; font-size: 0.95rem; margin: 0 0 8px; }
+  .hint { color: var(--muted); font-size: 0.82rem; margin: 6px 0 0; }
+  .vol { display: flex; align-items: center; gap: 10px; }
+  .vol input { flex: 1; accent-color: var(--accent); }
+  .vol span { color: var(--muted); font-size: 0.8rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button {
+    border: none; font: inherit; font-weight: 600; font-size: 0.95rem; padding: 8px 16px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); cursor: pointer;
+  }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 0; width: 100%; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; display: flex; justify-content: space-between; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "▾"; color: var(--muted); }
+  details[open] summary::after { content: "▴"; }
+  details p { color: var(--muted); font-size: 0.88rem; margin: 10px 0 0; }
+  a { color: var(--accent); }
+  .app {
+    background: var(--card); border-radius: 14px; padding: 14px 16px; border: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .app p { margin: 0 0 8px; }
+  .app a { font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pink Noise</h1>
+
+  <button class="play" id="play" aria-label="Play pink noise">
+    <svg id="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <div class="status" id="status" aria-live="polite">Equal energy in every octave: softer than white noise, like steady rain.</div>
+
+  <div class="seg" role="group" aria-label="Sound" id="colors">
+    <button data-color="pink" aria-pressed="true">Pink</button>
+    <button data-color="brown" aria-pressed="false">Brown</button>
+    <button data-color="white" aria-pressed="false">White</button>
+  </div>
+
+  <div>
+    <div class="vol">
+      <span aria-hidden="true">quiet</span>
+      <input type="range" id="volume" min="0.05" max="1" step="0.01" value="0.5" aria-label="Noise volume">
+      <span aria-hidden="true">loud</span>
+    </div>
+    <p class="hint">Keep it quiet: just loud enough to cover other sounds.</p>
+  </div>
+
+  <div>
+    <p class="label">Stop after</p>
+    <div class="chips" role="group" aria-label="Stop after" id="timers">
+      <button data-min="30" aria-pressed="false">30m</button>
+      <button data-min="60" aria-pressed="true">1h</button>
+      <button data-min="120" aria-pressed="false">2h</button>
+      <button data-min="0" aria-pressed="false">Never</button>
+    </div>
+  </div>
+
+  <hr>
+
+  <details>
+    <summary>What the research says</summary>
+    <p>Pink noise is a steady hiss with the same energy in every octave, so it sounds softer and deeper than white noise.</p>
+    <p>In 2026, researchers at MIT played very short bursts of pink noise to 14 sleeping volunteers, each burst timed by an EEG to the peak of a slow brain wave. The bursts made the slow waves larger and increased the flow of the fluid that clears waste from the brain. That needs a brain-wave reading in real time. A phone can't do that, and this page doesn't try.</p>
+    <p>Also in 2026, a University of Pennsylvania study of 25 adults found that pink noise played all night cut REM sleep by about 19 minutes a night, and that earplugs protected sleep from outside noise better.</p>
+    <p>So mChatAI makes no claim that pink noise improves sleep. If you like falling asleep to it, keep it quiet; by default it fades out after an hour. Sleep researchers advise against noise machines for babies and toddlers.</p>
+    <p><a href="https://news.mit.edu/2026/pink-noise-burst-may-mean-more-restorative-sleep-0909" target="_blank" rel="noopener">MIT News: pink noise bursts during sleep (Sept 2026)</a><br>
+       <a href="https://www.pennmedicine.org/news/pink-noise-reduces-rem-sleep-and-may-harm-sleep-quality" target="_blank" rel="noopener">Penn Medicine: pink noise reduces REM sleep (Feb 2026)</a></p>
+  </details>
+
+  <div class="app">
+    <p><strong>Fall asleep to a book.</strong> In mChatAI for iPhone, the sleep timer can fade an audiobook or podcast into pink noise, and the book keeps its place.</p>
+    <a href="https://apps.apple.com/us/app/mchatai/id6445939409" target="_blank" rel="noopener">Get mChatAI for iPhone →</a>
+  </div>
+</main>
+
+<audio id="audio" playsinline preload="none"></audio>
+
+<script>
+(() => {
+  "use strict";
+  const SR = 44100;          // samples per second
+  const LOOP_S = 30;         // loop length
+  const XFADE_S = 0.5;       // crossfade that hides the loop point
+  const FADE_OUT_S = 15;     // a gentle end: abrupt silence wakes light sleepers
+  const BLURBS = {
+    pink: "Equal energy in every octave: softer than white noise, like steady rain.",
+    brown: "Weighted lower still, like distant surf or a jet cabin.",
+    white: "Bright and even, like a fan."
+  };
+
+  const audio = document.getElementById("audio");
+  const playBtn = document.getElementById("play");
+  const icon = document.getElementById("icon");
+  const status = document.getElementById("status");
+  const volume = document.getElementById("volume");
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("pinknoise." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("pinknoise." + k, JSON.stringify(v)); } catch {} }
+  };
+
+  let color = store.get("color", "pink");
+  let level = store.get("volume", 0.5);
+  let timerMin = store.get("timer", 60);
+  let stopAt = null;          // ms epoch while counting
+  let fading = false;
+  let loopURL = null, fadeURL = null;
+
+  // --- Sample generation (mirrors NoiseGenerator.swift) -----------------------
+
+  function makeSource(kind) {
+    let s = (Math.random() * 0xffffffff) >>> 0 || 0x9e3779b9;
+    const white = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 2147483648 - 1; };
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, br = 0;
+    return () => {
+      const w = white();
+      if (kind === "white") return w * 0.2;
+      if (kind === "brown") { br = (br + 0.02 * w) / 1.02; return br * 3.5 * 0.35; }
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+      const p = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362; b6 = w * 0.115926;
+      return p * 0.066;
+    };
+  }
+
+  const amp = v => { v = Math.min(Math.max(v, 0), 1); return v * v; };
+
+  /** A seamless loop: the last XFADE_S of extra noise is blended into the start. */
+  function loopSamples(kind) {
+    const n = SR * LOOP_S, f = Math.round(SR * XFADE_S);
+    const next = makeSource(kind);
+    for (let i = 0; i < SR; i++) next();           // settle the filters
+    const raw = new Float32Array(n + f);
+    for (let i = 0; i < n + f; i++) raw[i] = next();
+    const out = raw.subarray(0, n);
+    for (let i = 0; i < f; i++) {
+      const t = i / f;                              // equal power: noise halves are uncorrelated
+      out[i] = raw[i] * Math.sqrt(t) + raw[n + i] * Math.sqrt(1 - t);
+    }
+    return out;
+  }
+
+  function fadeSamples(kind, from) {
+    const n = SR * FADE_OUT_S, next = makeSource(kind);
+    for (let i = 0; i < SR; i++) next();
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const left = 1 - i / n; out[i] = next() * from * left * left; }
+    return out;
+  }
+
+  function wav(samples, gain) {
+    const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const x = Math.max(-1, Math.min(1, samples[i] * gain));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  let cache = { color: null, samples: null };
+  function buildLoop() {
+    if (cache.color !== color) cache = { color, samples: loopSamples(color) };
+    if (loopURL) URL.revokeObjectURL(loopURL);
+    loopURL = wav(cache.samples, amp(level));
+    return loopURL;
+  }
+
+  // --- Transport --------------------------------------------------------------
+
+  const playing = () => !audio.paused && !audio.ended;
+
+  async function play() {
+    fading = false;
+    const at = audio.src === loopURL ? audio.currentTime : 0;
+    audio.loop = true;
+    audio.src = buildLoop();
+    audio.currentTime = at % LOOP_S;
+    try { await audio.play(); } catch { render(); return; }
+    stopAt = timerMin > 0 ? Date.now() + timerMin * 60000 : null;
+    mediaSession();
+    render();
+  }
+
+  function pause() { audio.pause(); stopAt = null; render(); }
+
+  function fadeOutAndStop() {
+    if (fading) return;
+    fading = true; stopAt = null;
+    if (fadeURL) URL.revokeObjectURL(fadeURL);
+    fadeURL = wav(fadeSamples(color, 1), amp(level));
+    audio.loop = false;
+    audio.src = fadeURL;
+    audio.play().catch(() => {});
+    render();
+  }
+
+  audio.addEventListener("ended", () => { if (fading) { fading = false; audio.removeAttribute("src"); audio.load(); render(); } });
+  // timeupdate keeps firing while the screen is locked; intervals may not.
+  audio.addEventListener("timeupdate", () => { if (stopAt && Date.now() >= stopAt) fadeOutAndStop(); });
+  audio.addEventListener("pause", render);
+  audio.addEventListener("play", render);
+
+  /** Rebuild the loop in place (new colour or level) without losing the beat. */
+  function rebuild() {
+    if (!playing() || fading) return;
+    const at = audio.currentTime;
+    audio.src = buildLoop();
+    audio.currentTime = at % LOOP_S;
+    audio.play().catch(() => {});
+  }
+
+  function mediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    const name = color[0].toUpperCase() + color.slice(1) + " noise";
+    navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: "mChatAI", album: "Sleep sounds" });
+    navigator.mediaSession.setActionHandler("play", play);
+    navigator.mediaSession.setActionHandler("pause", pause);
+    navigator.mediaSession.setActionHandler("stop", pause);
+  }
+
+  // --- UI ----------------------------------------------------------------------
+
+  function render() {
+    const on = playing() && !fading;
+    playBtn.classList.toggle("on", on);
+    playBtn.setAttribute("aria-label", (on ? "Pause " : "Play ") + color + " noise");
+    icon.innerHTML = on ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    if (fading) status.textContent = "Fading out…";
+    else if (on && stopAt) status.textContent = "Fades out at " + new Date(stopAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    else if (on) status.textContent = "Plays until you stop it";
+    else status.textContent = BLURBS[color];
+    document.querySelectorAll("#colors button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.color === color)));
+    document.querySelectorAll("#timers button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.min) === timerMin)));
+  }
+
+  playBtn.addEventListener("click", () => (playing() && !fading ? pause() : play()));
+  document.getElementById("colors").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    color = b.dataset.color; store.set("color", color); rebuild(); mediaSession(); render();
+  });
+  document.getElementById("timers").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    timerMin = Number(b.dataset.min); store.set("timer", timerMin);
+    if (playing() && !fading) stopAt = timerMin > 0 ? Date.now() + timerMin * 60000 : null;
+    render();
+  });
+  volume.value = level;
+  volume.addEventListener("change", () => { level = Number(volume.value); store.set("volume", level); rebuild(); });
+
+  setInterval(() => { if (stopAt) render(); }, 30000);
+  render();
+})();
+</script>
+</body>
+</html>
