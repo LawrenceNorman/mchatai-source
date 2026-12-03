@@ -110,7 +110,7 @@
     },
     "codex": {
       "minimum": "0.114.0",
-      "recommended": "0.114.0",
+      "recommended": "0.171.0",
       "npmPackage": "@openai/codex",
       "autoUpgradeWhenBelowMinimum": true,
       "versionCommand": "codex --version",
@@ -350,6 +350,13 @@
       ],
       "resumeFlag": "resume",
       "models": [
+        "gpt-6.2-sol",
+        "gpt-6.2-astra",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6-sol",
+        "gpt-6-luna",
+        "gpt-6-astra",
         "gpt-5.6-sol",
         "gpt-5.6-terra",
         "gpt-5.6-luna",
@@ -357,6 +364,13 @@
         "gpt-5.4",
         "gpt-5.4-mini"
       ],
+      "catalogModels": {
+        "_comment": "mChatAI+ builds the Workbench model picker from the weekly-synced llm-catalog/providers/openai.json: the newest perFamily versions of each family, in this order, by directApiName (-pro and :batch entries have no directApiName and drop out). `models` above is used only while the catalog is cold. Builds before 2026-12-01 (1.08 included) ignore this block and read `models`. GPT-6.2 needs codex 0.171.0+, hence cliVersionPolicy.codex.recommended.",
+        "provider": "openai",
+        "prefix": "gpt-",
+        "families": ["sol", "astra", "terra", "luna"],
+        "perFamily": 2
+      },
       "permissionModes": {
         "default": "on-request",
         "acceptEdits": "on-request",
@@ -375,12 +389,19 @@
       "tuiWorkdirFlag": "--add-dir",
       "resumeFlag": "--conversation",
       "models": [
-        "gemini-3.8-flash-high",
-        "gemini-3.8-flash-low",
-        "gemini-3.1-pro-high",
-        "gemini-3.1-pro-low"
+        "gemini-4-neon-high",
+        "gemini-4-neon-xhigh",
+        "gemini-4-neon-medium",
+        "gemini-4-neon-low",
+        "gemini-4-carbon-medium",
+        "gemini-4-carbon-high",
+        "gemini-4-carbon-low",
+        "gemini-4-hydrogen-high",
+        "gemini-4-hydrogen-xhigh",
+        "gemini-4-hydrogen-medium",
+        "gemini-4-hydrogen-low"
       ],
-      "notes": "Antigravity (`agy`). Builds before 2026-10-01 read transport tui-only and offer it as a Terminal session only; keep it so they do not offer a Structured mode they cannot drive. Builds with AntigravitySessionDriver apply `structured` field by field. models = what `agy models` lists (agy 1.2.14, 2026-10-01), Gemini only: Claude and GPT-OSS through agy need a separate paid Antigravity login. agy needs --add-dir <workdir> to edit the session folder.",
+      "notes": "Antigravity (`agy`). Builds before 2026-10-01 read transport tui-only and offer it as a Terminal session only; keep it so they do not offer a Structured mode they cannot drive. Builds with AntigravitySessionDriver apply `structured` field by field. models = what `agy models` lists, in its order (agy 1.5.23, 2026-12-03), Gemini only, orchestrators left out: Claude and GPT-OSS through agy need a separate paid Antigravity login. The list is served by Antigravity, not the CLI version: on 2026-12-03 agy refused the earlier gemini-3.8-flash-* and gemini-3.1-pro-* ids ('not recognized as a known model'), so re-read `agy models` whenever the menu is touched. No catalogModels here: the -high/-low effort suffixes are Antigravity names the model catalog does not carry. agy needs --add-dir <workdir> to edit the session folder.",
       "structured": {
         "transport": "agy-stream-json",
         "executable": "agy",
@@ -393,7 +414,7 @@
         "workdirFlag": "--add-dir",
         "addDirFlag": "--add-dir",
         "modelFlag": "--model",
-        "defaultModel": "gemini-3.8-flash-high",
+        "defaultModel": "gemini-4-neon-high",
         "permissionModes": {
           "default": "request-review",
           "acceptEdits": "request-review",
