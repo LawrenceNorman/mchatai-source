@@ -50,6 +50,19 @@ If no collection fits, use a different layout instead of a fabricated chart.
 7. Keep `image_prompt` count low — one strong image beats four decorations.
 8. **Pick the layout by the shape of the content.** Two to four numbers that belong together → `stats`; a process someone follows → `steps`; dated events → `timeline`; a single number that IS the point → `bigFact`; a comparison → `twoColumn`; parts of a system and how they connect, a flow with branches, layers → `diagram`. Never put a number in `stats` or a date in `timeline` that the source material does not give you.
 
+## Questions for the room (only when the brief asks for them)
+
+Only when the brief asks for a poll, a quiz, a vote or answers from the audience. Never add one otherwise.
+
+When the deck is published as a web page, a `bullets` slide whose `title` starts with one of these four words becomes a question the audience answers on their phones. Everywhere else it is an ordinary slide, so it must still read well aloud.
+
+- `Poll: <the question>` - `body` is the choices, two to eight, each a few words.
+- `Quiz: <the question>` - `body` is the choices; `notes` must contain `Answer: ` followed by the right choice word for word. The answer never appears in `title` or `body`.
+- `Word cloud: <a question answered in one to three words>` - no `body`.
+- `Scale: <a question answered from 1 to 5>` - `body` is two entries: what 1 means, then what 5 means.
+
+Craft rule 3 does not apply to these titles: the title is the question itself.
+
 ## Diagrams (`diagram` layout)
 
 A `diagram` slide draws boxes, arrows and groups from STRUCTURE — there are no coordinates. Put the diagram in `diagram` as a Mermaid flowchart string, with `title` (one line) and an optional `caption`:

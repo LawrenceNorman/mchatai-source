@@ -39,8 +39,50 @@
   body.presenting { background: #000; }
   body.presenting header, body.presenting .all, body.presenting footer, body.presenting .controls { display: none; }
   body.presenting main { max-width: none; padding: 0; }
-  body.presenting .stage { margin: 0; border-radius: 0; height: 100vh; display: flex; align-items: center; background: #000; box-shadow: none; }
-  body.presenting .stage img { height: 100vh; width: 100%; background: #000; }
+  body.presenting { --pb-h: 56px; }
+  body.presenting .stage { margin: 0; border-radius: 0; height: calc(100vh - var(--pb-h)); display: flex; align-items: center; background: #000; box-shadow: none; }
+  body.presenting .stage img { height: calc(100vh - var(--pb-h)); width: 100%; background: #000; }
+  /* The presenter's bar: back, the next step in words, where you are, full screen (optional), stop. */
+  .presentbar { display: none; }
+  body.presenting .presentbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--pb-h); z-index: 10; align-items: center; gap: 8px;
+                                padding: 0 12px; background: #000; color: #cbd5e1; font-size: 15px; }
+  .presentbar button { min-height: 40px; padding: 6px 14px; background: #1e293b; color: #f1f5f9; border-color: #334155; white-space: nowrap; flex-shrink: 0; }
+  .presentbar button[hidden] { display: none; }
+  .presentbar button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .presentbar button:disabled { opacity: .45; cursor: default; }
+  .presentbar .pb-pos { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+  .presentbar .pb-live { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .presentbar .pb-live b { color: #fff; letter-spacing: .06em; }
+  @media (max-width: 860px) { .presentbar .pb-live { visibility: hidden; } }
+  .live-results .lv-cloud span { cursor: pointer; }
+  /* Live questions: a slide titled "Poll: ...", "Quiz: ...", "Word cloud: ..." or "Scale: ..." (see the script). */
+  .stage { container-type: inline-size; }
+  .live-stage { display: none; position: absolute; inset: 0; background: var(--card); color: var(--text); padding: 4% 4.5%; gap: 4%;
+                font-size: clamp(11px, 2.1vw, 24px); font-size: clamp(11px, 2.15cqw, 46px); line-height: 1.35; }
+  .stage.live-q .live-stage { display: grid; grid-template-columns: minmax(0, 1fr) 21%; }
+  body.presenting .live-stage { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); aspect-ratio: 16 / 9;
+                                width: min(100%, calc((100vh - var(--pb-h)) * 16 / 9));
+                                font-size: clamp(11px, calc(min(100vw, (100vh - var(--pb-h)) * 16 / 9) * .0215), 46px); }
+  .stage.live-q img { visibility: hidden; }
+  .live-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .live-kind { color: var(--muted); font-size: .72em; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .live-prompt { font-size: 1.6em; line-height: 1.15; font-weight: 700; margin: .25em 0 .7em; overflow-wrap: anywhere; }
+  .live-results { flex: 1; min-height: 0; overflow: hidden; }
+  .live-results .lv-cols { height: 7em; }
+  .live-hint { color: var(--muted); font-size: .68em; min-height: 1.4em; margin-top: .5em; }
+  .live-side { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .25em; }
+  .live-side canvas { width: 100% !important; height: auto !important; background: #fff; border-radius: 6%; padding: 4%; }
+  .live-at { color: var(--muted); font-size: .72em; overflow-wrap: anywhere; }
+  .live-code { font-size: 1.55em; font-weight: 800; letter-spacing: .08em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .live-count { color: var(--muted); font-size: .72em; }
+  .livebar { display: none; gap: 8px 12px; align-items: center; justify-content: center; flex-wrap: wrap; margin: -18px 0 30px; color: var(--muted); text-align: center; }
+  .livebar.on { display: flex; }
+  .livebar b { color: var(--fg); letter-spacing: .06em; }
+  .livebar a { color: var(--accent); }
+  .livebar label.board { display: inline-flex; gap: 6px; align-items: center; color: var(--fg); cursor: pointer; }
+  .livebar label.board input { width: 18px; height: 18px; }
+  .livebar .msg { flex-basis: 100%; user-select: text; -webkit-user-select: text; }
+  body.presenting .livebar { display: none; }
 </style>
 </head>
 <body>
@@ -57,6 +99,17 @@
     <span id="pos" aria-live="polite"></span>
     <button id="next" aria-label="Next slide">→</button>
     <button id="present" class="primary">Present</button>
+  </div>
+  <div class="livebar" id="livebar"></div>
+  <div class="presentbar" id="presentbar" role="toolbar" aria-label="Presenter controls">
+    <button id="pb-prev" type="button" aria-label="Previous slide">←</button>
+    <span class="pb-pos" id="pb-pos"></span>
+    <button id="pb-next" class="primary" type="button">Next →</button>
+    <button id="pb-reopen" type="button" aria-label="Reopen answers" title="Let people answer this one again" hidden>Reopen</button>
+    <button id="pb-review" type="button" hidden></button>
+    <span class="pb-live" id="pb-live"></span>
+    <button id="pb-full" type="button">Full screen</button>
+    <button id="pb-stop" type="button" aria-label="Stop presenting" title="Stop presenting (Esc)">Stop</button>
   </div>
   <section class="all" aria-label="Every slide">
 {{SLIDES}}
@@ -76,23 +129,320 @@
       current.src = img.getAttribute('src');
       current.alt = img.getAttribute('alt');
       pos.textContent = (i + 1) + ' / ' + slides.length;
+      onShow();
+      refreshBar();
+    }
+    var onShow = function () {};
+    var advance = function () { show(i + 1); };
+    var liveStep = function () { return ''; };          // the live part names a step that stays on this slide ("Show results")
+    var liveLine = function (node) { node.textContent = ''; };
+    var liveExtras = function () { pb.reopen.hidden = true; pb.review.hidden = true; };
+    function presenting() { return document.body.classList.contains('presenting'); }
+    // While presenting, the deck stops at its ends instead of going round again.
+    function forward() { if (presenting() && !liveStep() && i >= slides.length - 1) return; advance(); }
+    function back() { if (presenting() && i <= 0) return; show(i - 1); }
+
+    var pb = { prev: document.getElementById('pb-prev'), next: document.getElementById('pb-next'), pos: document.getElementById('pb-pos'),
+               live: document.getElementById('pb-live'), full: document.getElementById('pb-full'), stop: document.getElementById('pb-stop'),
+               reopen: document.getElementById('pb-reopen'), review: document.getElementById('pb-review') };
+    var canFull = !!(document.documentElement.requestFullscreen && document.exitFullscreen);   // an iPhone has neither
+    function refreshBar() {
+      pb.pos.textContent = slides.length ? (i + 1) + ' / ' + slides.length : '';
+      pb.prev.disabled = i <= 0;
+      var step = liveStep(), atEnd = i >= slides.length - 1;
+      pb.next.textContent = step ? step + ' →' : (atEnd ? 'Last slide' : 'Next →');
+      pb.next.disabled = !step && atEnd;
+      pb.full.hidden = !canFull;
+      pb.full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+      liveLine(pb.live);
+      liveExtras();
+    }
+    function stopPresenting() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      document.body.classList.remove('presenting');
+      refreshBar();
     }
     document.getElementById('prev').onclick = function () { show(i - 1); };
-    document.getElementById('next').onclick = function () { show(i + 1); };
-    document.getElementById('present').onclick = function () {
-      document.body.classList.add('presenting');
-      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    document.getElementById('next').onclick = function () { advance(); };
+    document.getElementById('present').onclick = function () { document.body.classList.add('presenting'); refreshBar(); };
+    pb.prev.onclick = back;
+    pb.next.onclick = forward;
+    pb.stop.onclick = stopPresenting;
+    pb.full.onclick = function () {
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      else document.documentElement.requestFullscreen().catch(function () {});
     };
-    document.addEventListener('fullscreenchange', function () {
-      if (!document.fullscreenElement) document.body.classList.remove('presenting');
-    });
-    current.onclick = function () { if (document.body.classList.contains('presenting')) show(i + 1); };
+    document.addEventListener('fullscreenchange', refreshBar);   // leaving full screen keeps presenting, in the window
+    current.onclick = function () { if (presenting()) forward(); };
     slides.forEach(function (s, n) { s.querySelector('img').onclick = function () { show(n); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { show(i + 1); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
-      else if (e.key === 'Escape') { document.body.classList.remove('presenting'); }
+      if (e.target && /^(BUTTON|A|INPUT|TEXTAREA|SUMMARY)$/.test(e.target.tagName) && e.key === ' ') return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { forward(); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { back(); e.preventDefault(); }
+      else if (e.key === 'Escape' && !document.fullscreenElement) { stopPresenting(); }   // in full screen, Esc first leaves full screen
     });
+
+    // ── Live questions ────────────────────────────────────────────────────────────────────────
+    // A slide whose title starts "Poll:", "Quiz:", "Word cloud:" or "Scale:" is a question the
+    // room answers on its phones at mchatai.com/join. Its bullets are the choices (2 to 8); a
+    // quiz slide's notes say "Answer: " and the right choice (its words, its letter or its
+    // number); a scale runs 1 to 5 and two bullets name its ends. Nothing happens until the
+    // presenter presses Go live, and only on the published page (mchatai.com adds
+    // window.mChatAI.live there). Everywhere else these are ordinary slides.
+    var bridge = window.mChatAI && window.mChatAI.live;
+    function answerIndex(text, items) {
+      var t = text.replace(/^["'“‘\s]+/, '').toLowerCase();
+      var best = -1;
+      items.forEach(function (item, k) {
+        var o = item.toLowerCase();
+        if (t.indexOf(o) === 0 && (best < 0 || o.length > items[best].length)) best = k;
+      });
+      if (best >= 0) return best;
+      var m = /^([a-h]|[1-8])(?![a-z0-9])/.exec(t);
+      if (!m) return -1;
+      var k = /[a-h]/.test(m[1]) ? m[1].charCodeAt(0) - 97 : Number(m[1]) - 1;
+      return k < items.length ? k : -1;
+    }
+    function question(slide) {
+      var h2 = slide.querySelector('h2');
+      if (!h2) return null;
+      var copy = h2.cloneNode(true), num = copy.querySelector('.n');
+      if (num) num.remove();
+      var m = /^(poll|quiz|word ?cloud|scale)\s*:\s*(\S.*)$/i.exec(copy.textContent.trim());
+      if (!m) return null;
+      var kind = m[1].toLowerCase().replace(/\s+/g, ''), prompt = m[2].trim();
+      var items = Array.prototype.map.call(slide.querySelectorAll('li'), function (li) { return li.textContent.trim(); }).filter(Boolean);
+      if (kind === 'wordcloud') return { type: 'words', prompt: prompt };
+      if (kind === 'scale') {
+        var scale = { type: 'scale', prompt: prompt, min: 1, max: 5 };
+        if (items.length === 2) { scale.lo = items[0]; scale.hi = items[1]; }
+        return scale;
+      }
+      if (items.length < 2 || items.length > 8) return null;
+      if (kind === 'quiz') {
+        var notes = slide.querySelector('details p');
+        var a = notes && /\banswer\s*(?:is|:|=)\s*(.+)/i.exec(notes.textContent);
+        var right = a ? answerIndex(a[1], items) : -1;
+        if (right >= 0) return { type: 'quiz', prompt: prompt, options: items, correct: right, seconds: 60 };
+      }
+      return { type: 'choice', prompt: prompt, options: items };   // a quiz with no answer in its notes is a poll
+    }
+    var qs = [], at = [];                                  // the questions in slide order; at[slide] = its question, or -1
+    slides.forEach(function (s) { var q = question(s); at.push(q ? qs.length : -1); if (q) qs.push(q); });
+
+    if (bridge && qs.length) (function () {
+      var stage = document.querySelector('.stage'), bar = document.getElementById('livebar');
+      var NAMES = { choice: 'Poll', quiz: 'Quiz', words: 'Word cloud', scale: 'Scale', text: 'Question' };
+      var on = false, view = null, stopWatch = null, drawn = '', busy = Promise.resolve(), ui = null, note = '';
+      function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+      function people(n) { return n === 1 ? '1 person is in' : (n || 0) + ' people are in'; }
+      function button(label, primary, action) { var b = el('button', primary ? 'primary' : '', label); b.type = 'button'; b.onclick = action; return b; }
+      function isDark() {
+        var c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().replace('#', '');
+        if (c.length === 3) c = c.replace(/./g, '$&$&');
+        if (!/^[0-9a-f]{6}$/i.test(c)) return true;
+        var v = parseInt(c, 16);
+        return (0.2126 * (v >> 16) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255)) < 140;
+      }
+
+      // The strip under the slide controls: Go live, then who is answering, then the code.
+      function strip(parts, message, link) {
+        bar.textContent = '';
+        parts.forEach(function (p) { bar.appendChild(typeof p === 'string' ? el('span', '', p) : p); });
+        if (message) {
+          var msg = el('span', 'msg', message + ' ');
+          if (link) { var a = el('a', '', link.text); a.href = link.href; a.target = '_blank'; a.rel = 'noopener'; msg.appendChild(a); }
+          bar.appendChild(msg);
+        }
+        bar.classList.add('on');
+      }
+      function idle(message, link) {
+        strip([button('Go live', false, choose), qs.length === 1 ? '1 slide is a live question' : qs.length + ' slides are live questions'], message, link);
+      }
+      // Nobody gives a name unless the presenter ticks the scoreboard (offered only for a deck with a quiz).
+      var board = null;
+      function choose() {
+        var parts = [];
+        if (quizCount) {                                   // before the buttons: either button starts the session
+          var box = el('input'); box.type = 'checkbox'; box.id = 'live-board';
+          board = box;
+          var label = el('label', 'board'); label.appendChild(box); label.appendChild(document.createTextNode(' Quiz scoreboard'));
+          parts.push(label, el('span', '', '·'));
+        }
+        parts.push('Who is answering?', button('Adults', false, function () { begin('open'); }), button('A class', false, function () { begin('class'); }),
+          button('Cancel', false, function () { idle(); }));
+        strip(parts, 'Nobody gives a name. A class gets a stricter word filter. Click a word on the slide to take it off the screen.'
+          + (quizCount ? ' A scoreboard gives everyone a made-up name like “Calm Panda”.' : ''));
+      }
+      function begin(audience) {
+        var scoreboard = !!(board && board.checked);
+        strip(['Starting…']);
+        bridge.start({ title: document.title, audience: audience, questions: qs, scoreboard: scoreboard, signIn: false }).then(run, function (e) {
+          if (e && e.code === 'sign_in_required') idle('Sign in to mchatai.com to run a live session, then press Go live again.', { text: 'Sign in', href: bridge.signInUrl });
+          else idle((e && e.message) || 'That did not work. Try again.');
+        });
+      }
+      function liveStrip() {
+        var room = bridge.session();
+        if (!room) return;
+        var code = el('b', '', room.code);
+        strip(['Live · ' + room.joinAt + ' ·', code, el('span', 'count', view ? people(view.state.participants) : ''), extras.reopen, extras.review, button('End live', false, function () {
+          bridge.end().then(function () { off(''); }, function (e) { off((e && e.message) || ''); });
+        })], note);
+        liveExtras();
+      }
+
+      // Answers closed on this slide (→ pressed too soon, or the slide was clicked): open them again.
+      // Earlier answers stay; anyone who has not answered can. Typed answers waiting for the
+      // presenter's OK are reviewed off the wall, in a small window of the host page.
+      function closedHere() { var s = view && view.state; return !!(on && s && at[i] >= 0 && s.index === at[i] && (s.phase === 'results' || s.phase === 'locked')); }
+      function waitingHere() { var s = view && view.state; return on && s && at[i] >= 0 && s.index === at[i] ? ((view.results || {}).pending || 0) : 0; }
+      function reopen() { step('open'); }
+      function review() {
+        var room = bridge.session();
+        if (room) window.open(location.origin + '/live/?c=' + encodeURIComponent(room.code) + '&remote=1', 'mchatai-live-review', 'width=440,height=760');
+      }
+      var extras = { reopen: button('Reopen answers', false, reopen), review: button('', false, review) };
+      pb.reopen.onclick = reopen;
+      pb.review.onclick = review;
+
+      function build() {
+        ui = { root: el('div', 'live-stage ' + (isDark() ? 'lv-dark' : 'lv-light')), kind: el('div', 'live-kind'), prompt: el('div', 'live-prompt'),
+               results: el('div', 'live-results'), hint: el('div', 'live-hint'), side: el('div', 'live-side'), count: el('div', 'live-count') };
+        var main = el('div', 'live-main');
+        [ui.kind, ui.prompt, ui.results, ui.hint].forEach(function (n) { main.appendChild(n); });
+        var room = bridge.session();
+        ui.side.appendChild(el('div', 'live-at', 'Join at ' + room.joinAt));
+        ui.side.appendChild(el('div', 'live-code', room.code));
+        ui.side.appendChild(ui.count);
+        ui.root.appendChild(main); ui.root.appendChild(ui.side);
+        stage.appendChild(ui.root);
+        bridge.qr(480).then(function (canvas) {
+          canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'QR code for ' + room.joinUrl);
+          ui.side.insertBefore(canvas, ui.side.firstChild);
+        }).catch(function () {});
+      }
+
+      var quizCount = qs.filter(function (x) { return x.type === 'quiz'; }).length;
+      // What → does on this slide before moving on: 'reveal', 'scores' or ''. The scoreboard comes after
+      // the last live slide, and only when someone has points: an empty board says nothing useful.
+      function pendingStep() {
+        var s = view && view.state;
+        if (!on || !s || at[i] < 0 || s.index !== at[i]) return '';
+        if (s.phase === 'open' || s.phase === 'locked') return 'reveal';
+        if (s.phase === 'results' && s.scoreboard && at[i] === qs.length - 1 && (view.scores || []).length) return 'scores';
+        return '';
+      }
+      function draw() {
+        refreshBar();
+        var count = bar.querySelector('.count');
+        if (count && view) count.textContent = people(view.state.participants);
+        if (!on || !view) return;
+        var s = view.state, q = at[i];
+        if (q < 0 || s.index !== q || !s.question) return;
+        var r = view.results || {};
+        var key = JSON.stringify([s.phase, s.index, r, view.scores || null, s.participants]);
+        if (key === drawn) return;
+        drawn = key;
+        ui.kind.textContent = s.phase === 'scores' ? (quizCount === 1 ? 'After 1 quiz question' : 'After ' + quizCount + ' quiz questions')
+          : NAMES[s.question.type] + ' · ' + (r.n === 1 ? '1 answer' : (r.n || 0) + ' answers')
+          + (s.phase === 'results' || s.phase === 'locked' ? ' · answers closed' : '')
+          + (r.pending ? ' · ' + r.pending + ' waiting for your OK' : '');
+        ui.prompt.textContent = s.phase === 'scores' ? 'Scoreboard' : s.question.prompt;
+        ui.count.textContent = people(s.participants);
+        var next = pendingStep();
+        ui.hint.textContent = next === 'reveal' ? '→ shows the results on every phone' : (next === 'scores' ? '→ shows the scoreboard' : '');
+        var question = s.question;
+        bridge.render(ui.results, view).then(function () {
+          if (question.type !== 'words') return;
+          Array.prototype.forEach.call(ui.results.querySelectorAll('.lv-cloud span'), function (span) {
+            span.title = 'Click to take it off the screen';
+            span.onclick = function (e) {
+              e.stopPropagation();
+              var word = span.textContent;
+              if (confirm('Take “' + word + '” off the screen? It goes from every phone too.')) {
+                busy = busy.then(function () { return bridge.control('removeWord', { qid: question.id, word: word }); }).then(refresh).catch(failed);
+              }
+            };
+          });
+        }).catch(function () {});
+      }
+      function failed(e) { note = (e && e.message) || ''; if (on && bridge.session()) liveStrip(); }
+      function refresh() { return bridge.view().then(function (v) { view = v; draw(); }); }
+      function step(action) { busy = busy.then(function () { return bridge.control(action); }).then(refresh).catch(failed); }
+
+      // Called on every slide change. It reads where the presenter is when its turn comes, so quick
+      // flipping through slides settles on the right question.
+      function sync() {
+        var q = on ? at[i] : -1;
+        stage.classList.toggle('live-q', q >= 0);
+        if (!on) return;
+        if (q >= 0) { drawn = ''; ui.prompt.textContent = qs[q].prompt; ui.kind.textContent = NAMES[qs[q].type]; ui.hint.textContent = ''; ui.results.textContent = ''; }
+        busy = busy.then(function () { return bridge.view(); }).then(function (v) {
+          view = v;
+          var now = at[i], s = v.state;
+          if (now >= 0 && (s.index !== now || s.phase === 'lobby')) return bridge.control('open', { index: now });
+          // Back on a question that closed when the presenter passed over it: open it again. Answers
+          // already sent stay. A quiz whose answer the phones have seen stays closed.
+          if (now >= 0 && (s.phase === 'results' || s.phase === 'locked') && qs[now].type !== 'quiz') return bridge.control('open', { index: now });
+          if (now < 0 && s.phase === 'open') return bridge.control('reveal');     // moved on: the phones see how the room answered
+          return null;
+        }).then(function (changed) { return changed ? refresh() : draw(); }).catch(failed);
+      }
+
+      function run() {
+        on = true; note = '';
+        if (!ui) build();
+        liveStrip();
+        if (stopWatch) stopWatch();
+        stopWatch = bridge.watch(function (v) {
+          if (v) { view = v; draw(); }
+          else if (!bridge.session()) off('The live session has ended.');
+        }, 1200);
+        onShow = sync;
+        advance = function () {
+          var next = pendingStep();
+          if (next) return step(next);
+          show(i + 1);
+        };
+        liveStep = function () { var next = pendingStep(); return next === 'reveal' ? 'Show results' : (next === 'scores' ? 'Show scoreboard' : ''); };
+        liveExtras = function () {
+          var closed = closedHere(), waiting = waitingHere();
+          var label = waiting === 1 ? 'Review 1 typed answer' : 'Review ' + waiting + ' typed answers';
+          pb.reopen.hidden = extras.reopen.hidden = !closed;
+          pb.review.hidden = extras.review.hidden = !waiting;
+          extras.review.textContent = label;
+          pb.review.textContent = 'Review (' + waiting + ')';
+          pb.review.setAttribute('aria-label', label);
+        };
+        liveLine = function (node) {
+          var room = on && bridge.session();
+          node.textContent = '';
+          if (!room) return;
+          node.appendChild(document.createTextNode('Join at ' + room.joinAt + ' · '));
+          node.appendChild(el('b', '', room.code));
+          if (view) node.appendChild(document.createTextNode(' · ' + people(view.state.participants)));
+        };
+        sync();
+      }
+      function off(message) {
+        on = false; view = null; drawn = '';
+        if (stopWatch) stopWatch();
+        stopWatch = null;
+        try { bridge.leave(); } catch (e) { /* already gone */ }
+        if (ui) { ui.root.remove(); ui = null; }
+        stage.classList.remove('live-q');
+        onShow = function () {};
+        advance = function () { show(i + 1); };
+        liveStep = function () { return ''; };
+        liveLine = function (node) { node.textContent = ''; };
+        liveExtras = function () { pb.reopen.hidden = true; pb.review.hidden = true; };
+        refreshBar();
+        idle(message);
+      }
+
+      if (bridge.session()) run(); else idle();
+    })();
     show(0);
   })();
 </script>

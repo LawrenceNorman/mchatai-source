@@ -1971,6 +1971,57 @@
       ]
     },
     {
+      "id": "ui.live-room",
+      "name": "LiveRoom",
+      "category": "ui",
+      "path": "ui/LiveRoom.js",
+      "exports": [
+        "LiveRoom",
+        "liveRoomWinner"
+      ],
+      "status": "ready",
+      "summary": "Live audience sessions: the page shows a join code and QR, people answer on their phones at mchatai.com/join with no app or account. start, ask (poll, quiz, word cloud, scale), vote so the room picks the next move, renderJoinCard, renderResults, mount. No-op safe (null) without the window.mChatAI.live bridge.",
+      "dependencies": [],
+      "tags": [
+        "ui",
+        "live",
+        "audience",
+        "poll",
+        "vote",
+        "quiz",
+        "word-cloud",
+        "classroom",
+        "presentation",
+        "join-code",
+        "qr",
+        "bridge-aware"
+      ],
+      "contracts": {
+        "static": [
+          "LiveRoom.start({ title, audience: 'class'|'open', questions? }) -> Promise<{ code, joinUrl, joinAt } | null>",
+          "LiveRoom.ask(question) -> Promise<{ qid, index } | null>",
+          "LiveRoom.vote(prompt, options, { seconds?, onTick? }) -> Promise<{ winner, tie, counts, total } | null>",
+          "LiveRoom.renderJoinCard(host, options?) -> DOM node | null",
+          "LiveRoom.renderResults(host, question, results, options?) -> DOM node | null",
+          "LiveRoom.mount(host, { title, audience, questions }) -> { stop() } | null",
+          "LiveRoom.watch(callback) -> stop function",
+          "LiveRoom.close() / reveal() / showScores() / next() / end() -> Promise",
+          "LiveRoom.isAvailable() -> boolean",
+          "liveRoomWinner(counts) -> { winner, tie, total }"
+        ],
+        "bridge": "window.mChatAI.live.start/ask/control/view/watch/end/session/qr"
+      },
+      "goodFits": [
+        "classroom-games",
+        "audience-polls",
+        "trivia",
+        "quiz-night",
+        "interactive-presentations",
+        "choose-the-next-move",
+        "workshops"
+      ]
+    },
+    {
       "id": "ui.cloud-ai-toggle",
       "name": "CloudAIToggle",
       "category": "ui",
