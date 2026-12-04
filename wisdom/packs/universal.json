@@ -1,6 +1,6 @@
 {
  "packID": "universal",
- "version": 29,
+ "version": 31,
  "displayName": "Universal Guidelines",
  "description": "Rules that apply to ALL generated apps regardless of category.",
  "categories": [
@@ -612,13 +612,51 @@
   },
   {
    "id": "u-host-header-keep-corner-clear",
-   "rule": "Reserve the TOP-RIGHT corner of the viewport (approximately 200x60 CSS pixels) as EMPTY space. The mchatai.com serve layer (serveUserProject) auto-injects four chrome pills there after publish: Hub (right:8px), Trophy (right:46px), Feedback (right:84px), Sign-in (right:122px) at top:8px. If the generated artifact places a HUD title, hand counter, phase indicator, score badge, or any other persistent element in that area, it will be overlapped by injected chrome. Do NOT use `position:fixed` or `position:absolute` with `top:0; right:0` for any critical UI. If a HUD spans the full top, use a 3-column grid (`grid-template-columns:1fr auto 1fr`) with content on left + center and an empty right column, OR add `padding-right: 200px` to leave room.",
-   "why": "Every published hub mini-app gets the same top-right pill strip injected at serve time. Artifacts that place their own UI in this corner end up with overlapping chrome that obscures both the artifact and the platform controls. User reported 2026-05-18 after a Hearts build where the Phase indicator landed in the top-right and collided with the (would-be) Trophy pill area.",
+   "rule": "Keep the TOP-RIGHT corner of the viewport (about 160x48 CSS px) free of anything a player must read or press, and give the platform its slot there: the last child of the top bar is an empty <div data-mchatai-host-slot></div> (u-host-slot). The mchatai.com /u/ serve layer still floats its Hub, Trophy and Feedback icons at top:8px from right:8px; inside mChatAI the trophy mounts into the slot. Do NOT use `position:fixed` or `position:absolute` with `top:0; right:0` for any critical UI. If a HUD spans the full top, end it with the slot, or use a 3-column grid (`grid-template-columns:1fr auto 1fr`) with the slot in the right column.",
+   "why": "Every published hub mini-app gets the same top-right pill strip injected at serve time. Artifacts that place their own UI in this corner end up with overlapping chrome that obscures both the artifact and the platform controls. User reported 2026-05-18 after a Hearts build where the Phase indicator landed in the top-right and collided with the (would-be) Trophy pill area. 2026-12-04: Gatebreak's HUD chips ran to the right edge and the trophy covered them; Fast Forward's header ended in its ♪ and ? buttons, which the trophy covered, so its sound switch could not be found. A named slot is something a builder can place and a check can find.",
    "severity": "high",
    "appliesTo": "all",
    "examples": [
     "HUD using `display:flex; justify-content:space-between` with 2 children pushes the second child to the top-right corner — instead use `display:grid; grid-template-columns:1fr auto 1fr` to keep content centered with empty right column.",
     "BAD: <div style=\"position:fixed; top:10px; right:10px\">Score: 42</div>"
+   ]
+  },
+  {
+   "id": "u-host-slot",
+   "rule": "Leave the host a SLOT: end the top bar of every screen with an empty <div data-mchatai-host-slot></div> — a flex item at least 40px wide and 36px tall, never display:none, not even while empty. The platform mounts its own small icon buttons INSIDE it (the leaderboard trophy; a speaker button when a screen shows no sound control of its own) instead of floating them over the game. A screen with no top bar (a title or finale over full-bleed art) gets a small fixed bar at the top right holding the game's own sound button and the slot. Several screens may each carry a slot: the visible one is used. Never draw your own trophy or leaderboard button (lb-007).",
+   "why": "Region-only reservation ('keep 200x60 empty') was ignored in practice: a builder lays a HUD across the full width and the corner fills. On 2026-12-04 the host's 'Leaderboard' pill covered Gatebreak's HUD and Fast Forward's ♪ and ? header buttons, so in neither game could Lawrence find how to turn the sound off. The host strip (harness/host-strip) mounts into the slot; a page without one gets the strip in a spot that covers nothing, which may be somewhere odd.",
+   "severity": "high",
+   "appliesTo": "all",
+   "examples": [
+    "GOOD: <header class=\"hud\"><button id=\"home\">⌂</button><div class=\"mid\">Wave 3</div><button class=\"snd\" aria-label=\"Sound on\">♪</button><div data-mchatai-host-slot></div></header>",
+    "GOOD (title over art): <div style=\"position:fixed;top:8px;right:8px;display:flex;gap:6px\"><button class=\"snd\" aria-label=\"Sound on\">♪</button><div data-mchatai-host-slot></div></div>",
+    "BAD: .slot:empty{display:none} — an empty slot that is not displayed cannot be found.",
+    "BAD: a fixed 'Leaderboard' or 🏆 button of the game's own."
+   ]
+  },
+  {
+   "id": "u-audio-quiet-at-rest",
+   "rule": "Background sound never plays at rest. A short synthesized effect tied to an action is fine. A LOOPING or continuous sound — an ambient bed (looping filtered noise, wind, room tone), a drone, music, birdsong on a timer — is either left out or plays only while the player plays: raise it over about 0.6 s on a tap, key or wheel; hold it 5 s after the last input; fade it over about 1.5 s; go quiet when the page is hidden (visibilitychange). Never start one on page load or on the title screen. Music, if offered, is its own toggle and starts OFF. An app whose point IS the sound (sleep sounds, a metronome, a music toy) declares <meta name=\"mchatai-audio\" content=\"continuous\"> and is exempt.",
+   "why": "On 2026-12-04 Lawrence demoed Fast Forward and its looping wind bed whooshed under everything he said: 'something that makes you want to shut the game down instead of hanging out in a view'. Gatebreak carried the identical bed, because cli-project-context rule 16 asked every game for 'an ambient soundscape' (removed the same day). Generated beds are not good enough to earn constant airtime. The install gate (harness/gates rule audio-calm) now fades looping sources in games 5 s after the last input as a floor; build it right so the floor never acts.",
+   "severity": "high",
+   "appliesTo": "all",
+   "examples": [
+    "GOOD: bed -> a gate GainNode that starts at 0; pointerdown/keydown: lastInput = now, ramp the gate to 1 over 0.6 s; every 250 ms: if now - lastInput > 5000 or document.hidden, ramp it to 0 over 1.5 s.",
+    "BAD: startAmbient() on the first tap, looping a noise buffer at constant gain forever.",
+    "BAD: setInterval(birdChirp, 4000) running while the player reads a card."
+   ]
+  },
+  {
+   "id": "u-audio-off-switch-every-screen",
+   "rule": "Every screen a player can reach (title, intro or act, play, pause, finale, help) shows a way to turn the sound off: a speaker button in that screen's bar, or, when the bar is full, a ⚙ that opens a panel whose first item is the sound switch (mark that ⚙ data-mchatai-sound-control). Label it so it can be found: an aria-label with the word Sound or Mute, or a ♪ / 🔊 / 🔇 glyph. Every sound button on every screen shows the same state; the choice is kept in localStorage; nothing the host adds may sit on top of it (u-host-slot). At least 44x44 px on a phone. The OFF state shows the same sound icon crossed out (🔇, or the music note with a slash or a small circled ✕ badge); never a bare ✕ or × on its own, which reads as Close beside the other header buttons.",
+   "why": "On 2026-12-04 Lawrence could not find how to turn Fast Forward's sound off: its ♪ lived only in the in-game header (none on the title, act or finale screens) and the leaderboard pill covered it there. Gatebreak's Sound button sat at the end of an actions row that ran off the screen. The install gate adds a host speaker button on any screen without a sound control, but that is the floor. Fast Forward v11 swapped its ♪ for a bare ✕ when muted; beside ? and the trophy Lawrence read it as broken: \"It should have a music icon with an x circle over it.\"",
+   "severity": "high",
+   "appliesTo": "all",
+   "examples": [
+    "GOOD: header … <button class=\"snd\" aria-label=\"Sound on\">♪</button><div data-mchatai-host-slot></div>; the title/finale bar carries a second .snd; one setSound() updates every .snd.",
+    "GOOD: <button data-mchatai-sound-control aria-label=\"Settings\">⚙</button> opening a panel: Sound [on/off], Music [off].",
+    "BAD: b.textContent = on ? '♪' : '✕' (a lone ✕ looks like Close). GOOD: off = the same note faded with a red circled ✕ badge, or 🔇.",
+    "BAD: the only sound button is inside the play HUD; the title screen has none."
    ]
   },
   {
@@ -796,8 +834,8 @@
    ]
   }
  ],
- "_last_updated": "2026-08-24",
- "lastUpdated": "2026-08-24",
+ "_last_updated": "2026-12-04",
+ "lastUpdated": "2026-12-04",
  "_changeLog": [
   {
    "date": "2026-08-19",

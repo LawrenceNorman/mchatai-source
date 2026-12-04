@@ -1,6 +1,6 @@
 {
   "packID": "leaderboard-games",
-  "version": 4,
+  "version": 5,
   "displayName": "Leaderboard-Ready Mini-Games",
   "description": "Patterns extracted from shipping the v1 hosted high-score service across 10+ games on mchatai.com. Every rule here is rooted in a real bug we shipped + had to fix. Apply when generating ANY web mini-app that should integrate with window.mChatAI.leaderboard.",
   "categories": [
@@ -120,16 +120,16 @@
     },
     {
       "id": "lb-008-mobile-first-pill-stack",
-      "rule": "When designing a game template, leave at least 138px of free space at bottom-right of the viewport. The bridge stacks three pills there: Trophy (bottom:98px), Hub (bottom:58px), Feedback (bottom:18px). Putting game controls in that corner causes the pills to occlude them. D-pad → bottom-center. Action buttons → bottom-left. Restart/New Game → bottom-center above the controls.",
-      "why": "Multiple games shipped with their own bottom-right action buttons that got overlapped by the bridge pill stack. User screenshots 2026-05-11 showed the trophy pill colliding with four-in-a-row's `?` help button (which was top-right, but the principle generalizes).",
+      "rule": "The platform's own icons are no longer stacked at the bottom right (moved to the top right on 2026-05-16, HOST-HEADER). Leave them a home instead: end the top bar of every screen with an empty <div data-mchatai-host-slot></div> (u-host-slot), and keep the viewport's top-right corner (about 160x48 px) free of anything the player must read or press. Bottom-right controls are fine again. D-pad -> bottom-center; action buttons -> bottom-left or bottom-right.",
+      "why": "The 138px bottom-right rule described a pill stack the bridge stopped drawing on 2026-05-16, and nothing named the place the icons did go, so games filled the top-right corner with their HUD. On 2026-12-04 the trophy covered Gatebreak's HUD and Fast Forward's sound and help buttons.",
       "severity": "important",
       "appliesTo": [
         "miniapp",
         "webspa"
       ],
       "examples": [
-        "GOOD: D-pad fixed bottom-center; New Game button just above it (also center); score HUD top-left/top-right corners.",
-        "BAD: 'Restart' button fixed bottom-right at right:16px;bottom:16px; — directly under the Feedback pill"
+        "GOOD: <header>…<button aria-label=\"Sound on\">♪</button><div data-mchatai-host-slot></div></header>",
+        "BAD: a HUD row of chips stretched across the full top edge with no slot, so the trophy lands on the last chip."
       ]
     },
     {
@@ -274,6 +274,6 @@
       ]
     }
   ],
-  "_last_updated": "2026-07-22 — added lb-017 no-client-publish-detection (mislabeled bridge-absence as unpublished)",
+  "_last_updated": "2026-12-04 — lb-008: pills moved to the top right in May; point at the host slot (u-host-slot)",
   "lastUpdated": "2026-07-22"
 }

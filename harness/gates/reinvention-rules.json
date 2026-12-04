@@ -16,6 +16,21 @@
       "note": "Game uses WebAudio; inject the universal first-gesture unlock so a suspended context can't leave it silent (the #1 silent-audio bug  -  the model routinely omits the gesture-unlock even when wisdom se-003 demands it)."
     },
     {
+      "id": "audio-calm",
+      "kind": "audioCalm",
+      "correction": "injectAudioUnlock",
+      "_note_correction": "injectAudioUnlock is the runner's generic 'inject snippetPath at the top of <head>' correction (BespokeReinventionAuditor); the name predates a second snippet. No Swift change needed.",
+      "snippetPath": "harness/gates/audio-calm-snippet.js",
+      "gate": "audio-calm",
+      "requireAllOf": [
+        ["new AudioContext", "webkitAudioContext", "createOscillator", "new AudioManager", "new AudioManager3D", "new Audio(", "<audio"],
+        ["game over", "gameover", "game-over", "you win", "you won", "you lose", "you lost", "mchatai-leaderboard-mode", "high score", "highscore", "final score", "score", "play again", "new game", "you died", "victory", "defeat", "level complete", "you crashed", "respawn"]
+      ],
+      "_note_games_only": "Group 2 keeps this to GAMES: an app whose point is the sound (pink-noise sleep sounds, a synth, a metronome) must never have its loop faded or a speaker button added. 'level' and 'wave' are NOT game words here: pink-noise says both. Such an app may also opt out at runtime with <meta name=\"mchatai-audio\" content=\"continuous\">; Tone.js pages are exempt at runtime.",
+      "skipIfAny": ["__mchataiAudioCalm"],
+      "note": "Game makes sound: inject the audio floor (Lawrence 2026-12-04, Fast Forward demo + Gatebreak). A master mute; a speaker button in the host strip when the screen shows no sound control of the game's own; looping background sound only while the player plays (up on a tap/key, held 5 s, 1.5 s fade). One-shot effects untouched. Wisdom u-audio-* asks the builder for the same; this is the deterministic floor."
+    },
+    {
       "id": "bespoke-localstorage-leaderboard",
       "kind": "bespokeLeaderboard",
       "correction": "flag",

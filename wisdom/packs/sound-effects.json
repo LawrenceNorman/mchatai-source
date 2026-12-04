@@ -1,6 +1,6 @@
 {
   "packID": "sound-effects",
-  "version": 1,
+  "version": 2,
   "displayName": "Game Sound Effects (built-in AudioManager Lego)",
   "description": "How a generated web mini-app should add SOUND EFFECTS: reuse the built-in, dependency-free AudioManager Lego (pure WebAudio synthesis, zero .mp3/.wav, offline-safe under file://) instead of hand-rolling a bespoke oscillator setup from scratch. 2D games use resources/AudioManager.js; 3D games use web-components-3d/effects/audio-manager-3d.js. Music toys (synth / drum machine / sequencer) are a DIFFERENT path: vendored Tone.js (see tone-js pack), never AudioManager.",
   "categories": [
@@ -69,11 +69,13 @@
         "miniapp",
         "webspa"
       ],
-      "severity": "recommended",
-      "rule": "Pair 2D sound with the built-in mute control: `import { MuteToggle } from './web-components/ui/MuteToggle.js'; MuteToggle.mount(document.body, { audio });` It renders a small top-right pill and persists the mute state to localStorage. (3D: use audio.setMuted()/toggleMuted() wired to your own button; the game stays fully playable while muted.)",
-      "why": "Players expect a mute affordance; MuteToggle is a one-liner and persists across sessions so you don't re-implement it.",
+      "severity": "important",
+      "rule": "Pair 2D sound with the built-in mute control, and make it reachable on EVERY screen (u-audio-off-switch-every-screen). Mount it in the game's own top bar, just before the host slot: `import { MuteToggle } from './web-components/ui/MuteToggle.js'; MuteToggle.mount(document.querySelector('#hud'), { audio });` renders an inline speaker button there. Mounted on document.body it renders a small fixed bar at the top right holding the button AND an empty <div data-mchatai-host-slot>, so the platform's trophy sits beside it instead of on top of it (u-host-slot). It persists the mute state to localStorage. (3D: use audio.setMuted()/toggleMuted() wired to your own button; the game stays fully playable while muted.)",
+      "why": "Players expect a mute affordance on every screen. Until 2026-12-04 MuteToggle floated a bare pill at top:12px right:12px, the same corner the platform's trophy and Hub icons use, so the two covered each other.",
       "examples": [
-        "GOOD: MuteToggle.mount(document.body, { audio }) after constructing the AudioManager."
+        "GOOD: MuteToggle.mount(document.querySelector('#hud'), { audio }) with <div data-mchatai-host-slot></div> as the bar's last child.",
+        "GOOD: MuteToggle.mount(document.body, { audio }) on a game with no bar: the fixed top-right bar carries the button and the slot.",
+        "BAD: a mute button only inside the play HUD while the title and finale screens have none."
       ]
     },
     {
@@ -105,6 +107,6 @@
       ]
     }
   ],
-  "_last_updated": "2026-07-10  -  created (Phase LB-SND): route 'add sound' asks to the built-in AudioManager Lego instead of from-scratch WebAudio; iterate-workdir inline fallback (se-005).",
-  "lastUpdated": "2026-07-10"
+  "_last_updated": "2026-12-04  -  se-004: MuteToggle mounts in the bar or a fixed bar that carries the host slot; every screen reaches it.",
+  "lastUpdated": "2026-12-04"
 }

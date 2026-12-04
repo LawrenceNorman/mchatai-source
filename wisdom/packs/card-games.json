@@ -1,6 +1,6 @@
 {
   "packID": "card-games",
-  "version": 11,
+  "version": 12,
   "displayName": "Card Game Guidelines",
   "description": "Quality rules for poker, blackjack, solitaire, and other card games.",
   "categories": [
@@ -428,13 +428,13 @@
     },
     {
       "id": "audio-always-mute-toggle",
-      "rule": "Any game with sound MUST expose a visible, persistent mute toggle in the always-visible UI (not hidden in a settings menu). Default state: unmuted at modest volume (intensity.standard.sfxVolume = 0.65). Mute state MUST persist across app restarts via UserDefaults. Use SF Symbols `speaker.wave.2.fill` (unmuted) / `speaker.slash.fill` (muted). Optional but recommended: bind to keyboard shortcut 'M'. SoundEngine.muted handles the persistence — just observe `sound.muted` for the icon swap.",
+      "rule": "Any game with sound MUST expose a way to turn the sound off on EVERY screen the player can reach (title, play, pause, finale): a speaker button in that screen's bar, or, when the bar has no room, a ⚙ that opens a panel with Sound first (web: mark it data-mchatai-sound-control). See u-audio-off-switch-every-screen. Default state: sound effects unmuted at modest volume (intensity.standard.sfxVolume = 0.65); background music and ambience OFF at rest (u-audio-quiet-at-rest). Mute state MUST persist across app restarts via UserDefaults. Use SF Symbols `speaker.wave.2.fill` (unmuted) / `speaker.slash.fill` (muted). Optional but recommended: bind to keyboard shortcut 'M'. SoundEngine.muted handles the persistence — just observe `sound.muted` for the icon swap.",
       "why": "Universal UX rule. Users tab between games, take calls, share screens. Burying mute deep in a settings menu means the next time they alt-tab in, the SFX surprise everyone in the room. Filed 2026-05-04 alongside SoundEngine ship — incorporated as default behavior in the engine itself but the visible-button is a View-level requirement that can't be enforced by the Lego.",
       "severity": "high",
       "examples": [
         "RIGHT: speaker icon in the bottom controls bar, always visible. Tap → mute persists.",
         "RIGHT: keyboardShortcut(\"m\", modifiers: []) for power-users + .help() tooltip.",
-        "WRONG: mute hidden in a 'Preferences' menu / hamburger / kebab. Surfacing-cost too high."
+        "WRONG: the only mute sits in a Preferences menu reached from the title, or in the play HUD alone so the title and finale screens have none (Fast Forward, 2026-12-04). OK when the bar is full: a ⚙ on every screen whose panel puts Sound first."
       ]
     },
     {
@@ -474,11 +474,11 @@
     },
     {
       "id": "audio-music-fades-not-cuts",
-      "rule": "Background music tracks MUST fade in (1.0–1.5s) and fade out (1.0s) — NEVER hard-cut. Hard cuts are jarring and feel like a glitch. SoundEngine.loop(_:fadeIn:) handles this: `sound.loop(.puzzleAmbient, fadeIn: 1.5)`. Track switches: stopMusic(fadeOut: 0.3) THEN loop(.next, fadeIn: 1.0) — for a clean crossfade-via-stop. App-quit / sheet-dismiss / scene-change: stopMusic(fadeOut: 1.0) before transition. SFX are exempt — they're already short, fade is built into the sound itself.",
+      "rule": "Background music and ambience are OFF at rest (u-audio-quiet-at-rest): they play only while the player plays and fade out 5 s after the last input, never on launch or on the title screen. When a track does play it MUST fade in (1.0–1.5s) and fade out (1.0s) — NEVER hard-cut. Hard cuts are jarring and feel like a glitch. SoundEngine.loop(_:fadeIn:) handles this: `sound.loop(.puzzleAmbient, fadeIn: 1.5)`. Track switches: stopMusic(fadeOut: 0.3) THEN loop(.next, fadeIn: 1.0) — for a clean crossfade-via-stop. App-quit / sheet-dismiss / scene-change: stopMusic(fadeOut: 1.0) before transition. SFX are exempt — they're already short, fade is built into the sound itself.",
       "why": "Universal audio production rule. Hard cuts on long-form audio = listener notices the seam = breaks immersion. Filed 2026-05-04 with SoundEngine ship — the engine enforces fade defaults so hard cuts only happen if a generator explicitly passes 0.",
       "severity": "medium",
       "examples": [
-        "RIGHT: sound.loop(.puzzleAmbient, fadeIn: 1.5) on game start; sound.stopMusic(fadeOut: 1.0) on game-over screen.",
+        "RIGHT: sound.loop(.puzzleAmbient, fadeIn: 1.5) on the player's first move; sound.stopMusic(fadeOut: 1.5) 5 s after the last input and on the game-over screen. WRONG: starting it on launch or the title screen.",
         "WRONG: musicPlayer.play() / musicPlayer.stop() without fade. Listener hears the abrupt cut."
       ]
     },
@@ -731,5 +731,5 @@
       ]
     }
   ],
-  "_last_updated": "2026-11-05"
+  "_last_updated": "2026-12-04 - audio: off switch on every screen, ambience off at rest (u-audio-*)"
 }
