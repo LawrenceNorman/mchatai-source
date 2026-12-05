@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""mchatai-mcp: an MCP server that lets Claude Code, Codex or any MCP client use
+the mChatAI+ app on this Mac (AI Write, Ledger, the Hub, AI Web and every other
+documented applet verb).
+
+    claude mcp add --scope user mchatai -- python3 "<this file>"
+    codex mcp add mchatai -- python3 "<this file>"
+    (or: mchatai mcp install)
+
+It speaks MCP over stdio (JSON-RPC 2.0, one message per line) and forwards each
+tool call to mChatAI+ the same way `portal/bin/mchatai` does: a request file in
+the app's command inbox, or, when that isn't available, the mChatAIShell relay
+on localhost (MCHATAI_TRANSPORT=file|relay forces one). It knows no verbs of
+its own: the tools come from ../mcp-tools.json and ../applet-verbs.json, so
+changing them is a content edit (RULE #1). The app decides what actually runs.
+
+Standard library only, Python 3.9+ (the Mac's own /usr/bin/python3).
+Logs go to stderr; stdout carries the protocol and nothing else.
+"""
+
+import json
+import os
+import random
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+SERVER_VERSION = "1.0.0"
+PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+APP_SCHEME = "com.sevenhillsstudio.mchatai"
+BUNDLE_ID = "com.sevenhillsstudio.mChatAImac"
+
+HOME = os.path.expanduser("~")
+CONTAINER = os.path.join(HOME, "Library/Containers", BUNDLE_ID,
+                         "Data/Library/Application Support/mChatAI")
+TUNNEL_DIR = os.environ.get("TUNNEL_DIR") or os.path.join(CONTAINER, "DebugTunnel")
+SHELL_CONFIG = os.path.join(HOME, "Library/Application Support/mChatAIShell/config.json")
+PORTAL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+_out_lock = threading.Lock()
+
+
+def log(msg):
+    sys.stderr.write("mchatai-mcp: %s\n" % msg)
+    sys.stderr.flush()
+
+
+def load_json(name):
+    try:
+        with open(os.path.join(PORTAL_DIR, name), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        log("could not read %s: %s" % (name, e))
+        return {}
+
+
+CONFIG = load_json("mcp-tools.json")
+VERBS = (load_json("applet-verbs.json").get("applets") or {})
+
+
+def cfg(key, default):
+    value = CONFIG.get(key)
+    return default if value is None else value
+
+
+def verb_entry(applet, verb):
+    entry = (VERBS.get(applet.lower()) or {}).get(verb.lower())
+    if isinstance(entry, dict):
+        return entry
+    # Content-defined verbs (portal/verbs/<applet>/<verb>.json) carry safetyClass.
+    try:
+        with open(os.path.join(PORTAL_DIR, "verbs", applet.lower(), verb.lower() + ".json"),
+                  encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def kind_of(entry):
+    if not entry:
+        return None
+    return entry.get("kind") or entry.get("safetyClass")
+
+
+# --------------------------------------------------------------- transport
+
+def is_app_store_build():
+    for app in ("/Applications/mChatAI.app", os.path.join(HOME, "Applications/mChatAI.app")):
+        if os.path.exists(os.path.join(app, "Contents/_MASReceipt/receipt")):
+            return True
+    return False
+
+
+def app_running():
+    try:
+        return subprocess.run(["/usr/bin/pgrep", "-x", "mChatAI"], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+def relay_settings():
+    try:
+        with open(SHELL_CONFIG, encoding="utf-8") as f:
+            conf = json.load(f)
+    except (OSError, ValueError):
+        return None, None
+    token = conf.get("token")
+    port = conf.get("port") or 8765
+    return token, "http://127.0.0.1:%s" % port
+
+
+def relay_ready():
+    token, base = relay_settings()
+    if not token:
+        return False
+    try:
+        req = urllib.request.Request(base + "/ios-tunnel/status",
+                                     headers={"Authorization": "Bearer " + token})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return bool(json.loads(r.read().decode("utf-8")).get("isReady"))
+    except Exception:
+        return False
+
+
+def pick_transport():
+    forced = os.environ.get("MCHATAI_TRANSPORT")
+    if forced in ("file", "relay"):
+        return forced
+    if os.path.exists(os.path.join(TUNNEL_DIR, "ready")):
+        return "file"
+    if relay_ready():
+        return "relay"
+    return None
+
+
+class NotListening(Exception):
+    pass
+
+
+def not_listening_text():
+    if not app_running():
+        return "mChatAI+ is not running. Ask the user to open it, then try again."
+    if is_app_store_build():
+        return ("This Mac has the App Store version of mChatAI+, which can't take commands from "
+                "other apps yet. The version from mchatai.com can. mchatai_show still works: it "
+                "opens applets and items in the app.")
+    return ("mChatAI+ is running but not listening for commands. Ask the user to turn on "
+            "Settings > Coding Assistant > Allow terminal commands in mChatAI+ (it starts "
+            "listening right away), then try again.")
+
+
+def send(payload, wait_s):
+    transport = pick_transport()
+    if transport is None:
+        raise NotListening(not_listening_text())
+    rid = "mcp-%d-%d" % (int(time.time()), random.randint(10000, 99999))
+    payload = dict(payload)
+    payload["requestID"] = rid
+    session = os.environ.get("MCHATAI_WORKBENCH_SESSION")
+    if session and "workbenchSessionID" not in payload:
+        payload["workbenchSessionID"] = session
+    if transport == "relay":
+        return send_relay(payload, wait_s)
+    return send_file(payload, rid, wait_s)
+
+
+def send_file(payload, rid, wait_s):
+    inbox = os.path.join(TUNNEL_DIR, "inbox")
+    responses = os.path.join(TUNNEL_DIR, "responses")
+    os.makedirs(inbox, exist_ok=True)
+    name = "%s-%s.json" % (time.strftime("%Y%m%d-%H%M%S"), rid)
+    tmp = os.path.join(TUNNEL_DIR, ".mcp-" + name)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f)
+    os.replace(tmp, os.path.join(inbox, name))  # appears whole, never half-written
+    resp = os.path.join(responses, rid + ".json")
+    deadline = time.time() + wait_s
+    while time.time() < deadline:
+        if os.path.exists(resp):
+            for _ in range(10):  # the writer may still be finishing
+                time.sleep(0.15)
+                try:
+                    with open(resp, encoding="utf-8") as f:
+                        return json.load(f)
+                except ValueError:
+                    continue
+            raise RuntimeError("the app's reply could not be read: %s" % resp)
+        time.sleep(0.25)
+    raise TimeoutError("no reply from mChatAI+ after %ds. It may be busy; try again." % wait_s)
+
+
+def send_relay(payload, wait_s):
+    token, base = relay_settings()
+    if not token:
+        raise NotListening("mChatAIShell is not set up on this Mac (no token). " + not_listening_text())
+    payload.setdefault("timeout", wait_s)
+    req = urllib.request.Request(base + "/ios-tunnel/execute", method="POST",
+                                 data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Authorization": "Bearer " + token,
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=wait_s + 15) as r:
+        body = r.read().decode("utf-8")
+    if '"Tunnel response timeout after' in body:
+        raise TimeoutError("no reply from mChatAI+ after %ds. It may be busy; try again." % wait_s)
+    return json.loads(body)
+
+
+# --------------------------------------------------------------- tools
+
+def wait_for(applet, verb):
+    waits = cfg("waitSeconds", {})
+    return int(waits.get("%s.%s" % (applet, verb), waits.get("default", 60)))
+
+
+def clip(text):
+    limit = int(cfg("maxResponseChars", 20000))
+    if len(text) <= limit:
+        return text
+    return (text[:limit] + "\n\n[cut: %d more characters. Ask for less: pass a limit, an "
+            "offset, a narrower query, or one id.]" % (len(text) - limit))
+
+
+def format_reply(reply):
+    status = reply.get("status", "?")
+    parts = ["status: %s" % status]
+    if reply.get("error") and reply.get("error") != reply.get("output"):
+        parts.append("error: %s" % reply["error"])
+    if reply.get("output"):
+        parts.append(str(reply["output"]))
+    warnings = reply.get("warnings")
+    if warnings:
+        parts.append("notes: " + "; ".join(str(w) for w in warnings))
+    result = reply.get("result")
+    if result not in (None, "", {}, []):
+        parts.append(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    return clip("\n".join(parts)), status != "ok"
+
+
+def run_verb(applet, verb, args):
+    entry = verb_entry(applet, verb)
+    dispatch = ((entry or {}).get("example") or {}).get("verb") or verb
+    payload = {"command": "applet", "applet": applet, "verb": dispatch, "args": args or {}}
+    return format_reply(send(payload, wait_for(applet.lower(), verb.lower())))
+
+
+def schema_for(applet, verb, entry):
+    types = cfg("argTypes", {})
+    example = (entry.get("example") or {}).get("args") or {}
+    documented = entry.get("args") if isinstance(entry.get("args"), dict) else {}
+    props = {}
+    for name in list(entry.get("required") or []) + list(entry.get("optional") or []):
+        # The verb's own entry wins: one name can mean different things in two
+        # verbs (editDoc's `restore` is a version id, not a yes/no).
+        own = documented.get(name) if isinstance(documented.get(name), dict) else {}
+        prop = {"type": own.get("type") or types.get(name, "string")}
+        said = []
+        if own.get("description"):
+            said.append(str(own["description"])[:300])
+        if name in example:
+            said.append("e.g. %s" % json.dumps(example[name], ensure_ascii=False)[:120])
+        if said:
+            prop["description"] = " ".join(said)
+        props[name] = prop
+    schema = {"type": "object", "properties": props}
+    if entry.get("required"):
+        schema["required"] = list(entry["required"])
+    return schema
+
+
+def describe(applet, verb, entry):
+    text = entry.get("summary", "")
+    notes = entry.get("notes")
+    if notes:
+        text += " " + notes
+    if len(text) > 1000:
+        text = text[:1000].rsplit(" ", 1)[0] + " …"
+    return "%s (mChatAI+ %s.%s)" % (text, applet, verb)
+
+
+def annotations(applet, kind):
+    return {
+        "readOnlyHint": kind == "read",
+        "destructiveHint": kind in ("modify", "update", "edit", "delete", "dangerous"),
+        "openWorldHint": kind == "external" or applet == "aiweb",
+    }
+
+
+GENERIC_TOOLS = [
+    {
+        "name": "mchatai_show",
+        "description": ("Open something in the mChatAI+ app on this Mac so the user sees it: an applet "
+                        "(applet only), one item in it (applet + the id a tool returned), or a "
+                        "com.sevenhillsstudio.mchatai:// link (also accepts an https://mchatai.com/open/?to= "
+                        "link). Use this instead of pasting app links into a reply. Works with every "
+                        "version of mChatAI+, the App Store one included."),
+        "inputSchema": {"type": "object", "properties": {
+            "applet": {"type": "string", "description": "e.g. \"aiwrite\", \"ledger\", \"aiweb\", \"storymaker\""},
+            "id": {"type": "string", "description": "the item's id, as a tool returned it"},
+            "link": {"type": "string", "description": "a com.sevenhillsstudio.mchatai:// link"}}},
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "mchatai_verbs",
+        "description": ("What mChatAI+ can do beyond the named tools. With no applet: every applet and "
+                        "what it is for. With an applet: its verbs, their arguments and whether each "
+                        "reads or changes things. Then use mchatai_call."),
+        "inputSchema": {"type": "object", "properties": {
+            "applet": {"type": "string", "description": "e.g. \"storymaker\", \"aislides\", \"todo\""}}},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+    {
+        "name": "mchatai_call",
+        "description": ("Run any documented mChatAI+ applet verb that has no tool of its own (see "
+                        "mchatai_verbs). Verbs that publish to the web or delete are refused here; "
+                        "they stay in the app."),
+        "inputSchema": {"type": "object", "properties": {
+            "applet": {"type": "string"},
+            "verb": {"type": "string"},
+            "args": {"type": "object", "description": "the verb's arguments, as mchatai_verbs lists them"}},
+            "required": ["applet", "verb"]},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "mchatai_status",
+        "description": ("Is mChatAI+ running and listening on this Mac, which version, and how this "
+                        "server reaches it. Call it when another mchatai tool says the app can't be reached."),
+        "inputSchema": {"type": "object", "properties": {}},
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+    },
+]
+
+
+def build_tools():
+    tools, routes = [], {}
+    for spec in cfg("tools", []):
+        applet, verb = spec.get("applet", ""), spec.get("verb", "")
+        entry = verb_entry(applet, verb)
+        if not entry:
+            log("mcp-tools.json names %s.%s, which applet-verbs.json does not document; skipped" % (applet, verb))
+            continue
+        name = "%s_%s" % (applet, verb)
+        tools.append({
+            "name": name,
+            "description": describe(applet, verb, entry),
+            "inputSchema": schema_for(applet, verb, entry),
+            "annotations": annotations(applet, kind_of(entry)),
+        })
+        routes[name] = (applet, verb)
+    return tools + GENERIC_TOOLS, routes
+
+
+TOOLS, ROUTES = build_tools()
+
+
+def tool_show(args):
+    link = (args.get("link") or "").strip()
+    if link.startswith("https://mchatai.com/open"):
+        to = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("to", [""])[0]
+        link = to.strip()
+    if not link:
+        applet = (args.get("applet") or "").strip()
+        if not applet:
+            return "Give an applet (and optionally an id), or a link.", True
+        route = cfg("showApplets", {}).get(applet.lower(), applet)
+        item = (args.get("id") or "").strip()
+        if item:
+            link = "%s://product/%s?applet=%s" % (APP_SCHEME, urllib.parse.quote(item, safe=""),
+                                                  urllib.parse.quote(route, safe=""))
+        else:
+            link = "%s://applet/%s" % (APP_SCHEME, urllib.parse.quote(route, safe=""))
+    if not link.startswith(APP_SCHEME + "://"):
+        return "Only %s:// links open here; that one does not." % APP_SCHEME, True
+    done = subprocess.run(["/usr/bin/open", link], capture_output=True, text=True)
+    if done.returncode != 0:
+        return "macOS could not open it (%s). Is mChatAI+ installed?" % done.stderr.strip(), True
+    return "Opened in mChatAI+: %s" % link, False
+
+
+def tool_verbs(args):
+    applet = (args.get("applet") or "").strip().lower()
+    if not applet:
+        lines = []
+        for name, verbs in sorted(VERBS.items()):
+            if isinstance(verbs, dict):
+                names = [v for v, e in verbs.items() if isinstance(e, dict)]
+                lines.append("%s: %d verbs (%s)" % (name, len(names), ", ".join(names[:8]) + (" …" if len(names) > 8 else "")))
+        return "Applets (pass one as `applet` for details):\n" + "\n".join(lines), False
+    verbs = VERBS.get(applet)
+    documented = [(verb, e) for verb, e in verbs.items() if isinstance(e, dict)] if isinstance(verbs, dict) else []
+    try:  # the app's own list says which verbs THIS build dispatches
+        text, is_error = format_reply(send({"command": "portalVerbs", "applet": applet}, 20))
+        if not is_error and documented:
+            # The app lists names and summaries; content knows each verb's kind and arguments.
+            text = clip(text + "\n\nKind and arguments (pass arguments to mchatai_call as `args`):\n" + "\n".join(
+                "%s [%s] required=%s optional=%s" % (verb, kind_of(e), e.get("required") or [], e.get("optional") or [])
+                for verb, e in documented))
+        return text, is_error
+    except (NotListening, TimeoutError, OSError):
+        pass
+    if not isinstance(verbs, dict):
+        return "No applet called %r. Call mchatai_verbs with no applet for the list." % applet, True
+    lines = ["%s [%s] %s required=%s optional=%s" % (
+        verb, kind_of(e), e.get("summary", ""), e.get("required") or [], e.get("optional") or [])
+        for verb, e in documented]
+    return clip("%s (from content; mChatAI+ is not reachable right now)\n%s" % (applet, "\n".join(lines))), False
+
+
+def tool_call(args):
+    applet, verb = (args.get("applet") or "").strip(), (args.get("verb") or "").strip()
+    if not applet or not verb:
+        return "mchatai_call needs `applet` and `verb`, e.g. {\"applet\": \"storymaker\", \"verb\": \"listprojects\"}.", True
+    entry = verb_entry(applet, verb)
+    if entry is None:
+        # No entry means no known kind: it could be a verb that deletes or publishes,
+        # and a client's "always allow" on this tool would cover it.
+        return ("mChatAI+ documents no verb %s.%s, so this server doesn't run it. Call mchatai_verbs "
+                "with applet %r for the verbs it has." % (applet, verb, applet)), True
+    kind = kind_of(entry)
+    if kind in (cfg("callRefusesKinds", {}).get("kinds") or []):
+        return ("%s.%s is marked %r, which this server doesn't run. Ask the user to do it in "
+                "mChatAI+ (mchatai_show can open the applet)." % (applet, verb, kind)), True
+    return run_verb(applet, verb, args.get("args") or {})
+
+
+def tool_status(_args):
+    transport = pick_transport()
+    lines = [
+        "mChatAI+ running: %s" % ("yes" if app_running() else "no"),
+        "version: %s" % ("App Store" if is_app_store_build() else "direct download or developer build"),
+        "reached through: %s" % ({"file": "the app's command folder", "relay": "mChatAIShell (relay)"}.get(transport, "nothing: " + not_listening_text())),
+        "tools from: %s" % PORTAL_DIR,
+    ]
+    return "\n".join(lines), transport is None
+
+
+def call_tool(name, args):
+    try:
+        if name in ROUTES:
+            applet, verb = ROUTES[name]
+            return run_verb(applet, verb, args)
+        handler = {"mchatai_show": tool_show, "mchatai_verbs": tool_verbs,
+                   "mchatai_call": tool_call, "mchatai_status": tool_status}.get(name)
+        if handler is None:
+            return "No tool called %r." % name, True
+        return handler(args)
+    except NotListening as e:
+        return str(e), True
+    except TimeoutError as e:
+        return str(e), True
+    except Exception as e:  # report, never crash the server
+        log("tool %s failed: %r" % (name, e))
+        return "mchatai-mcp: %s failed: %s" % (name, e), True
+
+
+# --------------------------------------------------------------- protocol
+
+def write(message):
+    line = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+    with _out_lock:
+        sys.stdout.write(line + "\n")
+        sys.stdout.flush()
+
+
+def reply(mid, result=None, error=None):
+    msg = {"jsonrpc": "2.0", "id": mid}
+    if error is not None:
+        msg["error"] = error
+    else:
+        msg["result"] = result
+    write(msg)
+
+
+def handle_call(mid, params):
+    text, is_error = call_tool(params.get("name", ""), params.get("arguments") or {})
+    reply(mid, {"content": [{"type": "text", "text": text}], "isError": bool(is_error)})
+
+
+def handle(message):
+    method = message.get("method")
+    mid = message.get("id")
+    params = message.get("params") or {}
+    if mid is None:  # a notification: nothing to answer
+        return
+    if method == "initialize":
+        asked = params.get("protocolVersion")
+        reply(mid, {
+            "protocolVersion": asked if asked in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": cfg("serverName", "mchatai"), "title": "mChatAI+", "version": SERVER_VERSION},
+            "instructions": cfg("instructions", ""),
+        })
+    elif method == "ping":
+        reply(mid, {})
+    elif method == "tools/list":
+        reply(mid, {"tools": TOOLS})
+    elif method == "tools/call":
+        threading.Thread(target=handle_call, args=(mid, params), daemon=True).start()
+    else:
+        reply(mid, error={"code": -32601, "message": "method not found: %s" % method})
+
+
+def main():
+    log("ready: %d tools from %s" % (len(TOOLS), PORTAL_DIR))
+    for raw in sys.stdin:
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            message = json.loads(raw)
+        except ValueError:
+            write({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
+            continue
+        for m in (message if isinstance(message, list) else [message]):
+            if isinstance(m, dict):
+                handle(m)
+
+
+if __name__ == "__main__":
+    main()

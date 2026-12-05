@@ -15,6 +15,7 @@
 #   mchatai status [sessionID]           how is it going?
 #   mchatai validate '<json>'            check a payload without running it
 #   mchatai raw '<json>' [--wait S]      any portal verb
+#   mchatai mcp [install|serve]          use mChatAI+ from Claude Code / Codex (MCP)
 #
 # Options: --max-turns N  --timeout S  --wait S  --type T  --difficulty L1|L2|L3
 #
@@ -191,8 +192,8 @@ doctor() {
     printf '  [FIX]  app is not listening.\n'
     printf '         Quit mChatAI+, then relaunch it with the portal enabled:\n'
     printf '           open -a mChatAI --args --mchatai-tunnel\n'
-    printf '         (Mac App Store builds cannot listen; use Shortcuts instead —\n'
-    printf '          try: shortcuts run "mChatAI Portal Info")\n'
+    printf '         (The Mac App Store version cannot take terminal commands;\n'
+    printf '          the version from mchatai.com can.)\n'
     ok=0
   fi
 
@@ -345,6 +346,35 @@ case $cmd in
     esac
     [ "$WAIT" -eq 0 ] && WAIT=60
     send "$payload" "$WAIT" ;;
+
+  mcp)
+    # The MCP server beside this script: Claude Code, Codex or any MCP client
+    # calls mChatAI+'s applet verbs as tools (portal/mcp-tools.json says which).
+    server="$CACHE/portal/bin/mchatai-mcp"
+    [ -f "$server" ] || server="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/mchatai-mcp"
+    [ -f "$server" ] || die "mchatai-mcp not found beside this script or in $CACHE/portal/bin"
+    case ${1:-} in
+      serve)
+        exec /usr/bin/python3 "$server" ;;
+      install)
+        added=0
+        if command -v claude >/dev/null 2>&1; then
+          claude mcp remove --scope user mchatai >/dev/null 2>&1
+          claude mcp add --scope user mchatai -- /usr/bin/python3 "$server" && added=1 \
+            && echo "Claude Code: added (every project). Check with: claude mcp list"
+        fi
+        if command -v codex >/dev/null 2>&1; then
+          codex mcp remove mchatai >/dev/null 2>&1
+          codex mcp add mchatai -- /usr/bin/python3 "$server" && added=1 \
+            && echo "Codex: added. Check with: codex mcp list"
+        fi
+        [ "$added" = 1 ] || die "neither claude nor codex is on your PATH" ;;
+      *)
+        printf 'Add mChatAI+ to your coding assistant (once):\n\n'
+        printf '  mchatai mcp install          # does both of the lines below\n\n'
+        printf '  claude mcp add --scope user mchatai -- /usr/bin/python3 "%s"\n' "$server"
+        printf '  codex mcp add mchatai -- /usr/bin/python3 "%s"\n' "$server" ;;
+    esac ;;
 
   *) usage ;;
 esac

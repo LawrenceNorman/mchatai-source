@@ -92,6 +92,28 @@ file instead of asking the running app.
 
 ---
 
+## Optional — Add mChatAI+ as tools (MCP)
+
+With this, your assistant reads and writes your mChatAI+ data directly: AI Write
+documents, Ledger tables, the Community Hub and the AI Web browser, plus every
+other applet's actions. It can also open what it made in mChatAI+ for you, so
+you don't need links. One command adds it to Claude Code and Codex:
+
+```bash
+mchatai mcp install
+```
+
+That runs `claude mcp add` and `codex mcp add` for whichever is installed.
+`mchatai mcp` prints the two commands if you'd rather run them yourself or use
+another MCP client. It needs Step 1, and uses the Mac's own Python
+(`/usr/bin/python3`). If macOS asks whether your editor or terminal may use
+data from other apps, allow it; that is how the tools reach mChatAI+.
+
+Then ask in plain English: *"What's in my Ledger?"*, *"Add these notes to my
+Research doc in AI Write"*, *"Open the doc you just made."*
+
+---
+
 ## Try it
 
 Start your assistant and just ask for something:
@@ -139,18 +161,14 @@ re-reads what's on disk without fetching.
 
 ## Mac App Store users
 
-The App Store version can't listen for terminal commands — Apple's rules don't
-allow it. It connects through **Shortcuts** instead, which works from the
-terminal too:
+The App Store version can't take commands from the terminal, so the steps
+above need the version from mchatai.com. Its actions are in the **Shortcuts**
+app (search for mChatAI). To run one from Terminal, first make a shortcut with
+it in the Shortcuts app, then run it by that shortcut's name:
+`shortcuts run "<your shortcut's name>"`.
 
-```bash
-shortcuts run "mChatAI Portal Info"
-shortcuts run "List mChatAI Skills" -o -
-shortcuts run "Open mChatAI Applet"
-```
-
-Your assistant can use those the same way. Building and iterating on artifacts
-needs the version from mchatai.com.
+With the MCP tools added, `mchatai_show` still works on the App Store version:
+it opens applets and items in the app.
 
 ---
 

@@ -1,0 +1,64 @@
+{
+  "_comment": "What the mChatAI+ MCP server (portal/bin/mchatai-mcp) offers Claude Code, Codex and any other MCP client. The server has no verb knowledge of its own: each entry in `tools` names a verb documented in applet-verbs.json, and its summary, notes, arguments and kind come from there. Keep `tools` to the verbs an outside agent reaches for most (Cursor caps a session at 40 tools across all servers; fewer, workflow-shaped tools are chosen more accurately). Every other documented verb stays reachable through mchatai_call. The app still decides what runs: its lane policy (verb-lanes.json) and approval cards apply to every call.",
+  "_source_of_truth": "mchatai-source/portal/mcp-tools.json",
+  "_consumer": "portal/bin/mchatai-mcp, read at start-up from the folder beside bin/",
+  "version": 1,
+  "serverName": "mchatai",
+  "instructions": "These tools act on the user's own mChatAI+ app on this Mac: AI Write documents, Ledger tables, the Community Hub and the AI Web browser. Read before you write: search or list first, and pass the id you got back. After you create or change something the user will want to see, call mchatai_show with its applet and id so it opens in mChatAI+; do not paste com.sevenhillsstudio.mchatai:// links into a reply, because they do nothing outside the app. For a verb without its own tool, call mchatai_verbs to see what an applet can do, then mchatai_call.",
+  "tools": [
+    {"applet": "aiwrite", "verb": "search"},
+    {"applet": "aiwrite", "verb": "listdocs"},
+    {"applet": "aiwrite", "verb": "getdoc"},
+    {"applet": "aiwrite", "verb": "createdoc"},
+    {"applet": "aiwrite", "verb": "appenddoc"},
+    {"applet": "aiwrite", "verb": "editdoc"},
+    {"applet": "ledger", "verb": "listcollections"},
+    {"applet": "ledger", "verb": "getrows"},
+    {"applet": "ledger", "verb": "appendrows"},
+    {"applet": "hub", "verb": "search"},
+    {"applet": "hub", "verb": "getapp"},
+    {"applet": "aiweb", "verb": "getcurrentpage"},
+    {"applet": "aiweb", "verb": "openpage"}
+  ],
+  "argTypes": {
+    "_comment": "JSON Schema type per argument name; anything not listed is a string. Some clients reject a property with no type.",
+    "limit": "integer",
+    "offset": "integer",
+    "row": "integer",
+    "all": "boolean",
+    "restore": "boolean",
+    "plain": "boolean",
+    "unlisted": "boolean",
+    "includeClosed": "boolean"
+  },
+  "callRefusesKinds": {
+    "_comment": "mchatai_call will not run a verb of these kinds: a client's 'always allow' on mchatai_call would otherwise cover publishing to the web or deleting. They stay in mChatAI+ until each gets its own named tool, which the client asks about separately.",
+    "kinds": ["dangerous", "external", "delete"]
+  },
+  "waitSeconds": {
+    "_comment": "How long to wait for the app's answer, per applet.verb; `default` for the rest.",
+    "default": 60,
+    "ledger.ask": 900,
+    "aiwrite.importfile": 180,
+    "aiweb.openpage": 90
+  },
+  "maxResponseChars": 20000,
+  "showApplets": {
+    "_comment": "Applet ids used by the verbs → the names mChatAI+'s link routes take (AppletRouteTable). mchatai_show opens com.sevenhillsstudio.mchatai://applet/<name>, or product/<id>?applet=<name> for one item.",
+    "aiwrite": "AIWrite",
+    "ledger": "Ledger",
+    "hub": "CommunityHub",
+    "aiweb": "AIWeb",
+    "storymaker": "StoryMaker",
+    "aislides": "AISlides",
+    "loopstar": "LoopStar",
+    "todo": "ToDo",
+    "workbench": "Workbench",
+    "assistant": "Assistant",
+    "audiolibrary": "AudioLibrary",
+    "ainews": "AINews",
+    "mapguide": "MapGuide",
+    "calendar": "AICalendar",
+    "gitbrowser": "GitBrowser"
+  }
+}
