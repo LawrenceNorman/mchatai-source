@@ -153,6 +153,8 @@ def news_sources(kinds, feeds_path=HERE.parent / 'news' / 'feeds.json'):
     for feed in json.loads(feeds_path.read_text()).get('sources', []):
         if feed.get('kind', 'rss') not in rule['kinds'] or feed.get('language') not in rule['languages']:
             continue
+        if feed.get('defaultFollowed') is False:
+            continue  # Phase NR: opinion, state media and niche feeds are opt-in in the applet; not agent sources either
         address = feed['rssURL']
         for placeholder, value in rule['placeholders'].items():
             address = address.replace(placeholder, value)

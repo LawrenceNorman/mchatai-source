@@ -1,0 +1,25 @@
+{
+  "_comment": "How AI News picks and orders stories (Phase NR, 2026-12-08). Read at runtime by NewsMixer on iOS, macOS and Android; edit here, no app release. Shipped builds older than NR ignore this file and read the first 12 sources in feeds.json order.",
+  "version": 1,
+  "categories": ["All", "General", "Local", "World", "Tech", "Sports", "Business", "Health", "Science", "Entertainment", "Videos", "Opinion"],
+  "fetch": {
+    "_comment": "maxSources: how many followed sources one tab reads per refresh, spread round-robin across sections and publishers. concurrency: feeds in flight at once (YouTube throttles bursts). itemsPerSource: stories kept from each feed. cacheMinutes: how long a feed's stories count as fresh; a failed fetch serves the last good copy.",
+    "maxSources": { "All": 36, "default": 24 },
+    "concurrency": 8,
+    "itemsPerSource": 10,
+    "cacheMinutes": 10
+  },
+  "rank": {
+    "_comment": "window/perPublisher: in any run of `window` stories, at most `perPublisher` from one publisher. perCategoryInAll: the same cap per section on the All tab. homeBoostHours: stories from the reader's country (and city pack) rank as if this many hours newer. maxAgeHours: older stories drop out of the mix (the Latest order still shows them).",
+    "window": 12,
+    "perPublisher": 2,
+    "perCategoryInAll": 4,
+    "homeBoostHours": 3,
+    "cityBoostHours": 4,
+    "maxAgeHours": 72
+  },
+  "dedupe": {
+    "_comment": "Two stories are the same when their links match or their title word sets overlap at least this much (Jaccard, words of 3+ letters). The earlier-ranked one is kept and counts the others.",
+    "titleOverlap": 0.6
+  }
+}
