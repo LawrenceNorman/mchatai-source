@@ -248,9 +248,17 @@ def reading_problems(caps):
             found.append(f'{where}: {name} must be a whole number of characters from 900 to 200000, not {value!r}')
     if isinstance(low, int) and isinstance(high, int) and low > high:
         found.append(f'{where}: minCharacters ({low}) is above maxCharacters ({high})')
-    unknown = set(r) - {'share', 'minCharacters', 'maxCharacters'}
+    # Phase HP / PF (2026-12-08): what a run keeps of what it read, and how it marks it. Each has the app's default when absent.
+    for name in ('markOutsideText', 'keepActedStepOnly', 'profilePlanner'):
+        if name in r and not isinstance(r[name], bool):
+            found.append(f'{where}: {name} must be true or false, not {r[name]!r}')
+    keep = r.get('keepStepResults')
+    if keep is not None and not (isinstance(keep, int) and not isinstance(keep, bool) and 1 <= keep <= 50):
+        found.append(f'{where}: keepStepResults must be a whole number of step results from 1 to 50, not {keep!r}')
+    known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner'}
+    unknown = set(r) - known
     if unknown:
-        found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads share, minCharacters, maxCharacters)')
+        found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads {", ".join(sorted(known))})')
     return found
 
 
