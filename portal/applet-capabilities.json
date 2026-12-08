@@ -1726,6 +1726,105 @@
           }
         }
       ]
+    },
+    {
+      "applet": "handsFree",
+      "summary": "Hands Free's Guides: a knowledge pack plus an optional About me that Hands Free listens with, showing relevant notes as a conversation goes and sending them with each turn.",
+      "capabilities": [
+        {
+          "verb": "handsfree.getState",
+          "status": "callable",
+          "description": "Guide count, whether the Hands Free window is open, and the guide it is using.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "getState"
+          }
+        },
+        {
+          "verb": "handsfree.listGuides",
+          "status": "callable",
+          "description": "Every Guide (a knowledge pack Hands Free listens with): notes, sources, whether About me is set.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "listGuides"
+          }
+        },
+        {
+          "verb": "handsfree.getGuide",
+          "status": "callable",
+          "description": "One guide by id or exact title; `notes: true` returns every note, `aboutMe: true` the profile text.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "getGuide",
+            "args": {
+              "guide": "Intelligence on Apple Platforms"
+            }
+          }
+        },
+        {
+          "verb": "handsfree.buildGuide",
+          "status": "callable",
+          "description": "Build a guide deterministically (no model) from a StoryMaker project (optionally `chapters`), AI Write documents, inline `text`, or a persona pack's chunks. Optional `aboutMe` (inline) or `aboutMeDoc` (an AI Write document) adds the person's profile; `replace: true` rebuilds and keeps About me; `use: true` points the open window at it. Saved and read back before it reports.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "buildGuide",
+            "args": {
+              "title": "Intelligence on Apple Platforms",
+              "sources": [
+                {
+                  "storymaker": "Intelligence on Apple Platforms"
+                }
+              ],
+              "use": true
+            }
+          }
+        },
+        {
+          "verb": "handsfree.setAboutMe",
+          "status": "callable",
+          "description": "Set or clear a guide's About me (a r\u00e9sum\u00e9 or profile) from inline `text` or an AI Write `doc`. Files are not read by path: the app is sandboxed.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "setAboutMe",
+            "args": {
+              "guide": "Intelligence on Apple Platforms",
+              "doc": "My r\u00e9sum\u00e9"
+            }
+          }
+        },
+        {
+          "verb": "handsfree.ask",
+          "status": "callable",
+          "description": "What a guide would show for a passage: the picked notes and the exact context block a send would carry. Read-only; use it to check a guide before a conversation.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "ask",
+            "args": {
+              "guide": "Intelligence on Apple Platforms",
+              "text": "how does Swift handle copy on write"
+            }
+          }
+        },
+        {
+          "verb": "handsfree.useGuide",
+          "status": "callable",
+          "description": "Point the OPEN Hands Free window at a guide (or `none: true`). Without an open window it saves the choice to the last session and says so in warnings.",
+          "example": {
+            "command": "applet",
+            "applet": "handsfree",
+            "verb": "useGuide",
+            "args": {
+              "guide": "Intelligence on Apple Platforms"
+            }
+          }
+        }
+      ]
     }
   ]
 }

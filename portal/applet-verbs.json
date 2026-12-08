@@ -4599,6 +4599,229 @@
           }
         }
       }
+    },
+    "handsfree": {
+      "getstate": {
+        "kind": "read",
+        "summary": "How many guides exist, whether the Hands Free window is open, and which guide it is using.",
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "getState"
+        }
+      },
+      "listguides": {
+        "kind": "read",
+        "summary": "Every guide with its note count, sources and whether About me is set.",
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "listGuides"
+        }
+      },
+      "getguide": {
+        "kind": "read",
+        "summary": "One guide: sources, About me status, instructions and three sample notes.",
+        "required": [
+          "guide"
+        ],
+        "optional": [
+          "notes",
+          "aboutMe"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "getGuide",
+          "args": {
+            "guide": "Intelligence on Apple Platforms",
+            "notes": true
+          }
+        },
+        "args": {
+          "guide": {
+            "type": "string",
+            "description": "The guide's id or exact title (from listGuides). A miss returns the guides that exist."
+          },
+          "notes": {
+            "type": "boolean",
+            "description": "Return every note (id, title, keywords, text)."
+          },
+          "aboutMe": {
+            "type": "boolean",
+            "description": "Return the About me text."
+          }
+        }
+      },
+      "buildguide": {
+        "kind": "write",
+        "summary": "Build a guide from the person's own material. Notes are cut deterministically from headings, paragraphs, lists, tables and glossary lines (about 110 words each); no model is involved. Saved and read back before it reports.",
+        "required": [
+          "title",
+          "sources"
+        ],
+        "optional": [
+          "replace",
+          "aboutMe",
+          "aboutMeDoc",
+          "aboutMeTitle",
+          "instructions",
+          "use"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "buildGuide",
+          "args": {
+            "title": "Intelligence on Apple Platforms",
+            "sources": [
+              {
+                "storymaker": "Intelligence on Apple Platforms"
+              }
+            ],
+            "aboutMeDoc": "My résumé",
+            "use": true
+          }
+        },
+        "args": {
+          "title": {
+            "type": "string",
+            "description": "The guide's name. Building again under the same title needs `replace: true`."
+          },
+          "sources": {
+            "type": "array",
+            "description": "Each item is one of {storymaker: project id or title, chapters?: [positions, ids or titles]}, {aiwrite: document id or title}, {text: inline text, sourceTitle?}, {persona: a pack id in mchatai-source/personas}. A single source may also be given at the top level."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Rebuild a guide that exists; About me and instructions are kept."
+          },
+          "aboutMe": {
+            "type": "string",
+            "description": "The person's profile or résumé, inline. Capped at 8,000 characters."
+          },
+          "aboutMeDoc": {
+            "type": "string",
+            "description": "An AI Write document id or title to use as About me."
+          },
+          "aboutMeTitle": {
+            "type": "string",
+            "description": "A label for About me, such as Résumé."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "How to guide, replacing the default (name the ideas that matter, explain from the notes, connect to the person's background)."
+          },
+          "use": {
+            "type": "boolean",
+            "description": "Point the open Hands Free window at the new guide."
+          }
+        }
+      },
+      "setaboutme": {
+        "kind": "write",
+        "summary": "Set or clear a guide's About me. Inline `text` or an AI Write `doc`; files are not read by path because the app is sandboxed (the Guides sheet's Choose file… reads PDF and Word).",
+        "required": [
+          "guide"
+        ],
+        "optional": [
+          "text",
+          "doc",
+          "title",
+          "clear"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "setAboutMe",
+          "args": {
+            "guide": "Intelligence on Apple Platforms",
+            "doc": "My résumé"
+          }
+        },
+        "args": {
+          "guide": {
+            "type": "string",
+            "description": "The guide's id or exact title (from listGuides). A miss returns the guides that exist."
+          },
+          "text": {
+            "type": "string",
+            "description": "The profile, inline."
+          },
+          "doc": {
+            "type": "string",
+            "description": "An AI Write document id or title."
+          },
+          "title": {
+            "type": "string",
+            "description": "A label, such as Résumé."
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "Remove About me."
+          }
+        }
+      },
+      "ask": {
+        "kind": "read",
+        "summary": "What a guide would show for a passage: the picked notes and the exact context block a send would carry.",
+        "required": [
+          "guide",
+          "text"
+        ],
+        "optional": [
+          "budget"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "ask",
+          "args": {
+            "guide": "Intelligence on Apple Platforms",
+            "text": "how does Swift handle copy on write"
+          }
+        },
+        "args": {
+          "guide": {
+            "type": "string",
+            "description": "The guide's id or exact title (from listGuides). A miss returns the guides that exist."
+          },
+          "text": {
+            "type": "string",
+            "description": "The passage, as it would be heard."
+          },
+          "budget": {
+            "type": "string",
+            "description": "`cloud` (default, up to 8 notes) or `on-device` (3 notes, shorter About me)."
+          }
+        }
+      },
+      "useguide": {
+        "kind": "write",
+        "summary": "Point the open Hands Free window at a guide, or `none: true` to stop. With no window open it saves the choice on the last session and warns.",
+        "optional": [
+          "guide",
+          "none"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "useGuide",
+          "args": {
+            "guide": "Intelligence on Apple Platforms"
+          }
+        },
+        "args": {
+          "guide": {
+            "type": "string",
+            "description": "The guide's id or exact title (from listGuides). A miss returns the guides that exist."
+          },
+          "none": {
+            "type": "boolean",
+            "description": "Listen without a guide."
+          }
+        }
+      }
     }
   }
 }
