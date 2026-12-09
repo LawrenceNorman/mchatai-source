@@ -1,0 +1,52 @@
+{
+  "about": "What the experience catalog (experiences/_index.json) is built from. The generator, mchatai_macOS/scripts/experiences/build_experience_catalog.py, reads each source below, writes one entry per offering, then applies overrides.json. Edit this file to add a source, change the example requests a kind of entry gets, or tune matching; never edit _index.json by hand.",
+  "matching": {
+    "stopwords": ["a", "an", "the", "me", "my", "i", "to", "of", "for", "in", "on", "about", "with", "and", "or", "is", "are", "what", "show", "open", "please", "can", "some", "this", "that", "it", "mchatai", "how", "does", "do", "s"],
+    "titleWeight": 3,
+    "keywordWeight": 2,
+    "askWeight": 2,
+    "summaryWeight": 1,
+    "exactAskBonus": 3,
+    "minimumScore": 0.5,
+    "choiceShare": 0.6,
+    "maximumChoices": 3
+  },
+  "sources": [
+    {
+      "kind": "applets",
+      "file": "applets/ios.json",
+      "platforms": ["ios"],
+      "asks": ["Open {title}", "Show me {title}"]
+    },
+    {
+      "kind": "languages",
+      "about": "Adds each language a TouchLanguage tutor speaks to the TouchLanguage entry.",
+      "entry": "applet:TouchLanguage",
+      "file": "touchlanguage/personas.json",
+      "names": { "en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese" },
+      "asks": ["Teach me {language}", "Help me practice {language}", "I want to learn {language}"]
+    },
+    {
+      "kind": "personas",
+      "about": "Persona packs (Chat). opens.pack: the app opens a pack once it has that route; until then the entry is skipped on device.",
+      "file": "personas/_index.json",
+      "startersAsAsks": 3,
+      "asks": ["Talk to {name}"]
+    },
+    {
+      "kind": "hub",
+      "about": "The Community Hub's public index. Prompts and generated media are left out: they are pictures and prompts, not places to go.",
+      "url": "https://mchatai.com/hub-index?format=json",
+      "categories": ["miniApp", "tour"],
+      "summary": { "miniApp": "An app on the mChatAI Community Hub.", "tour": "A walking tour on the mChatAI Community Hub." },
+      "asks": { "miniApp": ["Open {name}", "Play {name}"], "tour": ["Take the {name} tour", "Open {name}"] }
+    },
+    {
+      "kind": "pages",
+      "about": "Published pages with a short address on mchatai.com (VANITY_PATHS in mchataiweb/functions/src/index.js). Each page's own <title> and meta description become its entry.",
+      "file": "../mchataiweb/functions/src/index.js",
+      "base": "https://mchatai.com/",
+      "asks": ["Show me {title}"]
+    }
+  ]
+}
