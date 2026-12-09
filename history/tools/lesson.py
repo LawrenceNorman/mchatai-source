@@ -21,12 +21,26 @@ Run by richness.py plan, for a season whose campaign file gives it `mathematics`
   lesson_concepts_unknown hard  its `concepts` names an id of no season up to this one
   lesson_concepts_missing soft  this season's concepts it does not list
 
+Also run by richness.py plan, for such a season (campaign.md §6, the author's notes of 2026-12-09):
+  focus_missing           hard  a body chapter has no `focus`
+  focus_unknown           hard  its `focus` is not one of FOCUS (no chapter is about priority or a text's survival)
+  today_missing           hard  fewer body chapters carry `today` than thresholds `today` asks
+  today_malformed         hard  a `today` entry without its `use` and `at`
+
 Run by gate.py on every chapter of a season of such a campaign:
   later_idea              soft  a word that names a later season's concept (its `terms`), outside a
                                 quotation: the reader of an early season must not be handed a later
                                 season's idea (campaign.md §3, §6). Soft, for the auditor: "a cubic"
                                 in a Greek season may be a solid, not an equation.
   lesson_concept_unnamed  soft  in the lesson, a concept it lists whose terms it never uses
+  priority_dense          hard  more sentences about who was first, how a text survived or what a later
+                                scholar judged than thresholds `priority.maxSentences` allows for the
+                                chapter's role (intro, chapter, afterword; the lesson is exempt)
+  priority_paragraphs     hard  more paragraphs holding two or more such sentences or tellers than
+                                `priority.maxParagraphs` allows (one more where the plan chapter names `compare`)
+  intro_opens_on_teller   hard  the introduction's first paragraph names a teller: the place and the
+                                problem come first (domain voice §10, "brings the reader in")
+  today_untold            hard  the plan gives the chapter `today` and it has no claim of kind `today`
 """
 import os
 import re
@@ -105,10 +119,59 @@ def try_it_questions(project):
 
 # ── the plan ─────────────────────────────────────────────────────────────────
 
+FOCUS = ("period", "problem", "method", "idea", "thought", "today")
+BODY_SKIP = ("lesson", "afterword", "intro")
+
+
+def body_chapters(chapters):
+    return [c for c in chapters if c.get("role") not in BODY_SKIP and int(c.get("n", 0) or 0) != 0]
+
+
+def today_entries(pc):
+    return [t for t in (pc or {}).get("today") or [] if isinstance(t, dict)]
+
+
+def focus_today_findings(project, chapters):
+    """campaign.md §6, "What a season spends its words on" and "Today, all through" (2026-12-09)."""
+    out = []
+    body = body_chapters(chapters)
+    for c in body:
+        f = c.get("focus")
+        if not f:
+            out.append(finding("focus_missing", "hard",
+                               f"chapter {c.get('n')} has no `focus`: give it one of {', '.join(FOCUS)} "
+                               "(campaign.md §6, \"What a season spends its words on\")"))
+        elif f not in FOCUS:
+            out.append(finding("focus_unknown", "hard",
+                               f"chapter {c.get('n')}'s focus {f!r} is not one of {', '.join(FOCUS)}: who was first, how a "
+                               "text survived and what a later scholar judged are a sentence where they touch the idea, "
+                               "never a chapter"))
+        for t in today_entries(c):
+            if not str(t.get("use") or "").strip() or not str(t.get("at") or "").strip():
+                out.append(finding("today_malformed", "hard",
+                                   f"chapter {c.get('n')}: each `today` entry has `use` (the technology or engineering "
+                                   "process at work now) and `at` (the moment in the chapter it belongs to)"))
+    cfg = thresholds(project).get("today") or {}
+    if body and cfg:
+        import math
+        need = min(len(body), max(int(cfg.get("minChapters", 0)), math.ceil(float(cfg.get("minShare", 0)) * len(body))))
+        have = sum(1 for c in body if today_entries(c))
+        if have < need:
+            out.append(finding("today_missing", "hard",
+                               f"{have} of the {len(body)} body chapters carry `today`; at least {need} do: where the "
+                               "technique works now, a named technology or engineering process, sourced (campaign.md §6, "
+                               "\"Today, all through\")"))
+    return out
+
+
 def plan_findings(project, chapters):
     camp, season = season_of(project)
     if season is None or not isinstance(season.get("mathematics"), dict):
         return []
+    return lesson_plan_findings(project, chapters, camp, season) + focus_today_findings(project, chapters)
+
+
+def lesson_plan_findings(project, chapters, camp, season):
     lessons = [c for c in chapters if c.get("role") == "lesson"]
     if not lessons:
         return [finding("lesson_missing", "hard",
@@ -178,11 +241,86 @@ def lesson_chapter_findings(project, n, ch, camp):
     return out
 
 
+def chapter_role(project, n):
+    if int(n) == 0:
+        return "intro"
+    return (project.plan_chapter(n) or {}).get("role") or "chapter"
+
+
+def priority_pattern(cfg):
+    pats = cfg.get("patterns") or []
+    return re.compile("|".join(f"(?:{p})" for p in pats), re.I) if pats else None
+
+
+def priority_findings(project, n, ch):
+    """campaign.md §6, "What a season spends its words on": the author, 2026-12-09, "I don't want very
+    many paragraphs devoted to who came up with what when". A sentence is counted when, outside its
+    quotation marks, it matches thresholds `priority.patterns` (priority, a text's survival, a later
+    edition or scholar); a paragraph is counted when two or more of its sentences are such sentences
+    or tellers (storytelling.tellers)."""
+    import storytelling
+    cfg = thresholds(project).get("priority") or {}
+    rx = priority_pattern(cfg)
+    role = chapter_role(project, n)
+    if rx is None or role in (cfg.get("exemptRoles") or []):
+        return []
+    text = ch.get("text", "") or ""
+    spans = storytelling.sentence_spans(text)
+    told = {s for _, s in storytelling.tellers(text, storytelling.telling_config(project))}
+    hits = [(pi, s) for pi, _, _, _, s in spans if rx.search(strip_quoted(s))]
+    by_para = {}
+    for pi, _, _, _, s in spans:
+        if rx.search(strip_quoted(s)) or s in told:
+            by_para.setdefault(pi, []).append(s)
+    heavy = [(pi, ss) for pi, ss in sorted(by_para.items()) if len(ss) >= int(cfg.get("paragraphMin", 2))]
+    key = role if role in ("intro", "afterword") else "chapter"
+    max_s = (cfg.get("maxSentences") or {}).get(key)
+    max_p = (cfg.get("maxParagraphs") or {}).get(key)
+    compare = str((project.plan_chapter(n) or {}).get("compare") or "").strip() if role not in ("intro",) else ""
+    if max_p is not None and compare:
+        max_p = int(max_p) + int(cfg.get("compareParagraphs", 1))
+    out = []
+    if max_s is not None and len(hits) > int(max_s):
+        out.append(finding("priority_dense", "hard",
+                           f"{len(hits)} sentences on who was first, how the text survived or what a later scholar "
+                           f"judged; a {key} keeps {max_s}. Tell each in passing where it touches the idea, and let "
+                           "the Notes carry the rest (campaign.md §6, \"What a season spends its words on\")",
+                           " | ".join(strip_quoted(s).strip()[:90] for _, s in hits[:6])))
+    if max_p is not None and len(heavy) > int(max_p):
+        out.append(finding("priority_paragraphs", "hard",
+                           f"{len(heavy)} paragraph(s) spent on who was first, a text's survival or a later scholar's "
+                           f"reading; a {key} keeps {max_p}. A chapter whose plan names `compare` (two approaches that differ "
+                           "in a way that teaches) keeps one more",
+                           " | ".join(ss[0].strip()[:110] for _, ss in heavy[:4])))
+    if role == "intro" and spans:
+        first = [s for pi, _, _, _, s in spans if pi == spans[0][0]]
+        if any(s in told for s in first):
+            out.append(finding("intro_opens_on_teller", "hard",
+                               "the introduction's first paragraph names a teller: open on the place and the problem "
+                               "in plain words, then the scene with its teller in a clause (domain voice §10, "
+                               "\"brings the reader in\")", first[0].strip()[:160]))
+    return out
+
+
+def today_findings(project, n, ch):
+    """campaign.md §6, "Today, all through": a chapter the plan gives `today` tells it as a claim of kind
+    `today`."""
+    if not today_entries(project.plan_chapter(n)) or chapter_role(project, n) in BODY_SKIP:
+        return []
+    if any(c.get("kind") == "today" and not c.get("retired") for c in ch.get("claims") or []):
+        return []
+    uses = "; ".join(str(t.get("use")) for t in today_entries(project.plan_chapter(n)))
+    return [finding("today_untold", "hard",
+                    f"the plan gives this chapter `today` ({uses}) and it has no claim of kind `today`: say where the "
+                    "technique works now, quoted from a source fetched for it (campaign.md §6, \"Today, all through\")")]
+
+
 def chapter_findings(project, n, ch):
     camp, season = season_of(project)
     if season is None:
         return []
-    return later_idea_findings(project, ch, camp, season) + lesson_chapter_findings(project, n, ch, camp)
+    return (later_idea_findings(project, ch, camp, season) + lesson_chapter_findings(project, n, ch, camp)
+            + priority_findings(project, n, ch) + today_findings(project, n, ch))
 
 
 # ── the campaign file ────────────────────────────────────────────────────────

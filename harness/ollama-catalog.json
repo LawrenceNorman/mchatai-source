@@ -1,9 +1,27 @@
 {
   "version": 2,
-  "lastUpdated": "2026-09-29",
+  "lastUpdated": "2026-12-07",
   "_source_of_truth": true,
   "_comment": "Authoritative Ollama model catalog. Edited via PR; mChatAI apps refresh this on launch via MchataisourceCacheService. Do not duplicate this content into platform binaries (CLAUDE.md ABSOLUTE RULE #1). The bundled-snapshot copy in mChatAI.app/Resources/mchatai-source-snapshot/harness/ollama-catalog.json is a frozen offline first-launch fallback only.",
   "_taskScoresGuide": "v2 (2026-04-29): each model may carry an optional `taskScores` map and `overallQuality` (both 0.0-1.0). taskScores keys are TaskCategory raw values: coding, planning, analysis, research, creative, simple. The picker (OllamaCapabilityPicker.bestInstalledModel) ranks by taskScores[category] when present, else falls back to capability-tag count scoring (capped lower than explicit scores so curated annotations win). overallQuality is an optional secondary tiebreaker. Anchor reference points: 0.95 = best-in-class for that task at that size, 0.75 = solidly capable, 0.55 = workable fallback, 0.30 = avoid for this task. Models without scores fall back to the legacy preferred-cap-count ranking. Re-tune freely via git push; the picker re-reads on refreshMchataisourceCache. Score sources should ideally cite a benchmark (Aider, BigCodeBench, MMLU, GPQA) or a specific model-card claim — leave a `_taskScoresNote` next to non-obvious entries for future reviewers.",
+  "contextWindow": {
+    "_purpose": "Phase OW (2026-12-07): the context window (num_ctx) mChatAI asks Ollama for, sized to each request. Ollama reserves the KV cache for the WHOLE window when it loads a model, and with no num_ctx it uses its own default, which on a 64 GB Mac is the model's maximum: a 4,023-token background job on qwen3-coder:30b loaded 262,144 tokens = 41 GB (about 18 GB weights + 24 GB KV) and pushed the Mac into swap. Read by OllamaContextWindow.swift; its Policy.fallback is the frozen offline copy of this block, and a unit test keeps the two equal.",
+    "_rule": "window = the smallest bucket >= ceil(promptBytes / charsPerToken) + images * imageTokens + replyTokens (the request's maxTokens, else defaultReplyTokens) + headroomTokens; capped at this Mac's ceiling and the model's trained length (/api/show). A different num_ctx makes Ollama RELOAD the model (about 20 s for a 30B), so with reuseLoadedWindow a window already loaded and big enough is kept rather than shrunk. A remote Ollama host gets no num_ctx (this Mac's memory says nothing about it).",
+    "_ceilings": "By GPU memory in GiB (Metal's recommendedMaxWorkingSetSize, the number Ollama itself reads; 51.3 GiB on a 64 GB Mac). The tiers mirror Ollama's own defaults (4K under 24 GiB, 32K under 48 GiB, then the maximum), so no Mac is given a window bigger than it got before; raise a tier here to let small Macs take longer prompts.",
+    "_killSwitch": "enabled: false sends no num_ctx anywhere (the behaviour before Phase OW).",
+    "enabled": true,
+    "charsPerToken": 3.0,
+    "headroomTokens": 512,
+    "imageTokens": 2048,
+    "defaultReplyTokens": 4096,
+    "buckets": [8192, 16384, 32768, 65536, 131072, 262144],
+    "ceilings": [
+      { "minGpuGiB": 48, "maxNumCtx": 262144 },
+      { "minGpuGiB": 24, "maxNumCtx": 32768 },
+      { "minGpuGiB": 0,  "maxNumCtx": 4096 }
+    ],
+    "reuseLoadedWindow": true
+  },
   "families": [
     { "id": "gemma",     "name": "Gemma",      "author": "Google",      "description": "Google's open models. Gemma 3 adds multimodal and long context.",                "year": 2026 },
     { "id": "qwen",      "name": "Qwen",       "author": "Alibaba",     "description": "Strong reasoning and coding. Qwen 3 is the latest generation.",                "year": 2026 },

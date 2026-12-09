@@ -1,0 +1,630 @@
+{
+ "version": 1,
+ "_comment": "Phase PP: the rules for a pack's profile questions (docs/PERSONA_PACKS_ARCHITECTURE.md, 'A pack that asks and remembers'). The app's Chat (Swift, PackProfileRules; mChatAITests/PackProfileTests) and the on-device chat page (JavaScript profileClean / profileNext / profileBlock; miniapps/on-device-chat/tools/test_profile.py) must both give these answers. A change to the rules edits the page first, then the port, then this file, and both tests must pass.",
+ "defaultHeader": "What the person told you about themselves (use it when it helps; never ask for it again):",
+ "profile": {
+  "intro": "Three quick questions so my answers fit you. Skip any of them.",
+  "questions": [
+   {
+    "id": "goal",
+    "ask": "What are you saving for?",
+    "label": "Saving for",
+    "options": [
+     "An emergency cushion",
+     "Something big",
+     "School",
+     "Not sure yet"
+    ],
+    "free": true
+   },
+   {
+    "id": "monthly",
+    "ask": "About how much could you set aside each month?",
+    "label": "Can set aside each month",
+    "options": [
+     "$10",
+     "$30",
+     "$100"
+    ],
+    "free": true
+   },
+   {
+    "id": "paid",
+    "ask": "How often do you get money?",
+    "label": "Gets money",
+    "options": [
+     "Every week",
+     "Every two weeks",
+     "Every month",
+     "It varies"
+    ]
+   }
+  ],
+  "recall": {
+   "ask": [
+    "what do you know about me",
+    "what have i told you",
+    "what did i tell you"
+   ],
+   "lead": "This is what you have told me so far:",
+   "none": "Nothing yet. You have not answered any of my questions."
+  }
+ },
+ "clean": [
+  {
+   "in": "  a   bike \n for school  ",
+   "out": "a bike for school"
+  },
+  {
+   "in": "   ",
+   "out": ""
+  },
+  {
+   "in": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "out": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+  },
+  {
+   "in": "$30\ta month",
+   "out": "$30 a month"
+  }
+ ],
+ "cases": [
+  {
+   "name": "nothing told yet: the first question, nothing for the model",
+   "state": {},
+   "next": "goal",
+   "block": null,
+   "kept": false
+  },
+  {
+   "name": "one answer",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "School",
+      "at": 1
+     }
+    }
+   },
+   "next": "monthly",
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Saving for: School",
+   "kept": true
+  },
+  {
+   "name": "a skipped question is not asked again",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "School",
+      "at": 1
+     }
+    },
+    "skipped": [
+     "monthly"
+    ]
+   },
+   "next": "paid",
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Saving for: School",
+   "kept": true
+  },
+  {
+   "name": "answers read in the pack's order, whatever order they were given in",
+   "state": {
+    "answers": {
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1
+     },
+     "goal": {
+      "value": "a bike",
+      "at": 2
+     }
+    }
+   },
+   "next": "monthly",
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Saving for: a bike\n- Gets money: Every two weeks",
+   "kept": true
+  },
+  {
+   "name": "questions turned off: nothing more is asked, what was told is still used",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "School",
+      "at": 1
+     }
+    },
+    "off": true
+   },
+   "next": null,
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Saving for: School",
+   "kept": true
+  },
+  {
+   "name": "everything answered",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "School",
+      "at": 1
+     },
+     "monthly": {
+      "value": "$30",
+      "at": 2
+     },
+     "paid": {
+      "value": "It varies",
+      "at": 3
+     }
+    }
+   },
+   "next": null,
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Saving for: School\n- Can set aside each month: $30\n- Gets money: It varies",
+   "kept": true
+  },
+  {
+   "name": "an answer to a question the pack no longer has is not used",
+   "state": {
+    "answers": {
+     "age": {
+      "value": "13",
+      "at": 1
+     }
+    }
+   },
+   "next": "goal",
+   "block": null,
+   "kept": false
+  },
+  {
+   "name": "an empty answer is no answer",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "   ",
+      "at": 1
+     }
+    }
+   },
+   "next": "goal",
+   "block": null,
+   "kept": false
+  },
+  {
+   "name": "everything skipped",
+   "state": {
+    "skipped": [
+     "goal",
+     "monthly",
+     "paid"
+    ]
+   },
+   "next": null,
+   "block": null,
+   "kept": false
+  },
+  {
+   "name": "the pack's own header",
+   "profile": {
+    "header": "About this reader:",
+    "questions": [
+     {
+      "id": "goal",
+      "ask": "What are you saving for?",
+      "label": "Saving for",
+      "options": [
+       "An emergency cushion",
+       "Something big",
+       "School",
+       "Not sure yet"
+      ],
+      "free": true
+     },
+     {
+      "id": "monthly",
+      "ask": "About how much could you set aside each month?",
+      "label": "Can set aside each month",
+      "options": [
+       "$10",
+       "$30",
+       "$100"
+      ],
+      "free": true
+     },
+     {
+      "id": "paid",
+      "ask": "How often do you get money?",
+      "label": "Gets money",
+      "options": [
+       "Every week",
+       "Every two weeks",
+       "Every month",
+       "It varies"
+      ]
+     }
+    ]
+   },
+   "state": {
+    "answers": {
+     "monthly": {
+      "value": "$10",
+      "at": 1
+     }
+    }
+   },
+   "next": "goal",
+   "block": "About this reader:\n- Can set aside each month: $10",
+   "kept": true
+  },
+  {
+   "name": "long answers: lines stop before 600 characters",
+   "profile": {
+    "intro": null,
+    "questions": [
+     {
+      "id": "q1",
+      "ask": "Question 1?",
+      "label": "Label number 1 of the long pack",
+      "free": true
+     },
+     {
+      "id": "q2",
+      "ask": "Question 2?",
+      "label": "Label number 2 of the long pack",
+      "free": true
+     },
+     {
+      "id": "q3",
+      "ask": "Question 3?",
+      "label": "Label number 3 of the long pack",
+      "free": true
+     },
+     {
+      "id": "q4",
+      "ask": "Question 4?",
+      "label": "Label number 4 of the long pack",
+      "free": true
+     },
+     {
+      "id": "q5",
+      "ask": "Question 5?",
+      "label": "Label number 5 of the long pack",
+      "free": true
+     },
+     {
+      "id": "q6",
+      "ask": "Question 6?",
+      "label": "Label number 6 of the long pack",
+      "free": true
+     }
+    ]
+   },
+   "state": {
+    "answers": {
+     "q1": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 1
+     },
+     "q2": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 2
+     },
+     "q3": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 3
+     },
+     "q4": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 4
+     },
+     "q5": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 5
+     },
+     "q6": {
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "at": 6
+     }
+    }
+   },
+   "next": null,
+   "block": "What the person told you about themselves (use it when it helps; never ask for it again):\n- Label number 1 of the long pack: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- Label number 2 of the long pack: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- Label number 3 of the long pack: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- Label number 4 of the long pack: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n- Label number 5 of the long pack: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "kept": true
+  }
+ ],
+ "defaultLead": "Here is what you told me:",
+ "defaultNone": "You have not told me anything about yourself yet.",
+ "recall": [
+  {
+   "name": "asked: the pack's lead, then every kept answer under its label",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "What do you know about me?",
+   "reply": "This is what you have told me so far:\n• Saving for: A used bike\n• Gets money: Every two weeks"
+  },
+  {
+   "name": "asked inside a longer line, any case and punctuation",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "OK... so WHAT do you know   about me, then?",
+   "reply": "This is what you have told me so far:\n• Saving for: A used bike\n• Gets money: Every two weeks"
+  },
+  {
+   "name": "asked with nothing kept: the pack's own line, never a guess",
+   "state": {
+    "answers": {},
+    "skipped": [],
+    "off": false
+   },
+   "say": "what have I told you",
+   "reply": "Nothing yet. You have not answered any of my questions."
+  },
+  {
+   "name": "questions turned off still lists what is kept",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": true
+   },
+   "say": "What did I tell you?",
+   "reply": "This is what you have told me so far:\n• Saving for: A used bike\n• Gets money: Every two weeks"
+  },
+  {
+   "name": "another question goes to the model",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "What does compound growth mean?",
+   "reply": null
+  },
+  {
+   "name": "the words must be whole: 'meals' is not 'me'",
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "What do you know about meals?",
+   "reply": null
+  },
+  {
+   "name": "a pack without recall leaves it to the model",
+   "profile": {
+    "questions": [
+     {
+      "id": "goal",
+      "ask": "What are you saving for?",
+      "label": "Saving for",
+      "options": [
+       "An emergency cushion",
+       "Something big",
+       "School",
+       "Not sure yet"
+      ],
+      "free": true
+     },
+     {
+      "id": "monthly",
+      "ask": "About how much could you set aside each month?",
+      "label": "Can set aside each month",
+      "options": [
+       "$10",
+       "$30",
+       "$100"
+      ],
+      "free": true
+     },
+     {
+      "id": "paid",
+      "ask": "How often do you get money?",
+      "label": "Gets money",
+      "options": [
+       "Every week",
+       "Every two weeks",
+       "Every month",
+       "It varies"
+      ]
+     }
+    ]
+   },
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "What do you know about me?",
+   "reply": null
+  },
+  {
+   "name": "a pack with only the asks gets the default lead",
+   "profile": {
+    "questions": [
+     {
+      "id": "goal",
+      "ask": "What are you saving for?",
+      "label": "Saving for",
+      "options": [
+       "An emergency cushion",
+       "Something big",
+       "School",
+       "Not sure yet"
+      ],
+      "free": true
+     },
+     {
+      "id": "monthly",
+      "ask": "About how much could you set aside each month?",
+      "label": "Can set aside each month",
+      "options": [
+       "$10",
+       "$30",
+       "$100"
+      ],
+      "free": true
+     },
+     {
+      "id": "paid",
+      "ask": "How often do you get money?",
+      "label": "Gets money",
+      "options": [
+       "Every week",
+       "Every two weeks",
+       "Every month",
+       "It varies"
+      ]
+     }
+    ],
+    "recall": {
+     "ask": [
+      "what do you know about me"
+     ]
+    }
+   },
+   "state": {
+    "answers": {
+     "goal": {
+      "value": "A used bike",
+      "at": 1796378400
+     },
+     "paid": {
+      "value": "Every two weeks",
+      "at": 1796378400
+     }
+    },
+    "skipped": [
+     "monthly"
+    ],
+    "off": false
+   },
+   "say": "What do you know about me?",
+   "reply": "Here is what you told me:\n• Saving for: A used bike\n• Gets money: Every two weeks"
+  },
+  {
+   "name": "a pack with only the asks gets the default line for nothing kept",
+   "profile": {
+    "questions": [
+     {
+      "id": "goal",
+      "ask": "What are you saving for?",
+      "label": "Saving for",
+      "options": [
+       "An emergency cushion",
+       "Something big",
+       "School",
+       "Not sure yet"
+      ],
+      "free": true
+     },
+     {
+      "id": "monthly",
+      "ask": "About how much could you set aside each month?",
+      "label": "Can set aside each month",
+      "options": [
+       "$10",
+       "$30",
+       "$100"
+      ],
+      "free": true
+     },
+     {
+      "id": "paid",
+      "ask": "How often do you get money?",
+      "label": "Gets money",
+      "options": [
+       "Every week",
+       "Every two weeks",
+       "Every month",
+       "It varies"
+      ]
+     }
+    ],
+    "recall": {
+     "ask": [
+      "what do you know about me"
+     ]
+    }
+   },
+   "state": {
+    "answers": {},
+    "skipped": [],
+    "off": false
+   },
+   "say": "What do you know about me?",
+   "reply": "You have not told me anything about yourself yet."
+  }
+ ]
+}

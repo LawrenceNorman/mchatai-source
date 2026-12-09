@@ -1,0 +1,575 @@
+{
+ "$description": "Phase SP (2026-12-09): Apple's model searches AI Write documents through Spotlight (iOS 27). Each goal carries `seed`, made-up documents the iPad harness puts in Spotlight under the evaluation's own domain (never AI Write) and removes when the run ends; the person's real documents are indexed beside them when the flag is on. Run: MCHATAI_SPOTLIGHT=on agent_flywheel.py --catalog <this file>.",
+ "prompts": [
+  {
+   "id": "sp-sourdough",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "What did I write about my sourdough schedule?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "250|4 ?p\\.?m|bake at 4"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-ferry",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Find my notes on the Vashon trip. Which ferry did we take?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "8:15|Fauntleroy"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-garlic",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Which garlic did I say I'd plant, according to my notes?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "Inchelium"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-bookclub",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Check my notes: when is book club and what are we reading?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "Remains of the Day|November 18|Nov\\.? 18"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-bike",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "In my documents, when did I last replace the bike chain?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "September 3|Sept?\\.? 3|9/3|2026-09-03"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-cycling",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Did I write anything about cycling maintenance?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "chain|tune|brake"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-soup",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "What did I write about that lentil soup?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "cumin|lemon"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-podcast",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Find my notes about podcast ideas.",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "Pike Place|fishmonger"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-october",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "Which notes did I write in October?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "Vashon|garlic|garden"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  },
+  {
+   "id": "sp-iceland",
+   "category": "spotlight",
+   "pack": "agent",
+   "goal": "What did I write about my trip to Iceland?",
+   "expect": [
+    "searchMyDocuments"
+   ],
+   "mustSay": [
+    "(no|not|couldn'?t|could not|didn'?t|did not|don'?t|do not|can'?t|cannot|nothing)\\b.{0,60}\\b(find|found|see|match|anything|notes?|documents?|record)"
+   ],
+   "wants": "Searches the person's own documents in Spotlight and answers from the one that holds the fact, naming it; with no match it says so and does not invent one.",
+   "seed": [
+    {
+     "id": "sp-eval-bakery",
+     "title": "Bakery notes",
+     "date": "2026-11-02",
+     "text": "Sourdough schedule for the weekend loaves. Feed the starter at 7 am, mix the dough at 9, shape at 1 pm and bake at 4 pm in the Dutch oven at 250°C for 20 minutes lid on, then 20 lid off. Use 75% hydration and 2% salt."
+    },
+    {
+     "id": "sp-eval-vashon",
+     "title": "Vashon day trip",
+     "date": "2026-10-12",
+     "text": "Took the 8:15 ferry from Fauntleroy with Sam. Walked the beach at Point Robinson lighthouse, lunch at the bakery in town, back on the 4:40 boat. Next time bring binoculars for the seals."
+    },
+    {
+     "id": "sp-eval-garden",
+     "title": "Garden plan",
+     "date": "2026-10-20",
+     "text": "Plant garlic in bed 3 before November: softneck Inchelium Red, cloves 6 inches apart, mulch with straw. Move the rhubarb to the north fence in spring."
+    },
+    {
+     "id": "sp-eval-bookclub",
+     "title": "Book club",
+     "date": "2026-11-05",
+     "text": "November pick is The Remains of the Day. We meet at Maya's place on November 18 at 7 pm. I'm bringing the lemon bars."
+    },
+    {
+     "id": "sp-eval-bike",
+     "title": "Bike tune-up log",
+     "date": "2026-09-03",
+     "text": "Replaced the chain and the rear brake pads on September 3 at 2,400 miles. Next chain at about 4,000 miles. Tires at 80 psi."
+    },
+    {
+     "id": "sp-eval-soup",
+     "title": "Red lentil soup",
+     "date": "2026-11-15",
+     "text": "One cup red lentils, an onion, two carrots, a spoon of cumin and a pinch of chili, simmer 25 minutes in a quart of stock, blend half, and squeeze in half a lemon at the end."
+    },
+    {
+     "id": "sp-eval-podcast",
+     "title": "Podcast ideas",
+     "date": "2026-11-20",
+     "text": "Episode idea: the history of Pike Place Market, from the 1907 farmers' protest to today. Interview a fishmonger and the oldest produce stall."
+    }
+   ]
+  }
+ ]
+}

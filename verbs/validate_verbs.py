@@ -249,7 +249,8 @@ def reading_problems(caps):
     if isinstance(low, int) and isinstance(high, int) and low > high:
         found.append(f'{where}: minCharacters ({low}) is above maxCharacters ({high})')
     # Phase HP / PF (2026-12-08): what a run keeps of what it read, and how it marks it. Each has the app's default when absent.
-    for name in ('markOutsideText', 'keepActedStepOnly', 'profilePlanner'):
+    # Phase SP (2026-12-09): spotlightSearch puts AI Write documents in Spotlight for Apple's model to search (iOS / macOS 27).
+    for name in ('markOutsideText', 'keepActedStepOnly', 'profilePlanner', 'spotlightSearch'):
         if name in r and not isinstance(r[name], bool):
             found.append(f'{where}: {name} must be true or false, not {r[name]!r}')
     keep = r.get('keepStepResults')
@@ -260,7 +261,7 @@ def reading_problems(caps):
     if most is not None and not (isinstance(most, int) and not isinstance(most, bool) and 900 <= most <= 200_000):
         found.append(f'{where}: appleMaxCharacters must be a whole number of characters from 900 to 200000, not {most!r}')
     known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner',
-             'appleMaxCharacters'}
+             'appleMaxCharacters', 'spotlightSearch'}
     unknown = set(r) - known
     if unknown:
         found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads {", ".join(sorted(known))})')

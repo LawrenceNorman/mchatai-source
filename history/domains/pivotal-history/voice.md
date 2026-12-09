@@ -263,6 +263,30 @@ show". For a life that is an introduction; for a siege it is the ending. The int
    one of those events' evidence, or whose prose carries one of the phrases, fails.
    [intro_spoils_outcome, outcome_unmarked]
 
+**In a campaign that teaches (campaign.md §7), the introduction brings the reader in.** The author,
+2026-12-09, on the physics book's first introduction: *"it just jumps right into the 'tub' like the
+reader knows what is going on. What was the king's case? 'Went to the bath'? What bath, his own …
+most senior high schoolers / freshman college students may not know this … rather than smoothly
+bringing the reader in, we can take a little bit longer to coherently explain things to draw the
+reader in."* And: *"Keep the writing just a bit more coherent, simpler, clearer and understandable
+if possible, but do not dumb things down overall."* So the order changes:
+
+1. **The place and the problem first**, in plain words: where and when we are, who the people are
+   and how they stand to each other, and what went wrong or what was needed (a king suspects his
+   goldsmith; nobody can test a crown without melting it). A custom the scene depends on (the public
+   baths of a Greek city) is explained before the scene uses it. No teller in this paragraph
+   (`intro_opens_on_teller`).
+2. **The scene**, told as it is told, the legend's teller named once in a clause with his distance
+   ("as the Roman architect Vitruvius told it, some two centuries later"), not as a paragraph about
+   him.
+3. **The question**, in a writer's sentence.
+4. **Why it matters**: one or two sentences on what the idea still does (a claim of kind `today`),
+   without the season's ending.
+
+No modern scholar is introduced as a guide, and no world fact is added that the problem does not need.
+The introduction keeps the ending (rule 4 above). `gate.py intro` applies thresholds `priority` with
+the introduction's own limits.
+
 Every chapter ends on its **turn** (`plan.json` chapters' `turn`): what the reader wants to know
 next, never a summary [turn_missing, at planning]. Where the sources allow, a chapter alternates the
 sides (Caesar's camp, the town, the relief army) rather than following one. The book editor reads for
@@ -294,7 +318,9 @@ observation_incomplete]. `editor.py check` notes one that never lands [observati
 The book ends on an **afterword**: one chapter after the last, `"role": "afterword"` in the plan
 [afterword_not_last], 300 to 600 words, with no events of its own. The writer's share may reach 70%
 of it: the weighing (what the sources are, what historians still dispute, by name), the observations
-in full, the modern scale, and the lesson that holds. Its facts are claims like any other's.
+in full, the modern scale, and the lesson that holds. Its facts are claims like any other's. In a
+campaign that teaches, the weighing is one short paragraph at most (campaign.md §6, "What a season
+spends its words on"), and the afterword ends on what the idea does now, as `today` claims.
 
 ## 13. Pictures in every chapter
 

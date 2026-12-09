@@ -224,5 +224,56 @@ class ValidatePersonasTests(unittest.TestCase):
                 self.assertNotIn('ouinvest', source['url'])
 
 
+class ProfileTests(unittest.TestCase):
+    """Phase PP: a pack that asks, and remembers the answers on the device."""
+    GOOD = {'intro': 'Two quick questions.', 'questions': [
+        {'id': 'goal', 'ask': 'What are you saving for?', 'label': 'Saving for', 'options': ['A bike', 'School'], 'free': True},
+        {'id': 'monthly', 'ask': 'How much a month?', 'label': 'Each month', 'free': True}]}
+
+    def problems(self, change):
+        profile = copy.deepcopy(self.GOOD)
+        change(profile)
+        return v.profile_problems('persona x', profile)
+
+    def test_a_good_profile_passes(self):
+        self.assertEqual(v.profile_problems('persona x', self.GOOD), [])
+
+    def test_the_shared_fixture_profile_passes(self):
+        fixture = json.loads((HERE / 'profile-fixture.json').read_text())
+        self.assertEqual(v.profile_problems('fixture', fixture['profile']), [])
+
+    def test_recall_phrases_are_three_words_or_more(self):
+        good = {'ask': ['what do you know about me'], 'lead': 'Here is what you told me:', 'none': 'Nothing yet.'}
+        self.assertEqual(self.problems(lambda p: p.update(recall=good)), [])
+        for bad in ({'ask': []}, {'ask': ['about me']}, {'ask': ['What do you know about me?']}, {'lead': 'x'}, 'yes'):
+            self.assertTrue(any('recall' in p for p in self.problems(lambda p: p.update(recall=bad))), bad)
+        self.assertTrue(any('recall.lead' in p for p in self.problems(lambda p: p.update(recall=dict(good, lead='x' * 121)))))
+        self.assertTrue(any('recall.none' in p for p in self.problems(lambda p: p.update(recall=dict(good, none='')))))
+
+    def test_one_to_six_questions(self):
+        self.assertTrue(any('one to six' in p for p in self.problems(lambda p: p.update(questions=[]))))
+        seven = [{'id': f'q{n}', 'ask': 'A?', 'label': 'L', 'free': True} for n in range(7)]
+        self.assertTrue(any('one to six' in p for p in self.problems(lambda p: p.update(questions=seven))))
+
+    def test_ids_are_plain_and_unique(self):
+        self.assertTrue(any('id must be' in p for p in self.problems(lambda p: p['questions'][0].update(id='Goal 1'))))
+        self.assertTrue(any('used twice' in p for p in self.problems(lambda p: p['questions'][1].update(id='goal'))))
+
+    def test_a_question_needs_its_words_and_a_way_to_answer(self):
+        self.assertTrue(any('label must be' in p for p in self.problems(lambda p: p['questions'][0].pop('label'))))
+        self.assertTrue(any('ask must be' in p for p in self.problems(lambda p: p['questions'][0].update(ask='x' * 121))))
+        self.assertTrue(any('two options or more' in p for p in self.problems(lambda p: p['questions'][1].update(free=False))))
+        self.assertTrue(any('at most six' in p for p in self.problems(lambda p: p['questions'][0].update(options=[str(n) for n in range(7)]))))
+        self.assertTrue(any('listed twice' in p for p in self.problems(lambda p: p['questions'][0].update(options=['A bike', 'A bike']))))
+
+    def test_a_pack_that_keeps_nothing_may_still_ask(self):
+        idx = copy.deepcopy(INDEX)
+        pack = next(p for p in idx['personas'] if p.get('retention') == 'none')
+        pack['profile'] = copy.deepcopy(self.GOOD)
+        self.assertEqual(v.problems(idx), [])
+        pack['profile']['questions'][0]['id'] = 'NO'
+        self.assertTrue(any('profile question 1' in p for p in v.problems(idx)))
+
+
 if __name__ == '__main__':
     unittest.main()

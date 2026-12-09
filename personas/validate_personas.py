@@ -64,6 +64,8 @@ def problems(index, folder=None, source_ids=None):
                     found.append(f'{where}: retention "none" needs model "on-device-only"')
                 if (p.get('memory') or {}).get('optIn'):
                     found.append(f'{where}: retention "none" cannot offer memory.optIn (nothing is kept)')
+        if 'profile' in p:
+            found.extend(profile_problems(where, p['profile']))
         agent = p.get('agent')
         if agent is not None:
             if not isinstance(agent, dict):
@@ -120,6 +122,68 @@ def problems(index, folder=None, source_ids=None):
         unknown = [x for x in template.get('sources') or [] if x not in source_ids]
         if unknown:
             found.append(f'agentTemplate.sources not in sources/_index.json: {unknown}')
+    return found
+
+
+PROFILE_ID = re.compile(r'^[a-z][a-z0-9-]{0,23}$')
+
+
+def profile_problems(where, profile):
+    """Phase PP: a pack that asks, and remembers the answers on the device (docs/PERSONA_PACKS_ARCHITECTURE.md). The app asks
+    the questions itself, one at a time, as chips: a small model is not trusted to ask, and never to store. The limits keep the
+    card on one phone screen and the answers inside the model's instructions."""
+    found = []
+    if not isinstance(profile, dict):
+        return [f'{where}: profile must be an object']
+    for key, most in (('intro', 140), ('header', 160)):
+        value = profile.get(key)
+        if value is not None and (not isinstance(value, str) or not value.strip() or len(value) > most):
+            found.append(f'{where}: profile.{key} must be text of at most {most} characters')
+    questions = profile.get('questions')
+    if not isinstance(questions, list) or not 1 <= len(questions) <= 6:
+        return found + [f'{where}: profile.questions must list one to six questions']
+    seen = set()
+    for n, q in enumerate(questions, 1):
+        at = f'{where}: profile question {n}'
+        if not isinstance(q, dict):
+            found.append(f'{at} must be an object'); continue
+        qid = q.get('id')
+        if not isinstance(qid, str) or not PROFILE_ID.match(qid):
+            found.append(f'{at}: id must be lowercase letters, digits and hyphens, starting with a letter, 24 at most')
+        elif qid in seen:
+            found.append(f'{at}: id {qid!r} is used twice')
+        seen.add(qid)
+        for key, most in (('ask', 120), ('label', 40)):
+            value = q.get(key)
+            if not isinstance(value, str) or not value.strip() or len(value) > most:
+                found.append(f'{at}: {key} must be text of at most {most} characters')
+        options = q.get('options', [])
+        if not isinstance(options, list) or len(options) > 6 or any(not isinstance(o, str) or not o.strip() or len(o) > 40 for o in options):
+            found.append(f'{at}: options must be at most six texts of at most 40 characters')
+            options = []
+        elif len(set(options)) != len(options):
+            found.append(f'{at}: an option is listed twice')
+        if 'free' in q and not isinstance(q['free'], bool):
+            found.append(f'{at}: free must be true or false')
+        if len(options) < 2 and q.get('free') is not True:
+            found.append(f'{at}: give two options or more, or free: true for a typed answer')
+        placeholder = q.get('placeholder')
+        if placeholder is not None and (not isinstance(placeholder, str) or len(placeholder) > 40):
+            found.append(f'{at}: placeholder must be text of at most 40 characters')
+    # "What do you know about me?": the app reads the kept answers back itself, because a small model asked this adds
+    # guesses of its own. Three words or more a phrase, so an ordinary sentence is not taken for it.
+    recall = profile.get('recall')
+    if recall is not None:
+        if not isinstance(recall, dict):
+            found.append(f'{where}: profile.recall must be an object')
+        else:
+            ask = recall.get('ask')
+            if not (isinstance(ask, list) and ask and all(isinstance(x, str) and PHRASE.match(x) and len(x.split()) >= 3 for x in ask)):
+                found.append(f'{where}: profile.recall.ask must list phrases of three words or more, lowercase letters and digits')
+            for key, most in (('lead', 120), ('none', 160)):
+                value = recall.get(key)
+                if value is not None and (not isinstance(value, str) or not value.strip() or len(value) > most):
+                    found.append(f'{where}: profile.recall.{key} must be text of at most {most} characters')
     return found
 
 

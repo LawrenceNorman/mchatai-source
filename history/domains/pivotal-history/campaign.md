@@ -134,7 +134,9 @@ holds, with these changes:
 - **The edge re-check also tries to refute priority and legend.** Did someone have the idea first
   (Babylon's tablets and the Pythagorean theorem; Kerala's series and the calculus)? Did anyone
   who was there tell the story of the discovery? When the story is legend, the season keeps the
-  idea and tells the story as legend.
+  idea and tells the story as legend. What the re-check finds about priority is for the Notes and, at
+  most, a sentence where the idea appears: it keeps the book honest, it is not the book's subject
+  (the author, 2026-12-09; "What a season spends its words on" below).
 - **Tell it; do not report who told it.** The author, 2026-12-04: *"we kind of focus a lot on who
   did what first and who said what and being very precise about that, some of that is ok but it
   kind of bogs down the reading a bit."* A translator or historian who wrote long after the season
@@ -148,6 +150,36 @@ holds, with these changes:
   `gate.py chapter` notes (soft) a chapter where one teller has more than thresholds
   `telling.maxByOne` (`teller_crowds`) or the telling passes `telling.maxPer1000Words`
   (`telling_dense`). The editor's pass turns those notes into suggestions.
+- **What a season spends its words on.** The author, 2026-12-09, reading the physics book's first
+  season: *"We still seem to stress or care a lot about who had the idea first and if they were one
+  with the original idea or not rather than focusing on the actual ideas with examples that can
+  be applied to modern applications with modern implications. It's fine to note that in passing,
+  and if it's something intriguing I suppose that's fine especially if we can show differences
+  between two approaches but I don't want very many paragraphs devoted to who came up with what
+  when."* What he does want, from the same note: the concept, the approach the original work took, the
+  history of the period and its cultural relevance for the time, the impact on thought and
+  philosophy, and how it is relevant to modern times. So in a campaign that teaches (§7):
+  - Every body chapter in the plan has a `focus`, one of `period` (the time and the customs the
+    problem lived in), `problem` (what people needed and why it was hard), `method` (how the
+    original work went about it, step by step), `idea` (the concept itself, worked), `thought`
+    (what it changed in how people reasoned or saw the world) or `today` (where the technique is
+    at work now). There is no focus for who was first, how a text survived, or what a later
+    scholar judged: no chapter is about those (`focus_missing`, `focus_unknown`).
+  - Who was first, how a book was lost and found, and what a translator or historian later made
+    of it are each told in passing: a sentence where it touches the idea, and the Notes. A
+    paragraph is spent on it only when two approaches differ in a way that teaches (Stevin's
+    solidified water beside Archimedes' postulate). A modern scholar is never "our guide": the
+    claim carries the citation. `gate.py chapter` fails a story chapter with more than thresholds
+    `priority` allows: sentences about priority, transmission or a later reading, and paragraphs
+    with two or more such sentences or tellers (`priority_dense`, `priority_paragraphs`). A story
+    chapter keeps no such paragraph unless its plan names the two approaches in `compare`.
+  - Context a reader needs is given before it is used. A custom (public baths, a vow of a crown to
+    a god), an office or an instrument is explained in plain words the first time it matters. The
+    reader is a senior in high school or a first-year student: nothing is dumbed down (the real
+    numbers, the original method, the idea at full strength), and nothing is assumed.
+  - A world fact is picked because it helps the reader understand the problem, the method or what
+    the idea meant then, and it sits at a seam between steps, never in the middle of an experiment
+    being told.
 - **Every worked number is computed.** A sum, a bound or a table entry the prose works out comes
   from a script in the story's `figures/` folder, whose printout is fetched as kind `measurement`
   with licence `own`; the claim quotes the printed line (`domains/explainer/voice.md` §3). A
@@ -161,9 +193,17 @@ holds, with these changes:
   example and each shape is shown as a picture of the working (`images.py diagram`, drawn from the
   `figures/` script's own numbers) and described in the sentence that shows it. That holds for the
   story's chapters; the lesson that teaches the idea in full is §7.
-- **Today, where it belongs.** When an idea is still at work, one of the writer's own sentences
-  may say so at the moment the idea appears, as a comparison (`storytelling.md`), with any fact in
-  it a claim. The sourced detail is the lesson's Today box (§7).
+- **Today, all through.** The author, 2026-12-09: *"bring back to the modern day with examples of
+  technological or engineering processes that highlight these techniques."* Every chapter that shows
+  the idea at work ends that passage with where the same technique works now: a named technology or
+  engineering process (a ship's load line, a hydrometer, an assay office's weighing), in two to four
+  sentences, each fact a claim of kind `today` quoted from a source fetched for it (the body that does
+  the work or sets the standard, a maker's manual, a standards office, a museum; not a news story).
+  The plan gives those chapters `today` (`[{"use": "<the technology or process>", "at": "<the moment
+  it belongs to>"}]`) and `richness.py plan` refuses a season whose body chapters carry fewer than
+  thresholds `today` asks (`today_missing`); `gate.py chapter` fails a chapter whose planned `today`
+  is not told as a `today` claim (`today_untold`). The lesson's Today box (§7) carries the fuller
+  version, and the afterword ends on what the idea does now. Never a later season's idea by name.
 - **Never tell a later season's idea** (as with a war's outcomes, §3). Zero does not appear in the
   Greek seasons' prose, and the calculus does not appear in Archimedes' season except in a
   writer's sentence that looks ahead without naming it.
@@ -209,11 +249,13 @@ teaches the idea well enough that a student can use it.
   5. **Try it**: the season's `tryIt` questions, easy to harder. Each is a sentence ending in a
      question mark, followed at once by its answer and the short working, every number from the
      printout. Where the ladder allows, the last question needs an earlier season's tool.
-  6. **Today**: where the idea is at work now, in two to four sentences (40 to 110 words). The
+  6. **Today**: where the idea is at work now, in two to six sentences (40 to 200 words). The
      author, 2026-12-04: *"Bring in current context when it makes sense so that if something is
      relevant to the modern day the significance is brought into the mix."* It names what still
      runs on the idea (a trade, an instrument, a science) and one figure that shows its size
-     today. Every fact in it is a claim, quoted from a source fetched for it this year: the body
+     today. Since 2026-12-09 (§6, "Today, all through") it shows one engineering use worked in
+     numbers where the source allows (how far a loaded ship rises going from river to sea), every
+     number from the printout. Every fact in it is a claim, quoted from a source fetched for it this year: the body
      that does the work or sets the standard (a space agency, a standards office, a maker's own
      manual, a museum), not a news story about it. It names today's use and never a later
      season's idea by its terms. When nothing today runs on the idea, the box says where the idea

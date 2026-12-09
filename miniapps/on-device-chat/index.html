@@ -57,6 +57,20 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
   .chips button { font-size: 13px; color: var(--accent); border-color: var(--accent); background: transparent; }
 
+  /* Phase PP: one question the pack asks, above the composer. Chips, never a form. */
+  #profileCard { border-top: 1px solid var(--border); padding: 10px 14px 4px; }
+  #profileCard .intro { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+  #profileCard .ask { color: var(--text); font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  #profileCard .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #profileCard .opts button { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 14px; padding: 8px 12px; font-size: 14px; min-height: 40px; }
+  #profileCard .free { display: flex; gap: 8px; margin-top: 8px; }
+  #profileCard .free input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 8px 10px; }
+  #profileCard .free button { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 12px; padding: 8px 14px; font-size: 14px; min-height: 40px; }
+  #profileCard .quiet { display: flex; gap: 14px; margin-top: 6px; }
+  #profileCard .quiet button { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 6px 0; min-height: 36px; }
+  .row.known { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row.known button { border: 0; background: transparent; color: var(--accent); font-size: 14px; padding: 6px 0; }
+
   /* Phase FL.11: the pack's front door (pack.door), when the app opens its content natively. */
   #door { flex: 1; overflow-y: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
   #door .wrap { max-width: 640px; margin: 0 auto; }
@@ -178,6 +192,7 @@
 
   <section id="door" hidden></section>
   <main id="messages" hidden></main>
+  <section id="profileCard" hidden></section>
 
   <form id="composer" hidden>
     <textarea id="input" rows="1" placeholder="Type a message…" enterkeyhint="send"></textarea>
@@ -293,6 +308,7 @@ async function detectEnvironment() {
   if (od.sessions && PACK.session !== false) nativeSession = PACK.id + "-" + Math.random().toString(36).slice(2, 8);
   await loadPackFromSource();
   await restoreMemory();
+  await restoreProfile();
   showChat();
   loadKnowledge();
   loadQuiz().then(() => { if (!els.composer.hidden) els.more.hidden = !hasMoreItems(); });
@@ -467,6 +483,7 @@ function showChat() {
   els.newChat.hidden = false;
   els.more.hidden = !hasMoreItems();
   if (!history.length) renderWelcome(); else { els.messages.innerHTML = ""; history.forEach(t => addBubble(t.role === "user" ? "user" : "bot", t.text)); }
+  renderProfileCard();
 }
 
 els.gateRetry.addEventListener("click", detectEnvironment);
@@ -533,7 +550,7 @@ function hookItems() {
     items.push({ group: "Practice", title: (PACK.quiz && PACK.quiz.label) || "Quiz me", sub: (PACK.quiz && PACK.quiz.sub) || "Checked questions, played here", run: () => openQuiz() });
   return items;
 }
-function hasMoreItems() { return hookItems().length > 0 || !!(CONFIG.memory && CONFIG.memory.optIn && bridge().storage); }
+function hasMoreItems() { return hookItems().length > 0 || !!(CONFIG.memory && CONFIG.memory.optIn && bridge().storage) || profileOn(); }
 
 function hookChips() {
   const items = hookItems().filter(it => !it.noChip).slice(0, 3);
@@ -572,6 +589,7 @@ function openSheet() {
     cb.addEventListener("change", async () => { remember = cb.checked; if (!remember) await forgetMemory(); else await saveMemory(); });
     row.append(t, cb); panel.appendChild(row);
   }
+  if (profileOn()) profileSheetSection(panel);
   const close = document.createElement("button"); close.className = "ghost close"; close.type = "button"; close.textContent = "Close";
   close.addEventListener("click", closeSheet); panel.appendChild(close);
   els.sheet.hidden = false;
@@ -655,6 +673,135 @@ async function draftSteps(a) {
 }
 els.more.addEventListener("click", openSheet);
 els.sheet.addEventListener("click", (e) => { if (e.target === els.sheet) closeSheet(); });
+
+// ─── Profile (Phase PP): the pack asks, the answers stay on this device ───────
+// `PACK.profile.questions` are asked by the PAGE, one at a time, as chips: a
+// small model is not trusted to ask and never to store. What the person told
+// it rides in the model's instructions; nothing is sent anywhere. A skipped
+// question is not asked again, "Don't ask" stops them for good, and "New
+// person" clears everything (a shared phone or tablet).
+// The three rules below are also the app's Chat (Swift, PackProfileRules) and
+// are pinned by personas/_tests/profile-fixture.json (tools/test_profile.py).
+const PROFILE_HEADER = "What the person told you about themselves (use it when it helps; never ask for it again):";
+function profileClean(raw) { return Array.from(String(raw == null ? "" : raw).replace(/\s+/g, " ").trim()).slice(0, 80).join(""); }
+function profileRows(profile, state) {
+  const answers = (state && state.answers) || {};
+  return ((profile && profile.questions) || []).map(q => ({ question: q, value: profileClean(answers[q.id] && answers[q.id].value) })).filter(r => r.value);
+}
+function profileNext(profile, state) {
+  if (!profile || !Array.isArray(profile.questions) || (state && state.off)) return null;
+  const told = new Set(profileRows(profile, state).map(r => r.question.id)), skipped = (state && state.skipped) || [];
+  return profile.questions.find(q => !told.has(q.id) && !skipped.includes(q.id)) || null;
+}
+function profileBlock(profile, state) {
+  const lines = []; let used = 0;
+  for (const r of profileRows(profile, state)) {
+    const line = "- " + r.question.label + ": " + r.value;
+    if (used + line.length > 600) break;
+    lines.push(line); used += line.length;
+  }
+  return lines.length ? ((profile.header || PROFILE_HEADER) + "\n" + lines.join("\n")) : null;
+}
+const PROFILE_LEAD = "Here is what you told me:";
+const PROFILE_NONE = "You have not told me anything about yourself yet.";
+function profileSpoken(text) { return " " + (String(text == null ? "" : text).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).join(" ") + " "; }
+// "What do you know about me?" (the pack's `profile.recall.ask`) is answered from what is kept, not by the model: asked
+// this on the simulator (12-04), the small model added guesses of its own about the person. The list never does.
+function profileRecall(profile, state, sentence) {
+  const recall = profile && profile.recall, said = profileSpoken(sentence);
+  if (!recall || !Array.isArray(recall.ask) || !recall.ask.some(p => { const words = profileSpoken(p); return words.trim() && said.includes(words); })) return null;
+  const rows = profileRows(profile, state);
+  if (!rows.length) return recall.none || PROFILE_NONE;
+  return (recall.lead || PROFILE_LEAD) + "\n" + rows.map(r => "\u2022 " + r.question.label + ": " + r.value).join("\n");
+}
+
+const PROFILE_KEY = "profile." + PACK.id;
+let profileState = { answers: {}, skipped: [], off: false };
+let profileAsking = null;       // a question opened from the sheet, asked whatever was skipped
+// A pack that keeps nothing reads and writes nothing through storage, so this page asks it nothing: such a
+// pack's questions are asked by the app's own Chat, which the page opens as the pack's front door.
+function profileOn() { return !!(PACK.profile && Array.isArray(PACK.profile.questions) && PACK.profile.questions.length && !keepsNothing() && bridge().storage); }
+async function restoreProfile() {
+  if (!profileOn()) return;
+  try {
+    const raw = await withTimeout(bridge().storage.get(PROFILE_KEY), 2000);
+    const saved = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+    if (saved && typeof saved === "object") profileState = { answers: saved.answers || {}, skipped: Array.isArray(saved.skipped) ? saved.skipped : [], off: !!saved.off };
+  } catch (e) {}
+}
+async function profileChanged() {
+  try { await bridge().storage.set(PROFILE_KEY, profileState); } catch (e) {}
+  // The model's instructions changed: a native session starts over with them, carrying the chat once.
+  if (nativeSession && sessionPrimed && bridge().llm && typeof bridge().llm.reset === "function") { try { await bridge().llm.reset({ session: nativeSession }); } catch (e) {} }
+  sessionPrimed = false;
+  renderProfileCard();
+}
+function profileSet(id, value) {
+  const clean = profileClean(value); if (!clean) return;
+  profileState.answers[id] = { value: clean, at: Date.now() };
+  profileState.skipped = profileState.skipped.filter(x => x !== id);
+  profileAsking = null;
+  profileChanged();
+}
+function renderProfileCard() {
+  const card = $("profileCard"); if (!card) return;
+  // Never while a reply is being written: an answer restarts the model's session.
+  const q = profileOn() && !els.composer.hidden && !busy ? (profileAsking || profileNext(PACK.profile, profileState)) : null;
+  card.hidden = !q; card.innerHTML = "";
+  if (!q) return;
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const first = !profileRows(PACK.profile, profileState).length && !profileState.skipped.length && !profileAsking;
+  if (first && PACK.profile.intro) card.appendChild(mk("p", "intro", PACK.profile.intro));
+  card.appendChild(mk("p", "ask", q.ask));
+  const opts = mk("div", "opts");
+  (q.options || []).forEach(o => { const b = mk("button", "", o); b.type = "button"; b.addEventListener("click", () => profileSet(q.id, o)); opts.appendChild(b); });
+  if (opts.childNodes.length) card.appendChild(opts);
+  if (q.free || !(q.options || []).length) {
+    // Not a form: it must not look like, or submit with, the message box below it.
+    const row = mk("div", "free"), input = mk("input"), ok = mk("button", "", "OK");
+    input.type = "text"; input.maxLength = 80; input.placeholder = q.placeholder || ((q.options || []).length ? "Or type it" : "Type it"); input.setAttribute("aria-label", q.ask);
+    input.enterKeyHint = "done"; ok.type = "button";
+    ok.addEventListener("click", () => profileSet(q.id, input.value));
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); profileSet(q.id, input.value); } });
+    row.append(input, ok); card.appendChild(row);
+  }
+  const quiet = mk("div", "quiet");
+  const skip = mk("button", "", "Skip"); skip.type = "button";
+  skip.addEventListener("click", () => { if (!profileState.skipped.includes(q.id)) profileState.skipped.push(q.id); profileAsking = null; profileChanged(); });
+  quiet.appendChild(skip);
+  if (!profileAsking) {
+    const off = mk("button", "", "Don't ask me"); off.type = "button";
+    off.addEventListener("click", () => { profileState.off = true; profileChanged(); });
+    quiet.appendChild(off);
+  }
+  card.appendChild(quiet);
+}
+function profileSheetSection(panel) {
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  panel.appendChild(mk("h3", "", "What I know about you"));
+  const rows = profileRows(PACK.profile, profileState), told = new Set(rows.map(r => r.question.id));
+  rows.forEach(r => {
+    const row = mk("div", "row known"), t = mk("span", "", r.question.label), sub = mk("span", "sub", r.value), b = mk("button", "", "Remove");
+    t.appendChild(sub); b.type = "button";
+    b.addEventListener("click", () => { delete profileState.answers[r.question.id]; if (!profileState.skipped.includes(r.question.id)) profileState.skipped.push(r.question.id); profileChanged(); closeSheet(); openSheet(); });
+    row.append(t, b); panel.appendChild(row);
+  });
+  PACK.profile.questions.filter(q => !told.has(q.id)).forEach(q => {
+    const row = mk("div", "row known"), t = mk("span", "", q.ask), b = mk("button", "", "Answer");
+    b.type = "button"; b.addEventListener("click", () => { profileAsking = q; closeSheet(); renderProfileCard(); });
+    row.append(t, b); panel.appendChild(row);
+  });
+  panel.appendChild(mk("p", "sub", "Kept on this device only, to make the answers fit you. Never sent anywhere."));
+  const fresh = mk("button", "row", "New person"); fresh.type = "button";
+  fresh.appendChild(mk("span", "sub", "Forget every answer and this chat. For a shared phone or tablet."));
+  fresh.addEventListener("click", async () => {
+    if (!window.confirm("Forget every answer and this chat?")) return;
+    profileState = { answers: {}, skipped: [], off: false }; profileAsking = null;
+    try { await bridge().storage.remove(PROFILE_KEY); } catch (e) {}
+    closeSheet(); els.newChat.click(); renderProfileCard();
+  });
+  panel.appendChild(fresh);
+}
 
 // ─── Memory (opt-in, on this device only) ────────────────────────────────────
 const MEMORY_KEY = "chat." + PACK.id;
@@ -797,7 +944,8 @@ async function coachNote(text) {
 // builds only have generate(), which answers all at once.
 async function ask(turns, latest, onText, query) {
   const llm = bridge().llm;
-  const options = { provider: "apple", system: CONFIG.system, temperature: CONFIG.temperature, maxTokens: CONFIG.maxTokens };
+  const known = profileOn() ? profileBlock(PACK.profile, profileState) : null;   // Phase PP
+  const options = { provider: "apple", system: known ? CONFIG.system + "\n\n" + known : CONFIG.system, temperature: CONFIG.temperature, maxTokens: CONFIG.maxTokens };
   if (nativeSession) options.session = nativeSession;
   // A primed native session already holds the earlier turns; after a restore
   // from memory (or a reset) the first call carries them once.
@@ -898,7 +1046,23 @@ async function send(text) {
   if (!text || busy) return;
   busy = true;
   setComposerEnabled();
+  renderProfileCard();
   addBubble("user", text);
+  // Phase PP: what the pack was told is read back by the page (profileRecall), never by the model.
+  const told = profileOn() ? profileRecall(PACK.profile, profileState, text) : null;
+  if (told) {
+    history.push({ role: "user", text }, { role: "assistant", text: told });
+    addBubble("bot", told);
+    if (nativeSession && sessionPrimed) {   // the session did not see this exchange: the next turn carries the conversation
+      if (typeof bridge().llm.reset === "function") { try { await bridge().llm.reset({ session: nativeSession }); } catch (e) {} }
+      sessionPrimed = false;
+    }
+    saveMemory();
+    busy = false;
+    setComposerEnabled();
+    renderProfileCard();
+    return;
+  }
   const typing = document.createElement("div");
   typing.className = "typing"; typing.textContent = "Thinking on your device…";
   els.messages.appendChild(typing); scrollToEnd();
@@ -958,6 +1122,7 @@ async function send(text) {
   } finally {
     busy = false;
     setComposerEnabled();
+    renderProfileCard();
   }
 }
 

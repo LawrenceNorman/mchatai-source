@@ -23,5 +23,14 @@ In an episode, read especially for these:
 - a chapter that closes on a summary instead of its turn (a note of kind `turn`);
 - sentences that run long.
 
+In a season of a campaign that teaches (`domains/pivotal-history/campaign.md` §6, the author's notes
+of 2026-12-09), read also for:
+- a paragraph spent on who was first, how a text survived, or what a later scholar judged, where a
+  sentence would do;
+- a custom, a person or a word the reader is asked to know before anyone has explained it (the reader
+  is a senior in high school or a first-year student);
+- a jump between ideas with no sentence that carries the reader across;
+- a chapter that shows the idea at work and never says where the same technique works now.
+
 Change words, never facts. End with the editor's letter: the three to five things that matter
 most for the book, in plain words, and how many suggestions are waiting in StoryMaker.

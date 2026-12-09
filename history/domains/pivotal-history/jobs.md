@@ -52,6 +52,17 @@ Read `storytelling.md` (the five moves) with the voice, before you plan.
      edge and its sides make vivid; take each fact once (`world.py list stories/_world/<id> --stories
      stories` shows what other seasons told). Then `python3 history/tools/world.py adopt
      stories/_world/<id> stories/<slug> <ids…>`.
+   - **What each chapter is for** (`campaign.md` §6, "What a season spends its words on"), when the
+     campaign teaches: each body chapter's `focus`, one of `period`, `problem`, `method`, `idea`,
+     `thought`, `today`. Who was first, how the text survived and what a later scholar judged are
+     not a chapter: give each a sentence where it touches the idea, or a paragraph only where two
+     approaches differ in a way that teaches, named in the chapter's `compare` ("Stevin's solidified
+     water beside Archimedes' postulate"). Pick world facts (`context`) that help the reader
+     understand the problem or the method, for a seam between steps.
+   - **Today** (`campaign.md` §6, "Today, all through"): each body chapter that shows the idea at
+     work gets `today`, `[{"use": "<a technology or engineering process at work now>", "at": "<the
+     moment>"}]`, at least as many chapters as thresholds `today` asks. Fetch a source for each use
+     now (the body that does the work or sets the standard), so the writer has it.
    - **The lesson** (`campaign.md` §7), when the campaign file gives this season `mathematics`: one
      chapter with `"role": "lesson"` after the last body chapter and before the afterword, no events,
      `concepts` = the season's concept ids (plus any earlier one it revisits), `pictures` (the
@@ -140,6 +151,11 @@ quoted only in clean spans; which is Wikipedia, facts only and never its sentenc
   entry in plan.intro.introduces. NO outcome: dossier.json `outcome` lists the events that resolve
   the episode and the phrases that would give it away, and `gate.py intro` fails an introduction
   that uses them. No immersive passage."
+  In a campaign that teaches, the brief's order is voice §10's "brings the reader in" instead:
+  "the place and the problem first, in plain words, with any custom the scene depends on explained
+  before it is used, and no teller in that paragraph; then the scene, its teller named once in a
+  clause with his distance; then the question; then one or two sentences, as `today` claims, on what
+  the idea still does. No modern scholar as a guide."
 
 ## context
 
@@ -172,7 +188,11 @@ and what was left for the author.
   report for him, and the gate stays red until it is in.
 - Tell the book editor the story is in the pivotal-history domain, voice v2, and to read especially
   for an introduction that gives the ending away, a name met before anyone says who it is, a chapter
-  that closes on a summary instead of its turn, and long sentences.
+  that closes on a summary instead of its turn, and long sentences. In a campaign that teaches, also for (the author,
+  2026-12-09): a paragraph spent on who was first, how the text survived or what a later scholar
+  judged; a place where the reader is asked to know a custom, a person or a word nobody has explained;
+  a jump between ideas with no sentence that carries the reader across; and a chapter that shows the
+  idea at work and never says where the same technique works now.
 - Then `python3 history/tools/storytelling.py measure stories/<slug>`, and put its table in the report.
 
 ## smooth (a season that has already landed)

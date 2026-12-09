@@ -5195,6 +5195,70 @@ class MathLessons(VoiceTwoCase):
         self.write(1, f'{ARRIVAL} {COST} A later reader called it "the derivative of the table" in print.', FACTS)
         self.assertEqual(self.lesson.chapter_findings(self.project, 1, self.project.chapter(1)), [])
 
+    # The author, 2026-12-09, on the physics book's first season (campaign.md §6): "I don't want very many
+    # paragraphs devoted to who came up with what when", "bring back to the modern day with examples of
+    # technological or engineering processes", and an introduction that brings the reader in.
+
+    def focus_rules(self):
+        return {r for r in self.rules(richness.validate_plan(self.project, write=False), True)
+                if r.startswith(("focus", "today"))}
+
+    def body(self):
+        return [c for c in self.project.plan["chapters"] if c.get("role") not in ("lesson", "afterword")]
+
+    def test_each_body_chapter_has_a_focus_and_enough_carry_today(self):
+        self.add_lesson(n=9)
+        self.assertEqual(self.focus_rules(), {"focus_missing", "today_missing"})
+        today = [{"use": "a ship's load line", "at": "the crown sinks"}]
+        self.edit_plan(lambda p: [c.update(focus="method", today=today) for c in p["chapters"] if c.get("role") != "lesson"])
+        self.assertEqual(self.focus_rules(), set())
+        self.edit_plan(lambda p: p["chapters"][0].update(focus="priority"))
+        self.assertEqual(self.focus_rules(), {"focus_unknown"}, "no chapter is about who was first")
+        self.edit_plan(lambda p: p["chapters"][0].update(focus="period", today=[{"use": "a hydrometer"}]))
+        self.assertIn("today_malformed", self.focus_rules())
+        self.edit_plan(lambda p: [c.pop("today", None) for c in p["chapters"][1:]])
+        self.edit_plan(lambda p: p["chapters"][0].update(today=today))
+        need = max(2, -(-len(self.body()) // 2))
+        self.assertEqual("today_missing" in self.focus_rules(), min(need, len(self.body())) > 1)
+
+    def test_who_was_first_is_told_in_passing(self):
+        def chapter(text, n=1):
+            self.write(n, text, FACTS)
+            return self.rules(self.lesson.chapter_findings(self.project, n, self.project.chapter(n)), True)
+        passing = f"{ARRIVAL} {COST} She was the first to open one there."
+        self.assertEqual(chapter(passing), set())
+        heavy = ("Heath wrote that she had no predecessors. In his 1920 edition he put it more softly. "
+                 "The manuscript was lost for a century. Scholars printed it again in 1906.")
+        self.assertEqual(chapter(f"{passing}\n\n{heavy}"), {"priority_dense", "priority_paragraphs"})
+        n1 = int(self.project.plan["chapters"][0]["n"])
+        self.assertEqual(n1, 1)
+        self.edit_plan(lambda p: p["chapters"][0].update(compare="her house beside the hotel's"))
+        self.assertEqual(chapter(f"{passing}\n\n{heavy}"), {"priority_dense"}, "two approaches compared: one paragraph")
+        self.assertEqual(chapter(f"{heavy}\n\n{ARRIVAL}\n\n{heavy}"), {"priority_dense", "priority_paragraphs"})
+        self.assertEqual(chapter(f'{ARRIVAL} {COST} "The first to open a house, the earliest edition says," she wrote.'),
+                         set(), "a quotation is the speaker's, not the book's emphasis")
+        self.add_lesson(n=9)
+        self.assertEqual(chapter(f"{heavy}\n\n{heavy}", n=9), set(), "the lesson's As it was written names its author")
+
+    def test_the_introduction_opens_on_the_place_not_a_teller(self):
+        def intro(text):
+            self.write(0, text, FACTS)
+            return self.rules(self.lesson.chapter_findings(self.project, 0, self.project.chapter(0)), True)
+        self.assertEqual(intro(f"Heath wrote that the story was told late. {ARRIVAL}\n\n{COST}"), {"intro_opens_on_teller"})
+        self.assertEqual(intro(f"{ARRIVAL}\n\n{COST} Heath wrote that the story was told late."), set())
+        self.assertIn("priority_paragraphs",
+                      intro(f"{ARRIVAL}\n\nHeath wrote that she had no predecessors. Scholars doubt it.\n\n{COST}"),
+                      "an introduction spends no paragraph on who was first")
+
+    def test_a_planned_today_is_told_as_a_today_claim(self):
+        self.edit_plan(lambda p: p["chapters"][0].update(today=[{"use": "a ship's load line", "at": "the end"}]))
+        n = int(self.project.plan["chapters"][0]["n"])
+        self.write(n, f"{ARRIVAL} {COST}", FACTS)
+        found = self.lesson.chapter_findings(self.project, n, self.project.chapter(n))
+        self.assertEqual(self.rules(found, True), {"today_untold"})
+        self.write(n, f"{ARRIVAL} {COST}", [FACTS[0], FACTS[1] + ("today",)])
+        self.assertEqual(self.rules(self.lesson.chapter_findings(self.project, n, self.project.chapter(n)), True), set())
+
     def test_a_story_outside_a_teaching_campaign_is_untouched(self):
         self.project = _hw.Project(self.root)
         self.assertEqual(self.plan_rules(), set())
