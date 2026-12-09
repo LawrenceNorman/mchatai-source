@@ -255,7 +255,12 @@ def reading_problems(caps):
     keep = r.get('keepStepResults')
     if keep is not None and not (isinstance(keep, int) and not isinstance(keep, bool) and 1 <= keep <= 50):
         found.append(f'{where}: keepStepResults must be a whole number of step results from 1 to 50, not {keep!r}')
-    known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner'}
+    # Phase RW (2026-12-08): the most Apple's model reads in one step; its read otherwise grows with its window.
+    most = r.get('appleMaxCharacters')
+    if most is not None and not (isinstance(most, int) and not isinstance(most, bool) and 900 <= most <= 200_000):
+        found.append(f'{where}: appleMaxCharacters must be a whole number of characters from 900 to 200000, not {most!r}')
+    known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner',
+             'appleMaxCharacters'}
     unknown = set(r) - known
     if unknown:
         found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads {", ".join(sorted(known))})')
