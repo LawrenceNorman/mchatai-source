@@ -181,6 +181,16 @@ class SuggestChanges(unittest.TestCase):
         self.assertEqual(cite.paragraph_changes(old, "First.\n\n" + old), [("A one.", "First.\n\nA one.")])
         self.assertEqual(cite.paragraph_changes(old, old + "\n"), [])
 
+    def test_a_run_of_changed_paragraphs_is_one_change_each(self):
+        """The Archimedes smoothing pass (2026-12-04) changed five paragraphs in a row and the author was
+        offered all five as one suggestion: nothing to accept without accepting the rest."""
+        old = "A one.\n\nB two.\n\nC three.\n\nD four."
+        self.assertEqual(cite.paragraph_changes(old, "A one.\n\nB too.\n\nC tree.\n\nD four."),
+                         [("B two.", "B too."), ("C three.", "C tree.")])
+        # a run that loses a paragraph cannot be paired, so it stays one change
+        self.assertEqual(cite.paragraph_changes(old, "A one.\n\nB and C together.\n\nD four."),
+                         [("B two.\n\nC three.", "B and C together.")])
+
 
 class FixtureCase(unittest.TestCase):
     def setUp(self):
@@ -961,6 +971,16 @@ class Pictures(FixtureCase):
         _hw.save_json(self.project.path("images", "index.json"), [rec])
         self.assertIn("image_uncredited", self.rules(images.image_findings(self.project)))
 
+    def test_the_authors_diagrams_do_not_count_against_the_picture_cap(self):
+        """A lesson's drawings are its working, not gathered pictures to pick the strongest of (the
+        Archimedes lesson drew seven, 2026-12-04)."""
+        import images
+        for i in range(1, 6):
+            self.assertEqual(self.place_diagram(self.BOOKS + f"fig-0{i}.png",
+                                                caption=f"The boarding house and the mill on Water Street, step {i}"), 0)
+        self.assertEqual(len(images.index(self.project)), 5)
+        self.assertNotIn("too_many_images", [f["rule"] for f in images.image_findings(self.project)])
+
     def test_a_diagram_from_a_host_the_readers_will_not_fetch_is_refused(self):
         import images
         for url in ("https://storage.googleapis.com/someone-else/fig.png",      # the shared host, another bucket
@@ -1535,6 +1555,71 @@ def built_book_and_fake_storymaker(case):
     _hw.save_json(case.project.chapter_path(2), ch2)
     with contextlib.redirect_stdout(io.StringIO()):
         case.assertEqual(cite.cmd_book(case.project), 0)
+
+
+class InsertChapter(FixtureCase):
+    """cite.py insert: a chapter written after the season landed (a lesson, campaign.md §7) goes in
+    its place, not after the Notes, and nothing the author holds is replaced (2026-12-04)."""
+
+    def setUp(self):
+        super().setUp()
+        built_book_and_fake_storymaker(self)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cite.cmd_land(self.project), 0)
+
+    def unland(self, n):
+        """As if chapter n had been written after the season landed."""
+        st = _hw.load_json(self.state)
+        cid = self.project.chapter(n)["storymaker"]["chapterID"]
+        st["chapters"] = [c for c in st["chapters"] if c["id"] != cid]
+        st["outline"] = [r for r in st["outline"] if r["linkedChapterID"] != cid]
+        _hw.save_json(self.state, st)
+        man = _hw.load_json(self.project.path("book", "manifest.json"))
+        for c in man["chapters"]:
+            if c.get("n") == n:
+                c.pop("storymaker", None)
+        _hw.save_json(self.project.path("book", "manifest.json"), man)
+        ch = self.project.chapter(n)
+        ch.pop("storymaker", None)
+        _hw.save_json(self.project.chapter_path(n), ch)
+
+    def insert(self, n, dry=False):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cite.cmd_insert(self.project, n, dry=dry)
+        return code, out.getvalue()
+
+    def test_a_new_chapter_goes_in_before_the_next_one_and_reads_back(self):
+        before = [c["title"] for c in _hw.load_json(self.state)["chapters"]]
+        self.unland(1)
+        code, out = self.insert(1, dry=True)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn(before[0], [c["title"] for c in _hw.load_json(self.state)["chapters"]], "--dry creates nothing")
+        code, out = self.insert(1)
+        self.assertEqual(code, 0, out)
+        st = _hw.load_json(self.state)
+        self.assertEqual([c["title"] for c in st["chapters"]], before, "back in its place, not after the Sources")
+        cid = self.project.chapter(1)["storymaker"]["chapterID"]
+        self.assertEqual(st["chapters"][0]["id"], cid)
+        self.assertEqual([r["linkedChapterID"] for r in st["outline"]], [c["id"] for c in st["chapters"]], "outline row in order")
+        code, out = self.insert(1)
+        self.assertEqual(code, 2, "a chapter that has landed is offered with suggest, never inserted twice")
+
+    def test_the_notes_the_author_edited_are_listed_not_replaced(self):
+        self.unland(1)
+        st = _hw.load_json(self.state)
+        notes = _hw.load_json(self.project.path("project.json"))["notesChapterID"]
+        next(c for c in st["chapters"] if c["id"] == notes)["text"] = "His own notes."
+        st["edited"].append(notes)
+        _hw.save_json(self.state, st)
+        code, out = self.insert(1)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Notes: NOT REPLACED, the author's", out)
+        self.assertEqual(next(c for c in _hw.load_json(self.state)["chapters"] if c["id"] == notes)["text"], "His own notes.")
 
 
 class LandBook(FixtureCase):
@@ -4995,7 +5080,8 @@ class WorldPool(FixtureCase):
         self.assertEqual(self.plan_rules(), set())
 
 
-LESSON_BOXES = ["The idea", "As it was written", "How it works", "Worked example", "Try it", "Where it stopped"]
+LESSON_BOXES = ["The idea", "As it was written", "How it works", "Worked example", "Try it", "Today",
+                "Where it stopped"]
 
 
 def lesson_text(boxes=LESSON_BOXES, questions=6):
@@ -5009,6 +5095,7 @@ def lesson_text(boxes=LESSON_BOXES, questions=6):
         "How it works": "Each logarithm is an exponent, and adding exponents multiplies the numbers they stand for.",
         "Worked example": "Take two numbers, find their logarithms, add them, and read the answer back.",
         "Try it": " ".join(["What do you add to multiply? You add the logarithms."] * questions),
+        "Today": "The decibel and the pH scale are both logarithms, so a logarithm is on every sound meter.",
         "Where it stopped": "Logarithms only compute. What is a speed at one instant?",
     }
     return "\n\n".join(f"{b}\n\n{body[b]}" for b in boxes)
@@ -5253,6 +5340,58 @@ class Epub(FixtureCase):
 def html_escape(text):
     import html
     return html.escape(text, quote=True)
+
+
+
+class WhoTells(VoiceTwoCase):
+    """campaign.md §6, "Tell it; do not report who told it" (the author, 2026-12-04: the book "focus[es] a
+    lot on who did what first and who said what … it kind of bogs down the reading")."""
+
+    def tellers(self, text):
+        import storytelling
+        return [w for w, _ in storytelling.tellers(text, storytelling.telling_config(self.project))]
+
+    def test_one_teller_crowding_a_chapter_is_a_soft_note(self):
+        self.write(3, " ".join(f"Heath writes that the polygon of {n} sides lies inside the circle."
+                               for n in ("six", "twelve", "twenty-four", "forty-eight", "ninety-six")))
+        soft = self.found(3, hard_only=False)
+        self.assertIn("teller_crowds", soft)
+        self.assertIn("telling_dense", soft)
+        self.assertNotIn("teller_crowds", self.found(3))               # a note for the editor, never a failed gate
+        self.assertNotIn("telling_dense", self.found(3))
+
+    def test_a_chapter_that_tells_it_plainly_gets_no_note(self):
+        self.write(3, "Archimedes began with two hexagons. He doubled their sides four times. "
+                      "Sir Thomas Heath writes that the working fills a page. The rim lay between two fractions.")
+        self.assertFalse({"teller_crowds", "telling_dense"} & self.found(3, hard_only=False))
+
+    def test_who_counts_as_telling(self):
+        self.assertEqual(self.tellers(
+            "Archimedes began with two hexagons. Later Heath wrote that the proof is lost. He added that Eudoxus "
+            "found it. According to Plutarch, a soldier killed him. In Livy's account, the soldier did not know him. "
+            "Rouse Ball notes how late the table came. The Greeks held that a curve was not a line. "
+            "By the account of Rao, he sailed in March. By a modern account his ship was the Nevasa."),
+            ["Heath", "Heath", "Plutarch", "Livy", "Ball", "Rao", "(an account)"])
+
+    def test_words_inside_a_quotation_are_not_the_books_telling(self):
+        self.assertEqual(self.tellers('A letter of that year reads "Heath writes that nothing here is certain." '
+                                      'Hieron gave him the crown to weigh.'), [])
+
+    def test_measure_shows_who_tells_most(self):
+        import storytelling
+        self.write(3, "Heath writes that it is so. Heath notes that it was so. Plutarch says that he died. Then he died.")
+        row = next(r for r in storytelling.measure(self.project)[0] if r["n"] == 3)
+        self.assertEqual((row["told"], row["topTeller"], row["topTold"]), (3, "Heath", 2))
+
+    def test_a_domain_without_the_block_is_left_alone(self):
+        import storytelling
+        saved = storytelling.telling_config
+        storytelling.telling_config = lambda project: None
+        try:
+            self.write(3, "Heath writes that it is so. " * 6)
+            self.assertEqual(storytelling.telling_findings(self.project, 3, self.project.chapter(3)), [])
+        finally:
+            storytelling.telling_config = saved
 
 
 if __name__ == "__main__":

@@ -135,15 +135,35 @@ holds, with these changes:
   (Babylon's tablets and the Pythagorean theorem; Kerala's series and the calculus)? Did anyone
   who was there tell the story of the discovery? When the story is legend, the season keeps the
   idea and tells the story as legend.
+- **Tell it; do not report who told it.** The author, 2026-12-04: *"we kind of focus a lot on who
+  did what first and who said what and being very precise about that, some of that is ok but it
+  kind of bogs down the reading a bit."* A translator or historian who wrote long after the season
+  is a source, not a character: what they establish is told as what happened, and the claim carries
+  the citation (the Notes name them). The prose names a teller only when the telling is the point:
+  two accounts that disagree, a legend with its teller's distance, a judgment worth having in the
+  judge's own words, or the main account's own page. Then it says once whose word it is and tells
+  the passage plainly. Who had an idea first gets one sentence where the idea appears, and its
+  weighing in the afterword; it is never a chain of names the reader must pass before the season's
+  own work begins. `storytelling.py measure` counts the sentences someone is given to tell, and
+  `gate.py chapter` notes (soft) a chapter where one teller has more than thresholds
+  `telling.maxByOne` (`teller_crowds`) or the telling passes `telling.maxPer1000Words`
+  (`telling_dense`). The editor's pass turns those notes into suggestions.
 - **Every worked number is computed.** A sum, a bound or a table entry the prose works out comes
   from a script in the story's `figures/` folder, whose printout is fetched as kind `measurement`
   with licence `own`; the claim quotes the printed line (`domains/explainer/voice.md` §3). A
   number a source prints is quoted from that source, as always.
 - **Mathematics read aloud.** The book is heard as well as read (the podcast, the audiobook). A
   formula is said in words ("the square on the long side equals the squares on the other two
-  together"), with symbols only beside the words. A chapter has at most one worked example, short
-  enough to follow by ear. A shape is shown as a picture (`images.py diagram`) and described in the
-  sentence that shows it. That holds for the story's chapters; the lesson that teaches the idea is §7.
+  together"), with symbols only beside the words. A chapter that brings in an idea works it once
+  in numbers at the moment the idea appears, small enough to follow by ear (the author,
+  2026-12-04: *"mathematical concepts are discussed often in passing rather than clearly and
+  simply explaining the math with examples"*), and never more than two in a chapter. Each worked
+  example and each shape is shown as a picture of the working (`images.py diagram`, drawn from the
+  `figures/` script's own numbers) and described in the sentence that shows it. That holds for the
+  story's chapters; the lesson that teaches the idea in full is §7.
+- **Today, where it belongs.** When an idea is still at work, one of the writer's own sentences
+  may say so at the moment the idea appears, as a comparison (`storytelling.md`), with any fact in
+  it a claim. The sourced detail is the lesson's Today box (§7).
 - **Never tell a later season's idea** (as with a war's outcomes, §3). Zero does not appear in the
   Greek seasons' prose, and the calculus does not appear in Archimedes' season except in a
   writer's sentence that looks ahead without naming it.
@@ -174,7 +194,7 @@ teaches the idea well enough that a student can use it.
   story's ceiling: its length is the season's `lessonWords`. `richness.py plan` refuses a season's
   plan without it (`lesson_missing`), with two, out of place, with events, or listing a concept no
   season up to this one teaches.
-- **Six boxes, in this order,** each a paragraph that is exactly its title, followed by its body
+- **Seven boxes, in this order,** each a paragraph that is exactly its title, followed by its body
   (thresholds `boxes`; `gate.py chapter` checks them):
   1. **The idea**: the season's idea said aloud in about thirty seconds (55 to 95 words).
   2. **As it was written**: the problem or the rule as the main account sets it, quoted, with who
@@ -189,18 +209,50 @@ teaches the idea well enough that a student can use it.
   5. **Try it**: the season's `tryIt` questions, easy to harder. Each is a sentence ending in a
      question mark, followed at once by its answer and the short working, every number from the
      printout. Where the ladder allows, the last question needs an earlier season's tool.
-  6. **Where it stopped**: the Limit (voice.md §3) as a question the reader can now ask: what this
+  6. **Today**: where the idea is at work now, in two to four sentences (40 to 110 words). The
+     author, 2026-12-04: *"Bring in current context when it makes sense so that if something is
+     relevant to the modern day the significance is brought into the mix."* It names what still
+     runs on the idea (a trade, an instrument, a science) and one figure that shows its size
+     today. Every fact in it is a claim, quoted from a source fetched for it this year: the body
+     that does the work or sets the standard (a space agency, a standards office, a maker's own
+     manual, a museum), not a news story about it. It names today's use and never a later
+     season's idea by its terms. When nothing today runs on the idea, the box says where the idea
+     went instead (what replaced it, and when), and that is a claim too.
+  7. **Where it stopped**: the Limit (voice.md §3) as a question the reader can now ask: what this
      tool cannot do. It never names the later idea that answers it.
 - **Read aloud.** The lesson is heard as well as read. Formulas are said in words with the symbols
   beside them; each worked example can be followed by ear in about a minute; a table too long to
   say is a picture, and the sentence says what it shows. §6's one worked example a chapter is the
   story's rule, not the lesson's.
+- **A student can check every line.** The first lesson drafted (Archimedes, 2026-12-04) passed
+  every gate and a fresh reader still found a product that a calculator would not give, an answer
+  measured against the wrong thing, and a "so" that did not follow. So:
+  - A sum, product or root written with an equals sign comes out on a calculator from the numbers
+    shown beside it. Carry enough places for that ("12 × 0.258819 = 3.105828"), or show what the
+    printed factors really give. A rounded value is "about" in the text and "≈" in a drawing.
+  - A comparison says what it is against ("0.018 above 22/7, 0.019 above pi itself"). A bound read
+    from a rounded number says once that the numbers are rounded.
+  - One word for one thing. A term is defined where it first appears and keeps its meaning; a word
+    the story chapters already use (a polygon's "rim") is kept and defined, not replaced.
+  - An assumption is stated before it is used, and a rule is named before it is applied. The fact
+    that makes a "so" follow is on the page (the triangles use up the whole segment), cited.
+  - A proof is credited to the proposition that proves it, not to the one that states the law.
+  - A word that meant something else then is glossed where it appears (Archimedes' "universe"
+    reached to the sun). A letter in a quotation that points at the source's own drawing is
+    glossed outside the quotation marks.
 - **Mostly the writer's own.** The explanation is the writer's (up to thresholds `writer`
   `lessonMaxShare`), and it may say "you". Every number and every historical fact in it is still a
   claim. It gives no one a feeling, and picks no world facts.
-- **A picture.** At least one, as for any chapter: the source's own page from Commons (the
-  papyrus's table, a manuscript's completed square, Napier's rods) or a diagram the author drew and
-  hosts (`images.py diagram`).
+- **Pictures of the working.** The author, 2026-12-04: *"More images of the actual math with the
+  examples."* Each concept the lesson teaches and each worked example has a drawing of its working:
+  the shape with its lengths on it and the lines of arithmetic beside it, one step to a drawing. A
+  script in the story folder (`figures/lesson_figs.py`) draws them from the same numbers the
+  printout holds, so a drawing cannot disagree with the text. A label sits on the line it
+  measures; "fewer than" stays "fewer than"; nothing is drawn too small to see at the size it is
+  printed. The author hosts them and each is placed with `images.py diagram`; they do not count
+  against the three pictures a chapter keeps. The lesson also carries at least one picture of the
+  source itself, from Commons (the papyrus's table, a manuscript's completed square, Napier's
+  rods).
 - **The quiz.** The chapter's quiz (`quiz.py`) draws on the lesson as on any chapter: questions on
   the history, and worked questions whose answers are the printout's.
 - **Never tell a later season's idea** (§3, §6) holds in every chapter. `gate.py chapter` notes

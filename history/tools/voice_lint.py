@@ -202,6 +202,7 @@ def chapter_findings(project, n):
                            writer=writer, writer_exempt=writer_exempt)
     if isinstance(t.get("writer"), dict):
         out += storytelling.writer_findings(project, n, ch, spans)
+    out += storytelling.telling_findings(project, n, ch)
 
     # §2 — a quotation is verbatim from a claimed source, or it is invented.
     evidence = " \n ".join(norm(c.get("evidence", "")) for c in claims)

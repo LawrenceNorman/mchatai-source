@@ -868,7 +868,9 @@ def image_findings(project):
         elif placed_at(project, rec) is None:
             out.append(finding("image_unplaced", "hard",
                                f"{label}: `after` must be words copied from exactly one paragraph of chapter {n}"))
-        if not rec.get("portraitOnly"):
+        # A diagram the author drew is the chapter's working, not a gathered picture to pick the strongest
+        # of: the Archimedes lesson drew seven (2026-12-04), so the cap counts the others.
+        if not rec.get("portraitOnly") and rec.get("kind") != "diagram":
             per[n] = per.get(n, 0) + 1
         for f in voice_lint.phrase_findings(cap):
             if f["severity"] == "hard":

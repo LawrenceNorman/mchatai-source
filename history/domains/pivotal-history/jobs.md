@@ -112,15 +112,27 @@ quoted only in clean spans; which is Wikipedia, facts only and never its sentenc
   given the domain line and this: "You write the LESSON, the plan's chapter with role lesson. Read
   history/domains/pivotal-history/campaign.md §6 and §7 and this season's `mathematics` in the
   campaign file, and `python3 history/tools/lesson.py ladder <campaign id>` for what the reader
-  already has. Six boxes, in order, each a paragraph that is exactly its title: The idea, As it was
-  written, How it works, Worked example, Try it, Where it stopped. Teach every concept plan.json
+  already has. Seven boxes, in order, each a paragraph that is exactly its title: The idea, As it
+  was written, How it works, Worked example, Try it, Today, Where it stopped. Teach every concept plan.json
   lists, by its name. Every number comes from figures/lesson.txt, quoted as a claim; the problem as
   it was written is quoted from the main account; the rest is yours, said for the ear, and may say
   'you'. Try it asks the season's tryIt questions, each ending in a question mark and followed at
-  once by its answer; where the ladder allows, the last one needs an earlier season's tool. Where it
+  once by its answer; where the ladder allows, the last one needs an earlier season's tool. Today
+  says in two to four sentences where the idea is at work now, every fact a claim quoted from a
+  source you fetch for it (the body that does the work or sets the standard). Where it
   stopped asks what this tool cannot do and never names the later idea. Aim inside the season's
-  lessonWords." Then its auditor, who also works every Try it answer from the printout and reads
-  `lesson.py terms stories/<slug>`.
+  lessonWords. Every line can be checked by a student (§7, 'A student can check every line'):
+  an equals sign comes out on a calculator from the numbers beside it, a rounded value is 'about',
+  one word for one thing, each assumption and rule stated before it is used. Write
+  figures/lesson_figs.py, which draws one picture of the working for each concept and each worked
+  example from the printout's numbers, and look at every picture it draws." Then its auditor, who
+  also works every Try it answer from the printout and reads `lesson.py terms stories/<slug>`. Then
+  its CHECKER, a fresh reader given only the chapter's text, its drawings, its claims and the
+  fetched sources, and NOT `figures/lesson.txt`: it works every number again its own way, checks
+  each drawing against the text and the mathematics, finds every quotation in its source, and reads
+  the chapter as a student of the season's `level` who has not met the idea, listing where that
+  student gets lost. Its findings go back to the writer; the chapter is not done until a second
+  check finds no error.
 - **The introduction** is the §10 cold open. Add to its writer's brief: "chapters/00.json, 200–600
   words: one true scene from the sources, the most striking in the dossier; the book's question
   (plan.json `question`) in your own sentence; orientation (who the sides were and how they stood,
@@ -162,6 +174,41 @@ and what was left for the author.
   for an introduction that gives the ending away, a name met before anyone says who it is, a chapter
   that closes on a summary instead of its turn, and long sentences.
 - Then `python3 history/tools/storytelling.py measure stories/<slug>`, and put its table in the report.
+
+## smooth (a season that has already landed)
+
+The author, 2026-12-04, after reading the mathematics book: *"we kind of focus a lot on who did what
+first and who said what and being very precise about that … it kind of bogs down the reading."*
+`campaign.md` §6, "Tell it; do not report who told it", is the rule; this is the pass that applies
+it to a season he has already read. Piloted on the Archimedes season (62 telling sentences to 14,
+the translator named 82 times to 31, 42 paragraphs offered).
+
+- **Work on his text, in a copy.** StoryMaker holds the text of record. Copy the season's folder,
+  read each chapter back (`storymaker.getChapter` → `review/NN.txt`), run `cite.py adopt`, then
+  `cite.py book`, and keep `book/` as the "before" (`book.before-smoothing/`). Never `cite.py land`
+  a landed season again.
+- **One editor, the whole season**, given the domain line and this: "Read campaign.md §6 and
+  `storytelling.py measure` (the `told` column). A translator or historian who wrote long after the
+  season is a source, not a character: state what happened and let the claim carry the citation.
+  Keep a named teller where the telling is the point: accounts that disagree, a legend with its
+  teller's distance, a judgment or an inference (it stays in the name of whoever made it), quoted
+  words (their speaker is always named), the season's own subject on his own page. Who had an idea
+  first gets one sentence where the idea appears. Where a chapter works its idea in numbers, start
+  from the smallest step the printout holds; write an exact value exactly ('3', 'one sixth'), not
+  as a padded decimal. Change no fact, no quoted word, no claim's text, source or evidence; add no
+  name, date or number but a printout's. Do not swap one verb for another only to lower the count.
+  Retire a claim only when its sentence is deliberately cut, and list each with its reason. Keep
+  the paragraph count, so each changed paragraph is one suggestion." Then `gate.py chapter` for
+  each, `gate.py story`, `cite.py book`, and `cite.py suggest stories/<slug> --since
+  stories/<slug>/book.before-smoothing --dry` (it reads StoryMaker and sends nothing).
+- **Then a reader who is not the editor** reads every changed paragraph against the original for a
+  lost fact, a historian's inference now in the book's own voice, and a sentence the author had
+  rewritten himself (his words are restored).
+- **The author decides.** He reads the before and after; on his word the changes go as suggestions,
+  one paragraph each (`cite.py suggest` without `--dry`), which he accepts or rejects in StoryMaker.
+
+**Report:** `measure` before and after, each chapter's words and telling sentences, every retired
+claim and every number brought in, the suggestion count, and the changes the reader restored.
 
 ## video
 

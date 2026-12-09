@@ -8,7 +8,8 @@ and the picture floor (domains/pivotal-history/voice.md §2a, §10–§13; story
                                           introduces it in, and where the chapters first name it
   storytelling.py measure <project>       the measures the author's A/B reads (plan §7), per chapter:
                                           words, the writer's share, questions, words a sentence,
-                                          reading grade, pictures
+                                          reading grade, pictures, and the sentences someone else
+                                          is given to tell ("Heath writes that …") with who tells most
 
 A writer's sentence is drawn by the anchors the writer already supplies: a sentence that anchors
 no claim is the writer's own. It may ask, scale, weigh, read or draw a lesson (storytelling.md),
@@ -526,6 +527,92 @@ def readability(text):
     return len(sents), len(ws), wps, grade
 
 
+# ── who tells: a sentence handed to someone else ─────────────────────────────
+
+def telling_config(project):
+    cfg = thresholds(project).get("telling")
+    return cfg if isinstance(cfg, dict) and cfg.get("verbs") else None
+
+
+_TELLER = r"(?:(?:[A-Z][\w’'.-]*|al-[A-Z][\w’'-]*)(?: (?:of|de|von|van|ibn|ben|al-)?\s?[A-Z][\w’'-]*){0,2})"
+
+
+_ARTICLES = {"the", "a", "an", "this", "that", "these", "those"}
+_PRONOUNS = {"he", "she", "they"}
+
+
+def tellers(text, cfg):
+    """[(who, sentence)]: each sentence in which a person is the subject of a verb of telling
+    ("Heath writes that …", "In Heath's account, …", "By Heath's reckoning, …", "By the account of Rao, …",
+    "By a modern account, …", "According to Plutarch, …"), outside quotation
+    marks. The verbs and the framing nouns are content (thresholds `telling`). A pronoun that tells
+    ("He wrote that …") counts as the teller named last, or "(unnamed)" when none was."""
+    verbs = "|".join(sorted((re.escape(v) for v in cfg["verbs"]), key=len, reverse=True))
+    frames = "|".join(re.escape(f) for f in cfg.get("frames") or ["account", "words", "view"])
+    named = re.compile(rf"\b({_TELLER}) (?:also |then |later |once |himself |herself )?(?:{verbs})\b"
+                       rf"(?=\s+(?:that|how|us|of how)\b|\s*[,:]?\s*$|\s*[,:]\s)")
+    framed = re.compile(rf"\b(?:[Aa]ccording to|[IiBb][ny] the (?:{frames}) of) ({_TELLER})\b"
+                        rf"|\b(?:[Ii]n|[Bb]y) ({_TELLER})[’']s? (?:\w+ ){{0,2}}(?:{frames})\b")
+    pronoun = re.compile(rf"\b(?:He|She|They) (?:also |then |later )?(?:{verbs})\b(?=\s+(?:that|how|us)\b)")
+    # "By a modern account, …", "by one modern account": a teller with no name is a teller too (the
+    # Madras smoothing pass, 2026-12-04, found the counter missed these)
+    nameless = re.compile(rf"\b[Bb]y (?:a|one|another|the same) (?:\w+ )?(?:{frames})\b")
+    skip = {w.lower() for w in cfg.get("notPeople") or []}
+    out, last = [], None
+    for _, _, _, _, s in sentence_spans(text):
+        bare = strip_quoted(s)
+        m = named.search(bare) or framed.search(bare)
+        who = next((g for g in (m.groups() if m else ()) if g), None)
+        parts = (who or "").split()
+        if parts and parts[0].lower() in _ARTICLES:    # "The Greeks held that …": a people's belief, not a report
+            parts = []
+        while parts and parts[0].lower() in skip:      # "Later Heath wrote that …": Heath tells, not "Later Heath"
+            parts = parts[1:]
+        who = parts[-1] if parts else None             # Sir Thomas Heath, Thomas Heath and Heath are one teller
+        if who and who.lower() not in _PRONOUNS:
+            last = who
+            out.append((who, s))
+        elif who or pronoun.search(bare):              # "He added that …" goes on with the teller named last
+            out.append((last or "(unnamed)", s))
+        elif nameless.search(bare):
+            out.append(("(an account)", s))
+    return out
+
+
+def telling_findings(project, n, ch):
+    """campaign.md §6, "Tell it; do not report who told it" (the author, 2026-12-04: the book
+    "focus[es] a lot on who did what first and who said what … it kind of bogs down the reading").
+    Soft: `teller_crowds` when one person is given more than telling.maxByOne sentences of a
+    chapter, `telling_dense` when more than telling.maxPer1000Words sentences in a thousand words
+    are someone telling. [] unless the domain has a `telling` block."""
+    cfg = telling_config(project)
+    if not cfg or chapter_role(project, n) in (cfg.get("exemptRoles") or []):
+        return []
+    text = ch.get("text", "")
+    told = tellers(text, cfg)
+    if not told:
+        return []
+    out, by = [], {}
+    for who, s in told:
+        by.setdefault(who, []).append(s)
+    cap = cfg.get("maxByOne")
+    for who, ss in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        if cap is not None and len(ss) > cap:
+            out.append(finding("teller_crowds", "soft",
+                               f"{who} is given {len(ss)} sentences of this chapter to tell (at most {cap}). Say once whose "
+                               "account or judgment it is, then tell it plainly: the claim already carries the source "
+                               "(campaign.md §6)", ss[cap][:200]))
+    total, dense = words(text), cfg.get("maxPer1000Words")
+    # A paragraph with one teller in it is not a dense chapter: the rate counts once the tellers do.
+    if dense is not None and total and len(told) > max(cap or 0, 2) and 1000 * len(told) / total > dense:
+        out.append(finding("telling_dense", "soft",
+                           f"{len(told)} sentences in {total} words are someone telling "
+                           f"({1000 * len(told) / total:.1f} a thousand words, at most {dense}): the reader meets the "
+                           "reporting before the thing reported. Keep the tellers who disagree or who were there; state "
+                           "the rest as what happened (campaign.md §6)", told[0][1][:200]))
+    return out
+
+
 def measure(project):
     import images
     t = thresholds(project)
@@ -540,7 +627,14 @@ def measure(project):
         text = ch.get("text", "")
         nsent, nw, wps, grade = readability(text)
         mine = sum(words(spans[i][4]) for i in writer)
-        rows.append({"n": n, "role": chapter_role(project, n), "words": words(text), "sentences": nsent,
+        cfg = telling_config(project)
+        told = tellers(text, cfg) if cfg else []
+        by = {}
+        for who, _ in told:
+            by[who] = by.get(who, 0) + 1
+        top = max(by.items(), key=lambda kv: kv[1]) if by else ("", 0)
+        rows.append({"told": len(told), "topTeller": top[0], "topTold": top[1],
+                     "n": n, "role": chapter_role(project, n), "words": words(text), "sentences": nsent,
                      "writerSentences": len(writer), "writerShare": (mine / words(text)) if words(text) else 0.0,
                      "questions": sum(1 for _, _, _, _, s in spans if s.rstrip("\"”’)").endswith("?")),
                      "wordsPerSentence": wps, "grade": grade, "pictures": pics.get(n, 0),
@@ -550,18 +644,20 @@ def measure(project):
 
 def cmd_measure(project):
     rows, _ = measure(project)
-    print(f"{'ch':>3} {'role':<10} {'words':>6} {'sents':>5} {'W':>3} {'W%':>4} {'?':>2} {'w/s':>5} {'grade':>5} {'pics':>4} {'claims':>6}")
-    tot = {"words": 0, "sentences": 0, "writerSentences": 0, "questions": 0, "pictures": 0, "claims": 0}
+    print(f"{'ch':>3} {'role':<10} {'words':>6} {'sents':>5} {'W':>3} {'W%':>4} {'?':>2} {'w/s':>5} {'grade':>5} {'pics':>4} {'claims':>6} {'told':>4}  who tells most")
+    tot = {"words": 0, "sentences": 0, "writerSentences": 0, "questions": 0, "pictures": 0, "claims": 0, "told": 0}
     for r in rows:
         print(f"{r['n']:>3} {r['role']:<10} {r['words']:>6} {r['sentences']:>5} {r['writerSentences']:>3} "
               f"{100 * r['writerShare']:>3.0f}% {r['questions']:>2} {r['wordsPerSentence']:>5.1f} {r['grade']:>5.1f} "
-              f"{r['pictures']:>4} {r['claims']:>6}")
+              f"{r['pictures']:>4} {r['claims']:>6} {r['told']:>4}  "
+              + (f"{r['topTeller']} ×{r['topTold']}" if r["topTold"] else ""))
         for k in tot:
             tot[k] += r[k]
     if rows:
         wps = tot["words"] / tot["sentences"] if tot["sentences"] else 0
         print(f"all {'':<10} {tot['words']:>6} {tot['sentences']:>5} {tot['writerSentences']:>3} "
-              f"{'':>4} {tot['questions']:>2} {wps:>5.1f} {'':>5} {tot['pictures']:>4} {tot['claims']:>6}")
+              f"{'':>4} {tot['questions']:>2} {wps:>5.1f} {'':>5} {tot['pictures']:>4} {tot['claims']:>6} {tot['told']:>4}  "
+              + (f"{1000 * tot['told'] / tot['words']:.1f} a thousand words" if tot["words"] else ""))
     return 0
 
 

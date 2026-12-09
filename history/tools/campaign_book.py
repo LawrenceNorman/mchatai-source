@@ -42,9 +42,13 @@ def campaign(cid):
 
 
 def seasons(stories, camp):
-    """[(season, Project, landed)] in episode order."""
+    """[(season, Project, landed)] in episode order. A season the author held (`"held": true` in the
+    campaign file, as the mathematics book's season 16 on 2026-11-22) is not part of the book: it is left
+    out here, so a book binds without it and `status` does not count it as missing."""
     out = []
     for s in sorted(camp["seasons"], key=lambda s: s["episode"]):
+        if s.get("held"):
+            continue
         slug = s.get("story") or s["slug"]
         p = Project(os.path.join(stories, slug))
         meta = load_json(p.path("project.json"), {}) or {}
@@ -61,6 +65,10 @@ def short_title(camp, season):
     prefix = f"{camp['title']}, {when}: "
     if subject.startswith(prefix):
         rest = subject[len(prefix):]
+    elif subject.startswith(f"{camp['title']}, ") and ": " in subject:
+        # the subject dates the season differently from `when` ("…, 1843: Ada Lovelace's Notes" in a season
+        # of "1842 to 1843"): drop the campaign title and the subject's own date, keep `when`
+        rest = subject.split(": ", 1)[1]
     rest = rest[:1].upper() + rest[1:]
     return f"{when}: {rest}" if when and not rest.startswith(when) else rest
 

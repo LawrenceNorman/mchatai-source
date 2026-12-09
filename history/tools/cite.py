@@ -34,6 +34,9 @@ written and a narration reads it aloud unchanged.
   cite.py land    <project> [--dry]        book/ into StoryMaker through ./mchatai: creates what
                                            is missing, replaces what changed (never the author's),
                                            reads every chapter back
+  cite.py insert  <project> <n> [--dry]    ONE new chapter into a season that has landed (a lesson
+                                           written later), before the next chapter StoryMaker holds;
+                                           its outline row; the Notes and Sources where unedited
   cite.py suggest <project> --since <dir> [--dry] [--label L] [--why W]
                                            a chapter the author has edited, where book/ now says
                                            more than <dir> (a copy of book/ taken before the pass):
@@ -1300,9 +1303,12 @@ def cmd_outline(project):
 
 
 def paragraph_changes(old, new):
-    """[(find, replacement)] that turn the author's text `old` into `new`, a paragraph at a time: a
-    changed run of paragraphs is one change, and an added one is offered with the paragraph before it
-    (or after it, at the start), so every `find` is the author's own words."""
+    """[(find, replacement)] that turn the author's text `old` into `new`, a paragraph at a time. A
+    run of changed paragraphs that keeps its count is one change for each paragraph, so the author
+    accepts or rejects each on its own (the Archimedes smoothing pass offered five paragraphs as one
+    suggestion, 2026-12-04); a run whose count changed stays one change. An added paragraph is
+    offered with the paragraph before it (or after it, at the start), so every `find` is the
+    author's own words."""
     import difflib
     a = [p for p in re.split(r"\n\s*\n", old.strip()) if p.strip()]
     b = [p for p in re.split(r"\n\s*\n", new.strip()) if p.strip()]
@@ -1310,7 +1316,9 @@ def paragraph_changes(old, new):
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if op == "equal":
             continue
-        if op == "replace":
+        if op == "replace" and i2 - i1 == j2 - j1:
+            out += [(x, y) for x, y in zip(a[i1:i2], b[j1:j2]) if x != y]
+        elif op == "replace":
             out.append(("\n\n".join(a[i1:i2]), "\n\n".join(b[j1:j2])))
         elif op == "insert":
             if i1 > 0:
@@ -1525,6 +1533,92 @@ def cmd_land(project, dry=False):
     return 1 if problems else 0
 
 
+def cmd_insert(project, n, dry=False):
+    """One NEW chapter into a season that has already landed, in its place, and nothing else: a
+    lesson written after the season was read (campaign.md §7; the Archimedes pilot, 2026-12-04).
+    `land` would put a missing chapter after the last one StoryMaker holds, after the Notes, and a
+    landed season is never landed again. So: the chapter goes in just before the next chapter of
+    book/ that StoryMaker holds (or before the Notes), is read back, and is recorded; the outline
+    gets its row; the Notes and Sources are replaced only where nobody edited them, and otherwise
+    listed for `cite.py suggest`. Run `cite.py book` first."""
+    man = load_json(project.path("book", "manifest.json"), None)
+    meta = load_json(project.path("project.json"), {}) or {}
+    pid, shim = meta.get("storymakerProject"), find_shim(project)
+    if not man or not pid or not shim:
+        print("needs book/manifest.json (cite.py book), project.json storymakerProject and a ./mchatai shim")
+        return 2
+    rows = man.get("chapters", [])
+    at = next((i for i, c in enumerate(rows) if c.get("n") == n), None)
+    if at is None:
+        print(f"chapter {n} is not in book/manifest.json: run cite.py book")
+        return 2
+    c = rows[at]
+    if (c.get("storymaker") or {}).get("chapterID"):
+        print(f"chapter {n} has landed already ({c['storymaker']['chapterID']}): offer changes with cite.py suggest")
+        return 2
+    got = storymaker(shim, "getProject", projectID=pid)
+    if got.get("status") != "ok":
+        print(f"getProject: {got.get('error')}")
+        return 1
+    held = [x["id"] for x in (got.get("result") or {}).get("chapters", [])]
+    nxt = next((x["storymaker"]["chapterID"] for x in rows[at + 1:]
+                if (x.get("storymaker") or {}).get("chapterID") in held), None) or \
+        (meta.get("notesChapterID") if meta.get("notesChapterID") in held else None)
+    if not nxt:
+        print("no later chapter, and no Notes, in StoryMaker to place it before: land the season first")
+        return 2
+    with open(project.path(c["file"]), encoding="utf-8") as fh:
+        text = fh.read()
+    print(f"chapter {n} {c.get('title')!r}: {'would go' if dry else 'goes'} in before {nxt}")
+    if dry:
+        return 0
+    r = storymaker(shim, "createChapter", project=pid, title=c.get("title"), text=text, before=nxt)
+    cid = (r.get("result") or {}).get("chapterID")
+    if r.get("status") != "ok" or not cid:
+        print(f"NOT CREATED: {(r.get('error') or '')[:200]}")
+        return 1
+    back = storymaker(shim, "getChapter", projectID=pid, chapterID=cid)
+    if ((back.get("result") or {}).get("text") or "").strip() != text.strip():
+        print(f"READ-BACK DIFFERS from {c['file']}: look at chapter {cid} in StoryMaker")
+        return 1
+    stamp = {"project": pid, "chapterID": cid,
+             "landedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    c["storymaker"] = stamp
+    ch = project.chapter(n)
+    if ch is not None:
+        ch["storymaker"] = stamp
+        save_json(project.chapter_path(n), ch)
+    save_json(project.path("book", "manifest.json"), man)
+    print(f"  created {cid} and read it back")
+    # The outline: its row, before the row of the chapter it went in before.
+    out = storymaker(shim, "getOutline", projectID=pid)
+    outline = list((out.get("result") or {}).get("chapters") or [])
+    if outline:
+        plan = {int(x.get("n")): x for x in project.plan.get("chapters", []) if x.get("n") is not None}
+        row = {"title": c.get("title"), "summary": (plan.get(n) or {}).get("summary") or "", "linkedChapterID": cid}
+        i = next((k for k, x in enumerate(outline) if x.get("linkedChapterID") == nxt), len(outline))
+        outline.insert(i, row)
+        r = storymaker(shim, "setOutline", project=pid, chapters=outline)
+        print("  outline: " + ("its row added" if r.get("status") == "ok" else f"NOT SET — {(r.get('error') or '')[:160]}"))
+    # The Notes and Sources now cite the new chapter too.
+    keys = {"Notes": "notesChapterID", "Sources": "sourcesChapterID"}
+    for a in man.get("appendices", []):
+        aid = meta.get(keys.get(a.get("title"), ""))
+        if aid not in held:
+            continue
+        with open(project.path(a["file"]), encoding="utf-8") as fh:
+            new = fh.read()
+        cur = ((storymaker(shim, "getChapter", projectID=pid, chapterID=aid).get("result") or {}).get("text") or "")
+        if cur.strip() == new.strip():
+            print(f"  {a.get('title')}: unchanged")
+            continue
+        r = storymaker(shim, "replaceChapter", project=pid, chapter=aid, text=new,
+                       reason=f"cite.py insert: chapter {n} added")
+        print(f"  {a.get('title')}: " + ("replaced" if r.get("status") == "ok" else
+              f"NOT REPLACED, the author's ({(r.get('error') or '')[:120]}): offer it with cite.py suggest"))
+    return 0
+
+
 # ── after the author's review (PLAYBOOK §4) ─────────────────────────────────
 
 FACT_RULES = {"number_unsourced", "quote_unverified", "quote_too_short", "verbatim_copy", "dialogue_unsourced",
@@ -1697,6 +1791,8 @@ def main(argv):
         return cmd_settle(project, argv[3])
     if cmd == "land":
         return cmd_land(project, dry="--dry" in argv)
+    if cmd == "insert" and len(argv) >= 4 and argv[3].isdigit():
+        return cmd_insert(project, int(argv[3]), dry="--dry" in argv)
     if cmd == "suggest":
         flag = lambda k: argv[argv.index(k) + 1] if k in argv[:-1] else None  # noqa: E731
         if not flag("--since"):
