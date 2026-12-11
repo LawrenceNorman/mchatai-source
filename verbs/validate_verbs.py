@@ -134,6 +134,14 @@ def verb_problems(verb, caps_by_id, noun_ids):
     for flag in ('routeOnAddress', 'routeOnSite', 'routeOnList', 'routeAlone', 'owedWhenAsked', 'routeOnSourceName', 'routeOnAppletName', 'routeNeedsNamedSource'):
         if flag in verb and not isinstance(verb[flag], bool):
             found.append(f'{where}: {flag} must be true or false')
+    companions = verb.get('routeWith')
+    if companions is not None and (not isinstance(companions, list) or not companions
+                                   or not all(isinstance(c, str) and re.fullmatch(r'[a-z][A-Za-z0-9]*', c) for c in companions)):
+        found.append(f'{where}: routeWith must be a non-empty list of verb ids, such as ["readPage"]')
+    panes = verb.get('routeOnPane')
+    if panes is not None and (not isinstance(panes, list) or not panes
+                              or not all(isinstance(p, str) and re.fullmatch(r'[a-z][A-Za-z0-9]*', p) for p in panes)):
+        found.append(f'{where}: routeOnPane must be a non-empty list of applet ids, such as ["mapGuide"]')
     lanes = verb.get('releaseLanes')
     if lanes is not None and (not isinstance(lanes, list) or not set(lanes) <= LANES):
         found.append(f'{where}: releaseLanes must be a subset of {sorted(LANES)}')
@@ -226,6 +234,11 @@ def problems(nouns, caps, verbs):
         found.extend(verb_problems(v, caps_by_id, noun_ids))
     found.extend(template_problems(caps, {v.get('id') for v in verbs}))
     found.extend(reading_problems(caps))
+    # K.4: a step that comes along (routeWith) must be a verb.
+    for v in verbs:
+        for companion in v.get('routeWith') or []:
+            if companion not in seen:
+                found.append(f"verb {v.get('id')}: routeWith names {companion}, which is not a verb")
     return found
 
 

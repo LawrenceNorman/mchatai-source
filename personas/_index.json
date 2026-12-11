@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.09.3",
+ "version": "2026.12.11.1",
  "personas": [
   {
    "id": "general-assistant",
@@ -2935,6 +2935,9 @@
     "debug",
     "developerID"
    ],
+   "routeOnPane": [
+    "mapGuide"
+   ],
    "routePhrases": [
     "near me",
     "near here",
@@ -2942,12 +2945,40 @@
     "where can i get",
     "where can i find",
     "places to eat",
-    "open now"
+    "open now",
+    "restaurants around",
+    "restaurants near",
+    "places around",
+    "for lunch",
+    "for dinner",
+    "for brunch",
+    "lunch near",
+    "lunch around",
+    "dinner near",
+    "dinner around",
+    "where to eat",
+    "good restaurants",
+    "best restaurants",
+    "coffee near",
+    "coffee shops",
+    "bars near",
+    "bars around"
+   ],
+   "routeWith": [
+    "readPage",
+    "showOnMap"
    ],
    "routeWords": [
     "nearby",
     "closest",
-    "nearest"
+    "nearest",
+    "restaurant",
+    "restaurants",
+    "brunch",
+    "cafe",
+    "cafes",
+    "diner",
+    "eatery"
    ],
    "safetyClass": "read",
    "summary": "Places from Apple Maps, as the Map Guide applet finds them: cafés, restaurants, parks, shops or services near a place the person names or near them.",
@@ -3703,6 +3734,72 @@
    "summary": "Searches this agent's sources for items on a topic. With no source named it searches all of them at once and returns one list, ranked by how well each item matches the words; the person then chooses by number.",
    "title": "Search its sources",
    "whenToUse": "Use first when the person wants papers, studies, articles, posts or news on a topic. Name one source only when the person did."
+  },
+  {
+   "appIntent": false,
+   "arguments": [
+    {
+     "name": "places",
+     "type": "string",
+     "required": true,
+     "description": "One pick per line: 'Name — why it suits them (https://the page it came from)'"
+    },
+    {
+     "name": "near",
+     "type": "string",
+     "required": false,
+     "description": "The place they named, as given to Find places"
+    }
+   ],
+   "capability": "maps.show",
+   "example": "Good restaurants around Nordstrom for lunch",
+   "id": "showOnMap",
+   "inputs": [
+    "Place"
+   ],
+   "network": true,
+   "outputs": [
+    "Place"
+   ],
+   "reason": true,
+   "releaseLanes": [
+    "debug",
+    "developerID"
+   ],
+   "routeOnPane": [
+    "mapGuide"
+   ],
+   "routePhrases": [
+    "restaurants around",
+    "restaurants near",
+    "for lunch",
+    "for dinner",
+    "for brunch",
+    "lunch near",
+    "lunch around",
+    "dinner near",
+    "dinner around",
+    "where to eat",
+    "good restaurants",
+    "best restaurants",
+    "on the map",
+    "on a map",
+    "map of",
+    "show me on"
+   ],
+   "routeWords": [
+    "restaurant",
+    "restaurants",
+    "brunch",
+    "cafe",
+    "cafes",
+    "diner",
+    "eatery"
+   ],
+   "safetyClass": "read",
+   "summary": "Your picks on the map beside the chat, each with a line on why, from what you read about them.",
+   "title": "Show on the map",
+   "whenToUse": "Use after Find places when the person asked for good, best or recommended places: first read the sites of the most promising few with Read a page, then call this once with your picks, one per line, as 'Name — why it suits them (the address you read it at)'. Use the names Find places gave. Skip it when they only asked where something is."
   },
   {
    "appIntent": false,
