@@ -131,7 +131,7 @@ def verb_problems(verb, caps_by_id, noun_ids):
         found.append(f'{where}: routeOnListWords needs routeOnList and a list of lowercase words')
     if 'maxPerRun' in verb and (not isinstance(verb['maxPerRun'], int) or verb['maxPerRun'] < 1):
         found.append(f'{where}: maxPerRun must be a whole number of at least 1')
-    for flag in ('routeOnAddress', 'routeOnSite', 'routeOnList', 'routeAlone', 'owedWhenAsked', 'routeOnSourceName', 'routeOnAppletName', 'routeNeedsNamedSource'):
+    for flag in ('routeOnAddress', 'routeOnSite', 'routeOnList', 'routeAlone', 'owedWhenAsked', 'routeOnSourceName', 'routeOnAppletName', 'routeNeedsNamedSource', 'asksOnItsOwnCard'):
         if flag in verb and not isinstance(verb[flag], bool):
             found.append(f'{where}: {flag} must be true or false')
     companions = verb.get('routeWith')
@@ -273,8 +273,19 @@ def reading_problems(caps):
     most = r.get('appleMaxCharacters')
     if most is not None and not (isinstance(most, int) and not isinstance(most, bool) and 900 <= most <= 200_000):
         found.append(f'{where}: appleMaxCharacters must be a whole number of characters from 900 to 200000, not {most!r}')
+    # NDA.6 (2026-12-10): what a cloud planner reads once (what came with the message) and the conversation it hears, each a part
+    # of its window with a ceiling. The app keeps the share at most 0.5 and never reads less than before (a step's page; 12,000).
+    for name in ('attachedShare', 'conversationShare'):
+        value = r.get(name)
+        if value is not None and not (isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= 0.5):
+            found.append(f'{where}: {name} must be a number above 0 and at most 0.5 (a part of the window), not {value!r}')
+    for name in ('attachedMaxCharacters', 'conversationMaxCharacters'):
+        value = r.get(name)
+        if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and 12_000 <= value <= 2_000_000):
+            found.append(f'{where}: {name} must be a whole number of characters from 12000 to 2000000, not {value!r}')
     known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner',
-             'appleMaxCharacters', 'spotlightSearch'}
+             'appleMaxCharacters', 'spotlightSearch', 'attachedShare', 'attachedMaxCharacters', 'conversationShare',
+             'conversationMaxCharacters'}
     unknown = set(r) - known
     if unknown:
         found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads {", ".join(sorted(known))})')

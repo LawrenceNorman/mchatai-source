@@ -273,9 +273,12 @@ if possible, but do not dumb things down overall."* So the order changes:
 
 1. **The place and the problem first**, in plain words: where and when we are, who the people are
    and how they stand to each other, and what went wrong or what was needed (a king suspects his
-   goldsmith; nobody can test a crown without melting it). A custom the scene depends on (the public
-   baths of a Greek city) is explained before the scene uses it. No teller in this paragraph
-   (`intro_opens_on_teller`).
+   goldsmith; nobody can test a crown without melting it). A custom the scene depends on is explained
+   before the scene uses it, in a sentence or two: only what the scene needs, nothing a reader would
+   assume, and no "we cannot say" about a detail that changes nothing. The author, 2026-12-09, on the
+   revised opening's bath houses: the first three sentences "ok", then *"In a bath house there were
+   tubs that a bather could climb into"* is *"kind of dumb"* and *"We cannot say which kind of bath
+   Archimedes went to"* should have been cut. No teller in this paragraph (`intro_opens_on_teller`).
 2. **The scene**, told as it is told, the legend's teller named once in a clause with his distance
    ("as the Roman architect Vitruvius told it, some two centuries later"), not as a paragraph about
    him.

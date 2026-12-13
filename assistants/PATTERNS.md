@@ -73,7 +73,9 @@ back. Look one row up with `ledger.getRows {"collection": …, "match": "<name>"
 
 **Open loops** are the records every assistant has: one row per thing waiting on the
 person (an answer only they have, a sign-in) or on someone else (a promised reply),
-with a link. `assistant.openLoop` / `closeLoop` / `listLoops`; the person sees them
+with a link. The link is pressed by the person, in the app, not signed in to anything: a
+public page, an app link, or a file's path on their Mac. A page in a private repository or
+behind a login answers 404 there, and `openLoop` refuses a link that does. `assistant.openLoop` / `closeLoop` / `listLoops`; the person sees them
 under "Waiting on you" in the Assistant pane with Done / Snooze / Dismiss / Open, and
 a closed loop is filtered out before any model reads the list again.
 

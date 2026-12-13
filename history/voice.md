@@ -1,7 +1,7 @@
 ---
 id: history-story-voice
-version: 5
-updated: 2026-10-28
+version: 6
+updated: 2026-12-09
 appliesTo: long-form narrative-nonfiction history stories written by the History Writer
 derivedFrom: the Seattle Landmarks narration rules, version 8
 enforcedBy: history/lint-rules.json + history/tools/gate.py
@@ -283,9 +283,56 @@ chapter that names it most, and clicking it opens the landmark's page. Its capti
 place and credits OpenStreetMap, whose licence requires it. A map is apparatus, like a note,
 and it does not count against a chapter's three pictures.
 
+## 15. What reads well, from the author's reading
+
+These come from the author reading finished books, and hold for every history, whatever its
+domain: a life, a landmark, a war, an idea. A domain may make one stricter (the teaching
+campaigns gate the first, `domains/pivotal-history/campaign.md` §6), never looser.
+
+- **Bring the reader in before the scene.** Before a scene plays, the reader knows where and
+  when we are, who the people are, and what is at stake. *"It just jumps right into the 'tub'
+  like the reader knows what is going on … we can take a little bit longer to coherently
+  explain things to draw the reader in"* (2026-12-09). A custom, an office or a word the scene
+  depends on is explained before the scene uses it.
+- **Explain once, briefly.** A sentence or two, only what the reader needs. Nothing the reader
+  would assume, and no hedge about a detail that changes nothing: *"In a bath house there were
+  tubs that a bather could climb into"* is *"kind of dumb"*, and *"We cannot say which kind of
+  bath Archimedes went to"* should have been cut (2026-12-09).
+- **Close every arc.** A tension the story raises (a crime, a suspicion, a promise, a quarrel, a
+  person whose fate the reader now cares about) is resolved before the book ends. Where the
+  record stops, one or two sentences say so plainly, with what was at stake, so the reader is
+  not left holding the thread: *"But what happened to the contractor? Seems like we did not give
+  the full arc of the story, so this leaves the reader wondering and a little frustrated at the
+  lack of proper conclusion"* (2026-12-09). The difference from the hedge above is the reader's
+  question: say where the record stops when the reader wants to know, never when they would not
+  have asked.
+- **The subject, not who said it first.** A later historian or translator is a source, not a
+  character: what they establish is told as what happened, and the Notes name them (§3). Who
+  was first, how a text survived, and the years of doubt before an idea was accepted are told
+  in passing, *"fine in moderation but not as the main theme"*; a paragraph only where two
+  accounts or two approaches differ in a way that teaches (2026-12-04, 2026-12-09).
+- **Today, where it helps.** When something in the story still works, still stands or still
+  shapes how people live, one or two sourced sentences say so where it appears (*"bring back to
+  the modern day with examples"*, 2026-12-09). Never instead of the past, and never a stretch.
+- **Clear, never dumbed down.** One idea a paragraph, and a sentence that carries the reader from
+  one idea to the next. The real numbers, the real method and the real stakes stay (*"Keep the
+  writing just a bit more coherent, simpler, clearer … but do not dumb things down"*,
+  2026-12-09).
+
+The book editor (`agents/history-editor.md`) reads every book for these.
+
 ---
 
 ## Change log
+
+**v6 — 2026-12-09.** Lawrence, reading the first season of A Pivotal History of Physics and its
+rewrite: "This is such a better opening! I know what is going on, the story has drama!", and,
+on what still went wrong, the bath paragraph's padding and the contractor nobody follows to the
+end. He asked that these become "wisdom that can show up in mchatai-source as more histories get
+written", not one-offs. §15 gathers what his readings have asked of every history (bring the
+reader in, explain once and briefly, close every arc, the subject over who said it first, today
+where it helps, clear but never dumbed down). The teaching campaigns gate some of it
+(`domains/pivotal-history/campaign.md` §6); here it is the editor's and the audit's to read for.
 
 **v5 — 2026-10-28.** Lawrence: "bring in relevant facts that pertain to the context of the
 individual … if they were editor of a paper then some history about why there were so many

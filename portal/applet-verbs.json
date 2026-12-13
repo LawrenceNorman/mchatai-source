@@ -1679,6 +1679,57 @@
             "prompt": "Build a checklist of birds commonly seen in upstate New York, with a Wikipedia link, season and a Sighted checkbox."
           }
         }
+      },
+      "chart": {
+        "kind": "modify",
+        "summary": "Draws a table as a chart: sets the table's own chart (the one Ledger's chart editor shows, saved with the table) and shows it. An open Ledger on the table switches to Chart; on Home the table opens beside the chat as its chart. Changes no rows.",
+        "required": [
+          "collection"
+        ],
+        "optional": [
+          "type",
+          "x",
+          "y",
+          "aggregation",
+          "sort"
+        ],
+        "args": {
+          "collection": {
+            "type": "string",
+            "description": "The table, by name (\"Marketing Funnel\") or id. On Home, leave it out for the table beside the chat."
+          },
+          "type": {
+            "type": "string",
+            "description": "bar, column, line, area, points, pie or donut. With x: bar, column, pie or donut only; without x: line, area, bar or points. Another pairing is drawn as the nearest one that fits (column with x, line without) and the reply says so. Pie or donut for shares of a whole (six slices at most, the rest is folded into Other)."
+          },
+          "x": {
+            "type": "string",
+            "description": "A column to group by (a text or select column: Stage, Channel, a date written as text). A text column of dates (2026-10-05) is a trend with one labelled column per date, kept in the table's row order. Leave out to plot the rows in table order as a line: number and date columns cannot be groups."
+          },
+          "y": {
+            "type": "string",
+            "description": "A number or date column to plot (Leads, Visitors, Revenue). Leave out to count rows per group."
+          },
+          "aggregation": {
+            "type": "string",
+            "description": "With x and y: sum, avg, min or max of y per group. Default sum."
+          },
+          "sort": {
+            "type": "string",
+            "description": "Grouped charts: value (largest first, the default), label (A to Z) or rowOrder (first appearance)."
+          }
+        },
+        "notes": "One measure per chart. For a trend, check the rows are in date order (getRows); the reply says when x was a number or date column and the chart ran over row order instead. A column name that does not exist fails with the real column names.",
+        "example": {
+          "command": "applet",
+          "applet": "ledger",
+          "verb": "chart",
+          "args": {
+            "collection": "Marketing Funnel",
+            "type": "line",
+            "y": "Leads"
+          }
+        }
       }
     },
     "hub": {
@@ -2542,7 +2593,7 @@
       },
       "generatephoto": {
         "kind": "create",
-        "summary": "Generate an image from a prompt, save it as a project, and return an openable entity. Verifies the image is non-empty before claiming success.",
+        "summary": "Make a picture from a prompt and save it to DreamSnap as a project, a feed entry and an end product; returns an openable entity and the saved file's path. With `sourcePath`, change THAT picture instead of making one from nothing. `style` names a preset and its directive is joined to the prompt by the verb. Verifies the image is non-empty before claiming success.",
         "required": [
           "prompt"
         ],
@@ -2551,9 +2602,29 @@
           "applet": "dreamsnap",
           "verb": "generatePhoto",
           "args": {
-            "prompt": "a noir city street at night"
+            "prompt": "a noir city street at night",
+            "style": "Cyberpunk"
           }
-        }
+        },
+        "optional": [
+          "style",
+          "sourcePath"
+        ],
+        "args": {
+          "prompt": {
+            "type": "string",
+            "description": "What the picture shows, or, with sourcePath, what to change in it."
+          },
+          "style": {
+            "type": "string",
+            "description": "A preset by name: Van Gogh, Anime, Cyberpunk, Watercolor, Retro, Neon, Sketch. Omit for none; spelling and case do not matter."
+          },
+          "sourcePath": {
+            "type": "string",
+            "description": "Absolute path of a picture on this Mac to change. Omit for a new picture. In the DreamSnap chat the picture beside the conversation is passed for you when you leave this out, so pass \"\" to make a new picture while one is beside the chat."
+          }
+        },
+        "notes": "The reply's summary carries `Saved to: \\`<path>\\`` (the chat bubble draws the picture from that line) and result.path, result.style, result.edited. Image-to-image runs only on providers that support it (Gemini); OpenAI and Stability fall back to text-to-image from the prompt alone, so say what the picture should show, not only what to change."
       }
     },
     "ainews": {
@@ -4088,10 +4159,12 @@
       "importvideo": {
         "kind": "create",
         "summary": "A video file, or a demo draft folder (recording + narration + captions.srt, or its vr-project.json), becomes a new project. A draft arrives EDITABLE: the warmup is a cut, the narration is lines with their own takes, the captions are one caption track.",
-        "required": [
-          "path"
+        "required": [],
+        "optional": [
+          "path",
+          "footage"
         ],
-        "notes": "The app is sandboxed: the path must be inside its container or a folder the user granted (files.listFolder shows them). Returns the project as `entity`. Never records the screen — capture stays a person pressing Record.",
+        "notes": "path or footage. The app is sandboxed: the path must be inside its container or a folder the user granted (files.listFolder shows them). footage: an id from a footage search (a Photos video, an AI Files movie), used instead of a path. Returns the project as `entity`. Never records the screen — capture stays a person pressing Record.",
         "example": {
           "command": "applet",
           "applet": "aividrecorder",
@@ -4104,9 +4177,12 @@
       "place": {
         "kind": "create",
         "summary": "The standard cross-applet ingest: the same as importVideo (a video file or a demo draft folder becomes a project).",
-        "required": [
-          "path"
+        "required": [],
+        "optional": [
+          "path",
+          "footage"
         ],
+        "notes": "path or footage: an id from a footage search (\"my beach clip from July\" is footage with query beach, month July), used instead of a path.",
         "example": {
           "command": "applet",
           "applet": "aividrecorder",
@@ -4334,6 +4410,114 @@
           }
         }
       },
+      "shotlist": {
+        "kind": "modify",
+        "summary": "A shot list: the editable step before a render. One row per line of narration, each showing footage, a picture, or, until one is chosen, a card with the row's words. Without `id` it makes one from `rows`, read by a free Apple voice with each row timed to its words, captions on. With `id` it returns the rows, and `action` update, insert, remove or move changes one row. Nothing is exported: the rough cut plays in the editor, and export renders it.",
+        "required": [],
+        "optional": [
+          "action",
+          "id",
+          "rows",
+          "title",
+          "provider",
+          "voice",
+          "maxCharacters",
+          "captions",
+          "render",
+          "row",
+          "text",
+          "file",
+          "footage",
+          "in",
+          "out",
+          "clear",
+          "rowVoice",
+          "origin",
+          "at",
+          "to",
+          "fromText",
+          "maxRows",
+          "planner",
+          "plannerProvider",
+          "plannerModel",
+          "toon",
+          "director",
+          "backdrop",
+          "overlay",
+          "character",
+          "mood"
+        ],
+        "notes": "action: create (the default without id), plan, get (the default with id), update, insert, remove, move. fromText: a page's text (the AI Web pane's, an article's) in place of rows. A model plans them: one or two spoken sentences per row and, for each, a picture to look for (result.rows[].picture), every row needing footage; it runs on this Mac for free (Ollama) unless plannerProvider names openAI, anthropic or google (plannerModel overrides the model). planner: \"splitter\" asks no model: one row per prose paragraph, narrated by its first two sentences. When the model is not there or its answer can't be used, the splitter runs and result.planner.fellBack says why. maxRows caps the rows (default 10 planned, 12 split). plan returns the rows and makes nothing, so they can be shown or edited first; create with the same fromText plans again and makes them, so pass plan's rows to create to keep exactly what was shown. rows: each {text, file? or footage?, in?, out?, origin?, voice?} or a plain string, a row that still needs footage. file: a movie or a picture the sandboxed app can read. footage: an id from a footage search, in place of file (a Photos item downloads from iCloud when it is not on this Mac); the id is kept as the row's origin. Footage is copied into the project, a picture is fitted to the frame with bars. in/out: seconds into the footage; without out it plays as long as the row's words (its last frame holds). On a picture, out is how long it stays up at least (in is refused). row: a number from 1 or a row id; at and to are row numbers. clear: true puts a row back to needing footage. rowVoice (update, insert) and a row's voice (create): <provider>:<voiceID>, the voice that reads that row's lines (apple:<identifier>, openAI:onyx); the rest are read by the narration's voice. A paid row voice reads only through narrate with maxCharacters, which counts every paid character, the rows' included. toon: a Toon film's id or title (toonstudio listFilms) in place of rows: one row per spoken line, in order, each in its character's voice. director: an AI Director project's id or title in place of rows (\"open my January montage\"): one row per clip on its timeline, in order, with no words, each as long as Director showed it (a movie plays its own sound); projects whose clips are no longer in Director's library can't open; its music and text overlays are not carried over (warnings say so). A Director project already opened returns that shot list instead of a copy. A new or changed line is read again only when the voice is free (Apple); with a paid voice, narrate with maxCharacters reads it. A row's footage plays silent under the narration, unless its voice is \"clip\": then its lines are its own sound, cut from the footage (a camera take from record keeps his voice). backdrop (update): a picture's path or a footage id; the person in the row's footage is drawn over it (Vision's person segmentation on this Mac, free), so a take can stand on a beach; \"none\" removes it. Make the picture first (a Photos beach, or dreamsnap generatePhoto, which costs: ask first). overlay (update): a movie or picture drawn in the bottom-right corner, half the frame high, over the row; \"none\" removes it. character (update): a Toon character by name (robot, …) drawn there instead, talking, or laughing with mood \"laugh\": free, and its words are the row's narration, so give the row the character's voice with rowVoice. Returns result.rows: row, id, text, source (footage, picture or needsFootage), start, end, seconds, image, and for footage clip, in and out.",
+        "example": {
+          "command": "applet",
+          "applet": "aividrecorder",
+          "verb": "shotlist",
+          "args": {
+            "title": "The Space Needle",
+            "rows": [
+              {
+                "text": "The Space Needle opened for the 1962 World's Fair.",
+                "file": "~/Movies/needle.mov",
+                "in": 4
+              },
+              "It took 400 days to build."
+            ]
+          }
+        }
+      },
+      "footage": {
+        "kind": "read",
+        "summary": "Search his footage: Photos videos and pictures, movies and pictures in the folders AI Files can open, and Video Recorder projects, in one list, newest first. Every word has to match a file name, a Photos album, or a scene label the Mac gave a Photos video (Vision on this Mac, free). With `id` it hands back a file the app can read now. Nothing is sent anywhere.",
+        "required": [],
+        "optional": [
+          "action",
+          "query",
+          "kind",
+          "source",
+          "month",
+          "year",
+          "from",
+          "to",
+          "limit",
+          "askPhotos",
+          "id",
+          "provider",
+          "model",
+          "refresh"
+        ],
+        "notes": "action: search (the default), get (the default with id), describe, status. describe: what the footage with `id` shows (a description and its subjects), from a few frames, cached so asking again is free; provider ollama (the default: a local vision model, free), openAI, anthropic or google (one paid call, reported in tokens); model overrides the one content names; refresh: true asks again. A cached description also comes back on search rows. query: words that must all match; a month name or a four-digit year in it is a date, so \"beach july\" works. When nothing matches every word the reply says so and returns what matches some (result.loose). kind: video, image or any. source: photos, files, projects, or a list. month: 1-12, a name or yyyy-MM, alone its most recent occurrence. year, from, to (yyyy-MM-dd, to inclusive). limit: up to 100, default 20. Labels: Photos videos are labeled in the background the first time Photos is searched; until that finishes the reply says how far it got, and stills match only by album, kind and date. macOS asks for Photos access on the first search (askPhotos: false skips Photos instead); status reports access without asking. Returns result.items: id (photos:…, file:… or project:…), source, kind, title, date, seconds, width, height, labels, albums, path. Use an id as `footage` in a shotlist row or in place; get resolves it to a path.",
+        "example": {
+          "command": "applet",
+          "applet": "aividrecorder",
+          "verb": "footage",
+          "args": {
+            "query": "beach",
+            "kind": "video",
+            "month": "July"
+          }
+        }
+      },
+      "record": {
+        "kind": "modify",
+        "summary": "Records him from the Mac's camera and mic (no screen) and adds the take to a shot list as a row with his own sound, its words transcribed on this Mac (free). Use it only when he asks to be recorded: the camera light comes on, and the Video pane shows the take with a Stop button.",
+        "required": [],
+        "optional": [
+          "action",
+          "seconds",
+          "id",
+          "at",
+          "text"
+        ],
+        "notes": "action: none (the default) records `seconds` (default 20, at most 300) and returns once the row is added; start returns at once and stop ends the take and adds the row (seconds still stops it at the latest). id: the shot list to add it to; without one, a new shot list. at: the new row's number (default the end). text: the row's words when his transcript should not be. The row's voice is \"clip\" (its own sound). Then shotlist update gives it a backdrop or a character beside him. Fails, with the reason, when the camera or the microphone is not allowed or another app is using the camera.",
+        "example": {
+          "command": "applet",
+          "applet": "aividrecorder",
+          "verb": "record",
+          "args": {
+            "seconds": 20
+          }
+        }
+      },
       "narrate": {
         "kind": "modify",
         "summary": "A voice-over. With no narration yet it re-voices the recording's own transcript, each line where it was said; `script` reads your text instead. With a narration already there it renders it in a new voice, and the earlier voice stays as a rendition. The video is never touched.",
@@ -4483,6 +4667,119 @@
       }
     },
     "gitbrowser": {
+      "status": {
+        "kind": "read",
+        "summary": "The repository's branch, how far it is ahead of or behind its upstream, and every changed file (staged, unstaged, untracked, conflicted).",
+        "optional": [
+          "workDir"
+        ],
+        "args": {
+          "workDir": {
+            "type": "string",
+            "description": "The repository: an absolute path on this Mac. Leave out when one repository is open beside the chat."
+          }
+        },
+        "notes": "Read-only. Conflicts come with what blocks a pull or commit and how to resolve each file.",
+        "example": {
+          "command": "applet",
+          "applet": "gitbrowser",
+          "verb": "status",
+          "args": {
+            "workDir": "/path/to/repo"
+          }
+        }
+      },
+      "listcommits": {
+        "kind": "read",
+        "summary": "The repository's history, newest first: sha, summary, author, date. Optionally one branch's, or only the commits that touched one file.",
+        "optional": [
+          "workDir",
+          "limit",
+          "branch",
+          "path"
+        ],
+        "args": {
+          "workDir": {
+            "type": "string",
+            "description": "The repository: an absolute path on this Mac. Leave out when one repository is open beside the chat."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "How many, 1 to 500. Default 50."
+          },
+          "branch": {
+            "type": "string",
+            "description": "A branch other than the current one."
+          },
+          "path": {
+            "type": "string",
+            "description": "Only commits that changed this file, relative to the repository root."
+          }
+        },
+        "notes": "Read-only.",
+        "example": {
+          "command": "applet",
+          "applet": "gitbrowser",
+          "verb": "listCommits",
+          "args": {
+            "limit": 10
+          }
+        }
+      },
+      "listbranches": {
+        "kind": "read",
+        "summary": "The repository's branches, local and remote, and which one is checked out.",
+        "optional": [
+          "workDir"
+        ],
+        "args": {
+          "workDir": {
+            "type": "string",
+            "description": "The repository: an absolute path on this Mac. Leave out when one repository is open beside the chat."
+          }
+        },
+        "notes": "Read-only.",
+        "example": {
+          "command": "applet",
+          "applet": "gitbrowser",
+          "verb": "listBranches",
+          "args": {}
+        }
+      },
+      "getdiff": {
+        "kind": "read",
+        "summary": "What changed in one file, as git's own hunks with line numbers: the working tree against the index by default, the staged change, a new file, or the file in a commit.",
+        "required": [
+          "path"
+        ],
+        "optional": [
+          "workDir",
+          "base"
+        ],
+        "args": {
+          "workDir": {
+            "type": "string",
+            "description": "The repository: an absolute path on this Mac. Leave out when one repository is open beside the chat."
+          },
+          "path": {
+            "type": "string",
+            "description": "The file, relative to the repository root."
+          },
+          "base": {
+            "type": "string",
+            "description": "worktree (default: unstaged changes), staged, untracked (a new file), or a commit sha (the change that commit made)."
+          }
+        },
+        "notes": "Read-only. A binary file says so and has no hunks.",
+        "example": {
+          "command": "applet",
+          "applet": "gitbrowser",
+          "verb": "getDiff",
+          "args": {
+            "path": "README.md"
+          }
+        }
+      },
       "listissues": {
         "kind": "read",
         "summary": "List a GitHub repository's issues and pull requests, most recently updated first.",
@@ -4822,6 +5119,245 @@
             "description": "Listen without a guide."
           }
         }
+      },
+      "listsessions": {
+        "kind": "read",
+        "summary": "Every Hands Free session (a recorded transcript and its saved chat), newest first: id, title, words, messages, updated.",
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "listSessions"
+        }
+      },
+      "gettranscript": {
+        "kind": "read",
+        "summary": "One session's transcript (the person's own recorded words) and its last 40 saved chat messages. Without `session` it is the session open beside the Home chat, else the Hands Free window's, else the newest. A transcript over 24,000 characters is cut at the end and says so.",
+        "optional": [
+          "session"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "handsfree",
+          "verb": "getTranscript",
+          "args": {
+            "session": "Monday standup"
+          }
+        },
+        "args": {
+          "session": {
+            "type": "string",
+            "description": "The session's id or exact title (from listSessions)."
+          }
+        }
+      }
+    },
+    "contacts": {
+      "getstate": {
+        "kind": "read",
+        "summary": "Whether Apple Contacts is readable and whether a connected Google account can read contacts.",
+        "example": {
+          "command": "applet",
+          "applet": "contacts",
+          "verb": "getState"
+        }
+      },
+      "listcontacts": {
+        "kind": "read",
+        "summary": "Every contact (name, emails, phones, addresses, organization, groups, favorite), merged across Apple and Google, alphabetical. Same as search with no filters.",
+        "optional": [
+          "limit"
+        ],
+        "args": {
+          "limit": "How many to return, 1 to 500. Default 100."
+        },
+        "example": {
+          "command": "applet",
+          "applet": "contacts",
+          "verb": "listContacts",
+          "args": {
+            "limit": 200
+          }
+        }
+      },
+      "search": {
+        "kind": "read",
+        "summary": "Find people: by a word in the name, organization or email, and/or by where they live (state, city, country, from the card's addresses), by an mChatAI group, favorites only, or only those with an email. Returns name, emails, phones, addresses, organization, jobTitle, groups, favorite, source. Use it for \"the emails of everyone in California\": state \"CA|California\", hasEmail true.",
+        "optional": [
+          "query",
+          "state",
+          "city",
+          "country",
+          "group",
+          "favorites",
+          "hasEmail",
+          "limit"
+        ],
+        "args": {
+          "query": "A word matched inside the name, organization or an email address.",
+          "state": "The state or province as typed on the card, matched whole. Give alternatives with |, e.g. \"CA|California\" or \"WA|Washington\", because cards spell it both ways.",
+          "city": "A city; alternatives with |, e.g. \"SF|San Francisco\". Matched whole or as part of the field.",
+          "country": "A country; alternatives with |, e.g. \"US|USA|United States\". A card with no country is NOT matched, so prefer state or city for people at home.",
+          "group": "One of the person's mChatAI groups (see getState or the groups in replies), matched whole, case ignored.",
+          "favorites": "true: only favorites.",
+          "hasEmail": "true: only people with at least one email address.",
+          "limit": "How many to return, 1 to 500. Default 100."
+        },
+        "notes": "Filters combine with AND. Google contacts carry no addresses or groups, so place and group filters find Apple contacts only; say so when a place filter returns few. Phones and addresses are on the reply rows: do not ask for them separately.",
+        "example": {
+          "command": "applet",
+          "applet": "contacts",
+          "verb": "search",
+          "args": {
+            "state": "CA|California",
+            "hasEmail": true
+          }
+        }
+      }
+    },
+    "weather": {
+      "getstate": {
+        "kind": "read",
+        "summary": "Whether this Mac may use its location, how many weather places are saved, and the source and units of every number (Open-Meteo; °F, mph, inches, feet, seconds).",
+        "args": {},
+        "notes": "Call once when unsure whether a saved place exists; otherwise go straight to forecast."
+      },
+      "listplaces": {
+        "kind": "read",
+        "summary": "The user's saved weather places: id, name, activity (surfing, skiing, sailing, hiking, weather), lat, lon. A saved place's name can be passed to forecast and marine as `place`.",
+        "args": {}
+      },
+      "forecast": {
+        "kind": "read",
+        "summary": "Day-by-day forecast for up to 7 days and hour-by-hour for up to 72 hours, for a place name or coordinates, anywhere on Earth (Open-Meteo). Each day: high, low, condition, rain in inches, chance of rain, strongest wind and gusts in mph with the compass point the wind comes FROM, sunrise, sunset. Each hour: temperature, condition, wind, gusts, chance of rain.",
+        "optional": [
+          "place",
+          "lat",
+          "lon",
+          "days",
+          "hours"
+        ],
+        "args": {
+          "place": "A place to look up, with its state or country so the lookup lands: \"Westport, WA\". A saved place's name works too.",
+          "lat": "Latitude, with lon, instead of place.",
+          "lon": "Longitude.",
+          "days": "How many days, 1 to 7. Default 5.",
+          "hours": "How many hours from now, 0 to 72. Default 24; pass 0 when only the days matter."
+        },
+        "notes": "One call per place. Wind direction is where the wind comes FROM: on the US West Coast an east wind is offshore. Numbers five days out are estimates; say \"around\".",
+        "example": {
+          "place": "Westport, WA",
+          "days": 5,
+          "hours": 0
+        }
+      },
+      "marine": {
+        "kind": "read",
+        "summary": "Sea state at the coast for up to 7 days (Open-Meteo marine): wave height and swell height in feet, wave and swell period in seconds, the compass point the waves come FROM, by day and by hour. A point on land is refused; use the beach itself.",
+        "optional": [
+          "place",
+          "lat",
+          "lon",
+          "days",
+          "hours"
+        ],
+        "args": {
+          "place": "A coastal place to look up, or a saved place's name.",
+          "lat": "Latitude, with lon, instead of place.",
+          "lon": "Longitude.",
+          "days": "How many days, 1 to 7. Default 5.",
+          "hours": "How many hours from now, 0 to 72. Default 0."
+        },
+        "notes": "Pair with forecast for the same place: surf wants swell with a long period and little or offshore wind; sailing wants steady wind and modest waves.",
+        "example": {
+          "place": "Westport, WA",
+          "days": 5
+        }
+      }
+    },
+    "setup": {
+      "_about": "AI Automation › Setup as an applet (Phase HC round 9): what is set up on this Mac and which section to open. Key VALUES are never returned; only which providers have one.",
+      "getstate": {
+        "kind": "read",
+        "summary": "What is set up on this Mac: which cloud providers have a key (names only), which coding CLIs answer their probe (claude, codex, gemini), whether mChatAIShell is paired, how many local models are installed, and the Setup sections with their ids.",
+        "example": {
+          "command": "applet",
+          "applet": "setup",
+          "verb": "getState"
+        }
+      },
+      "opensection": {
+        "kind": "ui",
+        "summary": "Open one Setup section: beside the Home chat when the Setup pane is up, else in AI Automation › Setup.",
+        "required": [
+          "section"
+        ],
+        "example": {
+          "command": "applet",
+          "applet": "setup",
+          "verb": "openSection",
+          "args": {
+            "section": "mcp"
+          }
+        },
+        "args": {
+          "section": {
+            "type": "string",
+            "description": "A section id (configuration, externalAPIs, localTools, shellServices, mcp, multiPlatform) or its name."
+          }
+        }
+      }
+    },
+    "quiznect": {
+      "listquizzes": {
+        "kind": "read",
+        "summary": "The user's quizzes: id, name, question count, whether it is one of the built-in library's, the page it was made from, and `open`, the link that shows it (beside the chat on Home).",
+        "args": {}
+      },
+      "createquiz": {
+        "kind": "write",
+        "summary": "Makes a multiple-choice quiz (4 options, one right, with a one-line why) and saves it in Quiznect. With `text`, every question comes from that text: pass the page or file the person is reading. With only `subject`, the questions come from the model's own knowledge. Uses Quiznect's selected cloud model. On Home the quiz opens beside the chat.",
+        "optional": [
+          "text",
+          "count",
+          "sourceURL",
+          "provider",
+          "model"
+        ],
+        "args": {
+          "subject": {
+            "type": "string",
+            "description": "What the quiz is about, its name: \"Geometry\"."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text to make the questions from: the page beside the chat (an agent passes its handle, file-1), a document, notes. Up to 60,000 characters are used."
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many questions, 3 to 30. Default 10."
+          },
+          "sourceURL": {
+            "type": "string",
+            "description": "Where the text came from, kept on the quiz."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Another model provider than Quiznect's own: \"Ollama\" makes the quiz for free on this Mac (with `model`). Default: Quiznect's selected cloud provider."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model, with provider: \"gemma4:12b-it-qat\"."
+          }
+        },
+        "notes": "Writes a quiz to the user's Quiznect library; nothing is shared or published.",
+        "example": {
+          "subject": "Geometry",
+          "text": "file-1",
+          "count": 10
+        },
+        "required": [
+          "subject"
+        ]
       }
     }
   }

@@ -1588,6 +1588,54 @@ class OutgoingMail(BaseModel):
     reply_to_message_id: Optional[str] = None
 
 
+class OutgoingAttachment(BaseModel):
+    """A file that goes with the message, its bytes inline (base64). mChatAI+ sends only files a person saw on the email card,
+    re-read and checked against the card's fingerprint just before this call."""
+    filename: str
+    mimeType: str
+    contentBase64: str
+
+
+class OutgoingMailWithAttachments(OutgoingMail):
+    """2026-12-11 (AI_INBOX_ARCHITECTURE §5d): a message with files. On its own endpoints, not a new field on OutgoingMail: an
+    older copy of this service would ignore an unknown field and send the message WITHOUT the files the person approved; on a
+    new path it answers 404, which mChatAI+ reads as "nothing was sent"."""
+    attachments: List[OutgoingAttachment] = Field(default_factory=list)
+
+
+#: Gmail takes 25 MB a message, base64 included; the files are capped below that.
+MAX_ATTACHMENT_BYTES = 18 * 1024 * 1024
+
+
+def _attachment_parts(attachments: List[OutgoingAttachment]) -> List[tuple]:
+    """(bytes, maintype, subtype, filename) per file, each checked: a one-line name, a type/subtype, real base64, the total
+    under Gmail's limit."""
+    if not attachments:
+        raise HTTPException(status_code=422, detail="`attachments` is empty; use the plain send endpoint.")
+    parts, total = [], 0
+    for item in attachments:
+        name = _one_line(item.filename.strip(), "attachment filename")
+        if not name or "/" in name or "\\" in name:
+            raise HTTPException(status_code=422, detail=f"Attachment filename {item.filename!r} is not a plain file name.")
+        kind = item.mimeType.strip().lower()
+        if kind.count("/") != 1 or not all(piece and all(c.isalnum() or c in "-+.!#$&^_" for c in piece)
+                                           for piece in kind.split("/")):
+            raise HTTPException(status_code=422, detail=f"Attachment {name!r} has no usable type: {item.mimeType!r}.")
+        try:
+            data = base64.b64decode(item.contentBase64, validate=True)
+        except Exception:
+            raise HTTPException(status_code=422, detail=f"Attachment {name!r} is not valid base64.")
+        if not data:
+            raise HTTPException(status_code=422, detail=f"Attachment {name!r} is empty.")
+        total += len(data)
+        if total > MAX_ATTACHMENT_BYTES:
+            raise HTTPException(status_code=422, detail=f"The attachments come to more than {MAX_ATTACHMENT_BYTES // (1024 * 1024)} MB, "
+                                                        "over what Gmail takes in one message.")
+        maintype, subtype = kind.split("/")
+        parts.append((data, maintype, subtype, name))
+    return parts
+
+
 class OutgoingResult(BaseModel):
     messageId: Optional[str] = None
     threadId: Optional[str] = None
@@ -1611,8 +1659,10 @@ def _outgoing_addresses(raw: Optional[str]) -> str:
     return _one_line(", ".join(parts), "to")
 
 
-async def _compose(email: str, token: str, mail: OutgoingMail) -> tuple:
-    """The RFC 5322 message, base64url-encoded, and the thread it joins (if any)."""
+async def _compose(email: str, token: str, mail: OutgoingMail, attachments: Optional[List[OutgoingAttachment]] = None) -> tuple:
+    """The RFC 5322 message, base64url-encoded, and the thread it joins (if any). With `attachments`, the files follow the
+    text as attachment parts."""
+    files = _attachment_parts(attachments) if attachments is not None else []
     body = mail.body or ""
     if not body.strip():
         raise HTTPException(status_code=422, detail="`body` must not be empty.")
@@ -1661,6 +1711,8 @@ async def _compose(email: str, token: str, mail: OutgoingMail) -> tuple:
             raise HTTPException(status_code=422, detail="`subject` is required for a new message.")
         message["Subject"] = _one_line(subject, "subject")
     message.set_content(body)
+    for data, maintype, subtype, name in files:
+        message.add_attachment(data, maintype=maintype, subtype=subtype, filename=name)
     raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
     return raw, thread_id
 
@@ -1692,8 +1744,18 @@ async def _gmail_write(url: str, token: str, payload: Dict[str, Any], what: str)
 async def send_message(email: str, mail: OutgoingMail) -> OutgoingResult:
     """Send from this account. There is no undo. mChatAI+ calls this only for an
     email card a person approved; this service cannot check that."""
+    return await _send(email, mail, None)
+
+
+@router.post("/accounts/{email}/messages/send-with-attachments", response_model=OutgoingResult)
+async def send_message_with_attachments(email: str, mail: OutgoingMailWithAttachments) -> OutgoingResult:
+    """Send with files (2026-12-11). As `send`: no undo, and only for a card a person approved."""
+    return await _send(email, mail, mail.attachments)
+
+
+async def _send(email: str, mail: OutgoingMail, attachments: Optional[List[OutgoingAttachment]]) -> OutgoingResult:
     token = await _require_modify(email)
-    raw, thread_id = await _compose(email, token, mail)
+    raw, thread_id = await _compose(email, token, mail, attachments)
     payload: Dict[str, Any] = {"raw": raw}
     if thread_id:
         payload["threadId"] = thread_id
@@ -1708,8 +1770,18 @@ async def send_message(email: str, mail: OutgoingMail) -> OutgoingResult:
 @router.post("/accounts/{email}/drafts", response_model=OutgoingResult)
 async def save_gmail_draft(email: str, mail: OutgoingMail) -> OutgoingResult:
     """Put a message in this account's Gmail Drafts. Nothing is sent."""
+    return await _save_draft(email, mail, None)
+
+
+@router.post("/accounts/{email}/drafts-with-attachments", response_model=OutgoingResult)
+async def save_gmail_draft_with_attachments(email: str, mail: OutgoingMailWithAttachments) -> OutgoingResult:
+    """Put a message with files in this account's Gmail Drafts (2026-12-11). Nothing is sent."""
+    return await _save_draft(email, mail, mail.attachments)
+
+
+async def _save_draft(email: str, mail: OutgoingMail, attachments: Optional[List[OutgoingAttachment]]) -> OutgoingResult:
     token = await _require_modify(email)
-    raw, thread_id = await _compose(email, token, mail)
+    raw, thread_id = await _compose(email, token, mail, attachments)
     message: Dict[str, Any] = {"raw": raw}
     if thread_id:
         message["threadId"] = thread_id

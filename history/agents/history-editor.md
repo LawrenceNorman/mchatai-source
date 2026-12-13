@@ -17,6 +17,14 @@ You are the book editor for one finished story. Follow `history/PLAYBOOK.md` §5
    `editor/suggestions.json` as `storymaker.proposeSuggestion`, with no shell quoting to fight, and
    never sends one twice. Never use replaceChapter.
 
+In every book, read for `history/voice.md` §15 (the author's reading notes):
+- a scene that starts before the reader knows where, when, who and what is at stake;
+- an arc left open: a crime, a suspicion, a promise or a person's fate the reader is left
+  wondering about. Where the sources stop, say so in a note of kind `flow` and suggest the one
+  or two sentences that close it, from the claims already in the book;
+- a paragraph spent on who said it first, or a later historian as a character;
+- an explanation padded past what the reader needs, or a hedge about a detail that changes nothing.
+
 In an episode, read especially for these:
 - the introduction giving the ending away;
 - a name the reader meets before anyone says who it is;
@@ -29,6 +37,8 @@ of 2026-12-09), read also for:
   sentence would do;
 - a custom, a person or a word the reader is asked to know before anyone has explained it (the reader
   is a senior in high school or a first-year student);
+- the opposite: an explanation that runs past what the reader needs ("there were tubs a bather could
+  climb into"), or a "we cannot say" about a detail that changes nothing;
 - a jump between ideas with no sentence that carries the reader across;
 - a chapter that shows the idea at work and never says where the same technique works now.
 

@@ -2,13 +2,25 @@
   "id": "makeQuiz",
   "title": "Make a quiz",
   "summary": "Makes a Quiznect quiz on a topic with the model the agent runs on (the chosen cloud model, or Apple's on-device model) and saves it in the Quiznect applet.",
-  "whenToUse": "Use when the person asks for a quiz, to be quizzed or tested on a topic.",
+  "whenToUse": "Use when the person asks for a quiz, to be quizzed or tested on a topic. When a page or file is beside the chat and the quiz is about it (\"make me a quiz on this\"), pass its handle as text so the questions come from it.",
   "arguments": [
     {
       "name": "topic",
       "type": "string",
       "required": true,
       "description": "The topic, such as 'the solar system'"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": false,
+      "description": "The text to make the questions from. With a page or file beside the chat, pass its handle (file-1); leave it out for a quiz from what you know."
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "required": false,
+      "description": "How many questions, 3 to 30. Default 10."
     }
   ],
   "reason": true,
@@ -30,10 +42,13 @@
     "quizzes",
     "trivia"
   ],
-  "_note": "Phase AV.22 (2026-11-12): the Quiznect applet for the agent, through its own service.",
+  "_note": "Phase AV.22 (2026-11-12): the Quiznect applet for the agent, through its own service. QZ.5 (2026-12-10): optional text (a handle to the page beside the chat) and count; the Mac runs it through Quiznect's createquiz.",
   "routePhrases": [
     "quiz me",
-    "test me"
+    "test me",
+    "make me a quiz",
+    "make a quiz",
+    "quiz on this"
   ],
   "owedWhenAsked": true
 }

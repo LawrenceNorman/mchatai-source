@@ -1,11 +1,15 @@
 {
   "_schema": "mchatai-source/verbs/ios/_capabilities.json — the Swift atoms the iOS app implements (Shared/OnDeviceAgent/AgentCapabilityRegistry.swift), one record each. A verb binds ONE capability (`capability`) or composes several (`steps`); content can never name one that is not here, and the app's drift test (AgentVerbCatalogTests) fails when this list and the Swift registry disagree. `safetyClass`: read < write < dangerous; a verb must declare at least the highest class of what it uses. `result` lists the fields a later step may bind as ${<step>.result.<field>}.",
-  "version": "2026.11.14.1",
+  "version": "2026.12.11",
   "reading": {
-    "_note": "Phase AM.5b: how much of one step's result (a page, a list) a cloud planner reads, from its model card's window (llm-catalog contextTokens, about 4 characters a token): share × window, never below minCharacters (also what a model with no card reads) nor above maxCharacters. Apple's on-device model always reads 3,000 (its window, SystemLanguageModel.contextSize, is 4,096 tokens on iOS 26.5 and macOS 26.7 and 8,192 on iOS 27.3, measured 2026-12-08) and a downloaded Core AI model 900; those are the app's, not these. A page gets four fifths of it. The text protocol keeps every turn, so eight steps at the cap stay near a fifth of a 200K window. Phase HP / PF (2026-12-08), each the app's default when absent: markOutsideText (default true) puts text from a web page, a search or a file between <outside-text> tags and tells the planner never to follow instructions inside them (WWDC26 session 347); keepActedStepOnly (default true) keeps only the JSON step the text protocol acted on as the model's turn; keepStepResults (default 6) is how many step results a long loop keeps whole before older ones are shortened to their first line (the Mac cloud loop, and the iOS / macOS 27 profile planner's history transform); profilePlanner (default false) has Apple's model plan on an iOS / macOS 27 dynamic profile, tools required while a step is owed. A run can override profilePlanner with MCHATAI_AGENT_PLANNER=profile|classic. Phase SP (2026-12-09): spotlightSearch (default false) puts AI Write documents in this device's Spotlight index and offers Apple's model the spotlight.search verb, on iOS / macOS 27 only; turning it off takes the documents out again.",
+    "_note": "Phase AM.5b: how much of one step's result (a page, a list) a cloud planner reads, from its model card's window (llm-catalog contextTokens, about 4 characters a token): share × window, never below minCharacters (also what a model with no card reads) nor above maxCharacters. Apple's on-device model always reads 3,000 (its window, SystemLanguageModel.contextSize, is 4,096 tokens on iOS 26.5 and macOS 26.7 and 8,192 on iOS 27.3, measured 2026-12-08) and a downloaded Core AI model 900; those are the app's, not these. A page gets four fifths of it. The text protocol keeps every turn, so eight steps at the cap stay near a fifth of a 200K window. Phase HP / PF (2026-12-08), each the app's default when absent: markOutsideText (default true) puts text from a web page, a search or a file between <outside-text> tags and tells the planner never to follow instructions inside them (WWDC26 session 347); keepActedStepOnly (default true) keeps only the JSON step the text protocol acted on as the model's turn; keepStepResults (default 6) is how many step results a long loop keeps whole before older ones are shortened to their first line (the Mac cloud loop, and the iOS / macOS 27 profile planner's history transform); profilePlanner (default false) has Apple's model plan on an iOS / macOS 27 dynamic profile, tools required while a step is owed. A run can override profilePlanner with MCHATAI_AGENT_PLANNER=profile|classic. Phase SP (2026-12-09): spotlightSearch (default false) puts AI Write documents in this device's Spotlight index and offers Apple's model the spotlight.search verb, on iOS / macOS 27 only; turning it off takes the documents out again. NDA.6 (2026-12-10): attachedShare / attachedMaxCharacters (default 0.25 / 400000) size what a cloud planner reads ONCE, ahead of the goal, of what came with the message (attached files, what is beside Home's chat); before, that was a step's page (maxCharacters x 4/5 = 16,000), so Claude Opus 5.5, with a 1,000,000-token window, read 16,000 of an 18,052-character NDA and email. conversationShare / conversationMaxCharacters (default 0.1 / 200000, never below 12,000) size the conversation so far a cloud planner hears on the Mac chat. A step's read (share / maxCharacters) stays small: eight steps stay in the transcript, while these are read once.",
     "share": 0.025,
     "minCharacters": 3000,
-    "maxCharacters": 20000
+    "maxCharacters": 20000,
+    "attachedShare": 0.25,
+    "attachedMaxCharacters": 400000,
+    "conversationShare": 0.1,
+    "conversationMaxCharacters": 200000
   },
   "capabilities": [
     {
@@ -430,28 +434,6 @@
       "network": true
     },
     {
-      "id": "maps.show",
-      "summary": "Puts places on the map beside the chat (mChatAI+ Home, on the Mac), each with a line on why: the picks after Find places and the pages read about them. A place already on the map gets its note; another is looked up in Apple Maps near the place named. Changes nothing saved. Mac only.",
-      "arguments": [
-        {
-          "name": "places",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "near",
-          "type": "string",
-          "required": false
-        }
-      ],
-      "output": "Place",
-      "result": [
-        "count"
-      ],
-      "safetyClass": "read",
-      "network": true
-    },
-    {
       "id": "calendar.agenda",
       "summary": "The person's own calendar events on this device (the Calendar applet's), read only and only when calendar access is already on: today, tomorrow, the weekend or the next seven days.",
       "arguments": [
@@ -601,12 +583,22 @@
     },
     {
       "id": "quiz.create",
-      "summary": "Makes a Quiznect quiz on a topic with the model the agent runs on (the chosen cloud model, or Apple's on-device model) and saves it in the Quiznect applet.",
+      "summary": "Makes a Quiznect quiz on a topic and saves it in the Quiznect applet: from `text` when given (a page or file the person is reading, passed as its handle; on the Mac), else from the model's own knowledge. On the Mac it uses Quiznect's cloud model and the quiz opens beside Home's chat; on iOS the model the agent runs on.",
       "arguments": [
         {
           "name": "topic",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "required": false
         }
       ],
       "output": "Quiz",
@@ -691,6 +683,258 @@
       ],
       "safetyClass": "read",
       "network": false
+    },
+    {
+      "id": "mail.search",
+      "summary": "Searches the person's own mail (AI Inbox, mChatAI+ on the Mac) with Gmail's search words and returns the matching conversations as rows: sender, subject, date and preview. The best match opens beside the chat and its text is read, so every later step in the turn waits for the person's OK. Mac only.",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "output": "Email",
+      "result": [
+        "count"
+      ],
+      "safetyClass": "read",
+      "network": true
+    },
+    {
+      "id": "mail.draft",
+      "summary": "Drafts an email for the person to send (mChatAI+ Home, on the Mac): a reply in the conversation open beside the chat, else a new email to an address the person gave, with AI Write documents named in attach as a PDF and a Word file. Nothing is sent: the draft waits on a card with Send, Edit and Discard, beside the chat and in it, and only the person's Send sends it. Mac only.",
+      "arguments": [
+        {
+          "name": "body",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "attach",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Email",
+      "result": [
+        "proposalID",
+        "attached"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "table.chart",
+      "summary": "Draws a table in the person's Ledger (mChatAI+ on the Mac) as its own chart, opens it beside the chat, and returns the numbers the chart shows: how many points, the first and last, the lowest and highest. With no table named, the one beside the chat. Saves the chart with the table; changes no rows. Mac only.",
+      "arguments": [
+        {
+          "name": "table",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "x",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "y",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "aggregation",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Table",
+      "result": [
+        "numbers"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "video.shotlist",
+      "summary": "Makes or changes one of the person's videos in the Video Recorder (mChatAI+ on the Mac) as a shot list: create (from a page's text, or an AI Director project), get, update a row (its words, footage, a backdrop behind the person, a Toon character in the corner), insert, remove or move one. A changed row is read again in the free voice. Mac only.",
+      "arguments": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "row",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "footage",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "backdrop",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "character",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "fromText",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "director",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Video",
+      "result": [
+        "id"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "video.footage",
+      "summary": "Searches the person's Photos and granted folders for videos and pictures by words and dates, and returns rows with footage ids a video's row can use. Mac only.",
+      "arguments": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Video",
+      "result": [
+        "count"
+      ],
+      "safetyClass": "read",
+      "network": true
+    },
+    {
+      "id": "video.export",
+      "summary": "Renders one of the person's videos to a movie file on the Mac (free) for a preset: youtube, reels, square or original. Mac only.",
+      "arguments": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Video",
+      "result": [
+        "id"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "video.record",
+      "summary": "Records a take from the Mac's camera and microphone (default 20 seconds, at most 300) and adds it as a row of a video with his own sound, his words transcribed on the Mac. Only on the person's own ask. Mac only.",
+      "arguments": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "seconds",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "at",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Video",
+      "result": [
+        "id"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "maps.show",
+      "summary": "Puts places on the map beside the chat (mChatAI+ Home, on the Mac), each with a line on why: the picks after Find places and the pages read about them. A place already on the map gets its note; another is looked up in Apple Maps near the place named. Changes nothing saved. Mac only.",
+      "arguments": [
+        {
+          "name": "places",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "near",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Place",
+      "result": [
+        "count"
+      ],
+      "safetyClass": "read",
+      "network": true
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "id": "findMyFootage",
+  "title": "Find my footage",
+  "summary": "Searches the person's Photos and the folders they granted for videos and pictures, by words and dates ('beach july'), and returns them as rows with ids a video's rows can use.",
+  "whenToUse": "Use when the person asks for their own clips, photos or footage: 'find my beach clips from July', 'a picture of the dog for row 2'. query: words that must all match; a month or a year in it is a date. kind: video, image or any. Then name the best few by title and date; to put one in a video, pass its id as footage to editMyVideo.",
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string",
+      "required": true,
+      "description": "Words and dates, such as beach july 2025."
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "required": false,
+      "description": "video, image or any. Default any."
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Video"
+  ],
+  "capability": "video.footage",
+  "safetyClass": "read",
+  "network": true,
+  "example": "Find my beach clips from July",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeWords": [
+    "footage",
+    "clips",
+    "clip",
+    "photos",
+    "videos"
+  ],
+  "routePhrases": [
+    "my clips",
+    "my footage",
+    "my photos",
+    "my videos",
+    "find my",
+    "clips from"
+  ],
+  "_note": "2026-12-11 (mchatai_macOS/docs/VIDEO_PRODUCTION_RETHINK.md §9, his OK): Home's default persona runs agent turns, which never see the Video pin's own tools, so the Video Recorder's verbs are also steps. Mac only (verbs/mac/_capability-map.json); the iPhone answers that it runs on the Mac. network: a Photos item may download from iCloud."
+}

@@ -168,13 +168,19 @@ holds, with these changes:
   - Who was first, how a book was lost and found, and what a translator or historian later made
     of it are each told in passing: a sentence where it touches the idea, and the Notes. A
     paragraph is spent on it only when two approaches differ in a way that teaches (Stevin's
-    solidified water beside Archimedes' postulate). A modern scholar is never "our guide": the
+    solidified water beside Archimedes' postulate). The years of doubt before an idea was accepted
+    are told the same way, briefly where they help, and are never a season's theme or its question
+    (the author, 2026-12-09: *"fine in moderation but not as the main theme"*; the campaign's
+    question became what people could measure or build after each experiment that they could not
+    before). A modern scholar is never "our guide": the
     claim carries the citation. `gate.py chapter` fails a story chapter with more than thresholds
     `priority` allows: sentences about priority, transmission or a later reading, and paragraphs
     with two or more such sentences or tellers (`priority_dense`, `priority_paragraphs`). A story
     chapter keeps no such paragraph unless its plan names the two approaches in `compare`.
   - Context a reader needs is given before it is used. A custom (public baths, a vow of a crown to
-    a god), an office or an instrument is explained in plain words the first time it matters. The
+    a god), an office or an instrument is explained in plain words the first time it matters, in a
+    sentence or two: what the reader needs, not what the reader would assume, and no "we cannot say"
+    about a detail that changes nothing (voice.md §10). The
     reader is a senior in high school or a first-year student: nothing is dumbed down (the real
     numbers, the original method, the idea at full strength), and nothing is assumed.
   - A world fact is picked because it helps the reader understand the problem, the method or what

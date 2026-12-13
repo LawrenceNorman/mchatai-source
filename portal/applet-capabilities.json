@@ -63,7 +63,7 @@
         {
           "verb": "assistant.openLoop",
           "status": "callable",
-          "description": "Record something waiting on the person or on someone else, with a link. Shows in their Assistant pane with Done / Snooze / Dismiss / Open. A question (choices) also needs a note they can decide from on their phone, or it is refused.",
+          "description": "Record something waiting on the person or on someone else, with a link. Shows in their Assistant pane with Done / Snooze / Dismiss / Open. The link must open for someone who is not signed in: a public page, an app link, or a file's path on this Mac (a path opens in a preview). Never a page in a private repository or behind a login: a link that answers 404 is refused. A question (choices) also needs a note they can decide from on their phone, or it is refused.",
           "example": { "command": "applet", "applet": "assistant", "verb": "openLoop", "args": { "title": "Keeper Security: your compensation expectation", "link": "https://www.linkedin.com/jobs/view/4474406956/" } }
         },
         {
@@ -1515,6 +1515,36 @@
             "verb": "importVideo",
             "args": {
               "path": "~/Movies/demo.mp4"
+            }
+          }
+        },
+        {
+          "verb": "aividrecorder.shotList",
+          "status": "callable",
+          "description": "A shot list project from rows (one per line of narration, each with footage, a picture or nothing yet), read by a free Apple voice with each row timed to its words; with `id`, its rows, and action update / insert / remove / move to change one.",
+          "example": {
+            "command": "applet",
+            "applet": "aividrecorder",
+            "verb": "shotList",
+            "args": {
+              "id": "<project id>",
+              "action": "update",
+              "row": 3,
+              "file": "~/Movies/beach.mov"
+            }
+          }
+        },
+        {
+          "verb": "aividrecorder.footage",
+          "status": "callable",
+          "description": "Search his footage in one list: Photos videos and pictures (words match albums, names, and scene labels the Mac gives each Photos video, on-device and free), movies in AI Files folders, and Video Recorder projects; with `id`, a file the app can read now.",
+          "example": {
+            "command": "applet",
+            "applet": "aividrecorder",
+            "verb": "footage",
+            "args": {
+              "query": "beach july",
+              "kind": "video"
             }
           }
         },

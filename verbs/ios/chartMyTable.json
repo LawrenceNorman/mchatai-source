@@ -1,0 +1,72 @@
+{
+  "id": "chartMyTable",
+  "title": "Chart my table",
+  "summary": "Draws one of the person's Ledger tables as a chart beside the chat (the table's own chart, which they can adjust there) and answers with the numbers it shows: the first and last points, the lowest and the highest.",
+  "whenToUse": "Use when the person asks for a chart, a graph, a plot or the trend of a table: 'make me a chart of the latest trends in my Marketing Funnel', 'chart this'. Name the table as the person did, or leave table out for the table beside the chat. y is a NUMBER column (the column list beside the chat says each column's kind); numbers kept in a text column cannot be charted: say which column, that changing its type to Number in the table's column header fixes it, and chart a number column instead. For a trend when the dates are a text column: type column, x the date column. For a trend with no text date column: type line, no x. To compare groups: type bar or column, x the text column to group by. One measure per chart. Then say in one or two sentences what the numbers show (the direction, a turn, the high and the low), and pass on any note the step gives.",
+  "arguments": [
+    {
+      "name": "table",
+      "type": "string",
+      "required": false,
+      "description": "The table's name, such as Marketing Funnel. Leave out for the table beside the chat."
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "required": false,
+      "description": "line, area, column, bar, points, pie or donut."
+    },
+    {
+      "name": "x",
+      "type": "string",
+      "required": false,
+      "description": "A text column to group by or to label dates with, such as Date or Channel. Leave out for the rows in table order."
+    },
+    {
+      "name": "y",
+      "type": "string",
+      "required": false,
+      "description": "The number column to plot, such as Leads. Leave out to count rows."
+    },
+    {
+      "name": "aggregation",
+      "type": "string",
+      "required": false,
+      "description": "With x and y: sum, avg, min or max per group. Default sum."
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Table"
+  ],
+  "capability": "table.chart",
+  "safetyClass": "write",
+  "network": false,
+  "example": "Make me a chart of the latest trends in my Marketing Funnel",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeWords": [
+    "chart",
+    "charts",
+    "graph",
+    "plot",
+    "trend",
+    "trends",
+    "ledger"
+  ],
+  "routePhrases": [
+    "make me a chart",
+    "chart my",
+    "chart the",
+    "chart this",
+    "graph of",
+    "plot the",
+    "my table",
+    "this table"
+  ],
+  "_note": "2026-12-11 (mchatai_macOS/docs/HOME_SHELL_PUNCHLIST.md E.5): Home's default persona runs agent turns, which never see the Ledger pin's own tools, so the chart the person asked for is also a step. Mac only: Ledger's chart verb (verbs/mac/_capability-map.json). It saves the table's chart, never its rows; the iPhone answers that it runs on the Mac."
+}

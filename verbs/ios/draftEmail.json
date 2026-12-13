@@ -1,0 +1,87 @@
+{
+  "id": "draftEmail",
+  "title": "Draft an email",
+  "summary": "Drafts an email for you to send: a reply in the conversation beside the chat, or a new email to an address you gave, with AI Write documents attached as a PDF and a Word file. Nothing is sent until you press Send on its card.",
+  "whenToUse": "Use when the person asks to send, reply to, answer or email someone, or to prepare or draft an email. It makes a draft and NEVER sends: the draft waits on a card beside the chat with Send, Edit and Discard, and only the person's Send sends it, so never say it was sent; say it is ready for their Send. Write the whole email in body, ready to send, in the person's voice; words they gave you go in exactly as they wrote them. A reply goes into the conversation open beside the chat (or the one Search my mail just opened) and that conversation addresses it, so leave to and subject empty. For a new email, put the address in to and a subject in subject. To send AI Write documents with it, name each one in attach by its title, one per line: each goes as a PDF and a Word file.",
+  "arguments": [
+    {
+      "name": "body",
+      "type": "string",
+      "required": true,
+      "description": "The whole email as it would be sent"
+    },
+    {
+      "name": "to",
+      "type": "string",
+      "required": false,
+      "description": "A new email's address; empty for a reply"
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "required": false,
+      "description": "A new email's subject; empty for a reply"
+    },
+    {
+      "name": "attach",
+      "type": "string",
+      "required": false,
+      "description": "Titles of AI Write documents to attach, one per line"
+    }
+  ],
+  "reason": true,
+  "inputs": [
+    "Email",
+    "Document"
+  ],
+  "outputs": [
+    "Email"
+  ],
+  "capability": "mail.draft",
+  "safetyClass": "write",
+  "network": false,
+  "example": "Reply to Steve with the clean mutual NDA attached",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "asksOnItsOwnCard": true,
+  "maxPerRun": 1,
+  "routeWords": [
+    "reply",
+    "respond"
+  ],
+  "routePhrases": [
+    "send it to",
+    "send this to",
+    "send that to",
+    "send the email",
+    "send an email",
+    "send him",
+    "send her",
+    "send them",
+    "email to",
+    "the email to",
+    "an email to",
+    "email him",
+    "email her",
+    "email them",
+    "reply to",
+    "write back",
+    "write an email",
+    "write a reply",
+    "draft an email",
+    "draft a reply",
+    "draft the email",
+    "prepare the email",
+    "prepare an email"
+  ],
+  "routeOnPane": [
+    "aiInbox"
+  ],
+  "routeWith": [
+    "searchMyMail"
+  ],
+  "_note": "2026-12-11, the owner's decision (mchatai_macOS/docs/AI_INBOX_ARCHITECTURE.md §5d): the agent DRAFTS, never sends. Mac only (AgentMacMail.draft): the same approval card mail draft makes (AIInboxAppletVerbs), opened in the Inbox pane beside Home's chat and shown in the chat; Send is the person's click (sendWaitingDraftNow). asksOnItsOwnCard: the card is the question, so the step does not also ask first when the run carries an email (his choice: one card). AI Write documents named in attach go as both a PDF and a Word file (his choice). A reply goes into the conversation open beside the chat, so its address comes from the thread, not from the model (his choice). The iPhone answers that it runs on the Mac."
+}

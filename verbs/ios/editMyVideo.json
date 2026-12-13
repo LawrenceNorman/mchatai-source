@@ -1,0 +1,118 @@
+{
+  "id": "editMyVideo",
+  "title": "Edit my video",
+  "summary": "Makes or changes one of the person's videos as a shot list in the Video Recorder: one row per line of narration, each with what it shows. Changing a row re-reads its words in the free voice; the video beside the chat shows the change.",
+  "whenToUse": "Use when the person asks to make a video or change one: 'make a video of this page', 'change row 3 to say ...', 'use my beach clip for the second row', 'move the last row first', 'put me on a beach', 'open my January montage'. The video beside the chat is in the attached work with its id and rows: pass that id. action create (the default without id): fromText is a page's text to plan rows from (the page beside the chat), or director an AI Director project's title. action update with row (its number) and text, footage (an id from findMyFootage), backdrop (a picture's path or footage id: the person in the row is drawn over it) or character (a Toon character, such as robot, in the corner). insert adds a row (at its number), remove drops one, move takes it to `to`. get reads the rows. Say what changed in one sentence.",
+  "arguments": [
+    {
+      "name": "action",
+      "type": "string",
+      "required": false,
+      "description": "create, get, update, insert, remove or move. Default: get with id, create without."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "description": "The video's id, from the attached work beside the chat."
+    },
+    {
+      "name": "row",
+      "type": "string",
+      "required": false,
+      "description": "The row's number, from 1."
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "required": false,
+      "description": "The row's words, read aloud."
+    },
+    {
+      "name": "footage",
+      "type": "string",
+      "required": false,
+      "description": "A footage id from findMyFootage, for the row's picture."
+    },
+    {
+      "name": "at",
+      "type": "string",
+      "required": false,
+      "description": "insert: the new row's number."
+    },
+    {
+      "name": "to",
+      "type": "string",
+      "required": false,
+      "description": "move: the row's new number."
+    },
+    {
+      "name": "backdrop",
+      "type": "string",
+      "required": false,
+      "description": "A picture's path or a footage id to stand the person in the row on; none removes it."
+    },
+    {
+      "name": "character",
+      "type": "string",
+      "required": false,
+      "description": "A Toon character (robot, ...) drawn in the corner; none removes it."
+    },
+    {
+      "name": "fromText",
+      "type": "string",
+      "required": false,
+      "description": "create: a page's text to plan the rows from."
+    },
+    {
+      "name": "director",
+      "type": "string",
+      "required": false,
+      "description": "create: an AI Director project's title, opened as a shot list."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "description": "create: the video's title."
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Video"
+  ],
+  "capability": "video.shotlist",
+  "safetyClass": "write",
+  "network": false,
+  "example": "Change the second row to say we got there at dawn",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeWords": [
+    "video",
+    "videos",
+    "row",
+    "rows",
+    "montage",
+    "footage",
+    "clip"
+  ],
+  "routePhrases": [
+    "make a video",
+    "make me a video",
+    "my video",
+    "this video",
+    "the video",
+    "shot list",
+    "the row",
+    "row 1",
+    "row 2",
+    "row 3",
+    "on a beach",
+    "my montage"
+  ],
+  "_note": "2026-12-11 (mchatai_macOS/docs/VIDEO_PRODUCTION_RETHINK.md §9, his OK): Home's default persona runs agent turns, which never see the Video pin's own tools, so the Video Recorder's verbs are also steps. Mac only (verbs/mac/_capability-map.json); the iPhone answers that it runs on the Mac."
+}

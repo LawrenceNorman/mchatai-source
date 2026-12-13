@@ -1,0 +1,46 @@
+{
+  "id": "searchMyMail",
+  "title": "Search my mail",
+  "summary": "Finds conversations in the person's own mail and reads the best match: who sent it, its subject and date, and its text once it is open beside the chat.",
+  "whenToUse": "Use when the person refers to an email that is not beside the chat: an earlier email, a reply, what someone sent or said by email. Pass Gmail search words: the sender with from:, a few distinctive words from the subject, newer_than:30d for something recent (from:steve NDA). The best match opens beside the chat and its text comes back: answer from it and name the email. The other matches are rows only; to read one, search again with its subject. It only finds: it never sends, replies or deletes.",
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string",
+      "required": true,
+      "description": "Gmail search words, such as from:steve NDA or subject:\"Sports Venture\""
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Email"
+  ],
+  "capability": "mail.search",
+  "safetyClass": "read",
+  "network": true,
+  "example": "Find Steve's reply about the NDA and check the new version against it",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeWords": [
+    "email",
+    "emails",
+    "mail",
+    "inbox",
+    "emailed",
+    "gmail"
+  ],
+  "routePhrases": [
+    "my email",
+    "my inbox",
+    "my mail",
+    "earlier email",
+    "email from",
+    "by email",
+    "in my email"
+  ],
+  "_note": "2026-12-10, the owner's decision (mchatai_macOS/docs/AI_INBOX_ARCHITECTURE.md §5b, amended): the agent searches his mail. Mac only (AgentMacMail): rows through AI Inbox's search, the best match opened beside Home's chat and read; from then on every step in the turn asks first. The iPhone answers that it runs on the Mac."
+}

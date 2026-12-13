@@ -190,7 +190,9 @@ and what was left for the author.
   for an introduction that gives the ending away, a name met before anyone says who it is, a chapter
   that closes on a summary instead of its turn, and long sentences. In a campaign that teaches, also for (the author,
   2026-12-09): a paragraph spent on who was first, how the text survived or what a later scholar
-  judged; a place where the reader is asked to know a custom, a person or a word nobody has explained;
+  judged; a place where the reader is asked to know a custom, a person or a word nobody has explained,
+  and the opposite: an explanation that runs past what the reader needs, or a "we cannot say" about a
+  detail that changes nothing;
   a jump between ideas with no sentence that carries the reader across; and a chapter that shows the
   idea at work and never says where the same technique works now.
 - Then `python3 history/tools/storytelling.py measure stories/<slug>`, and put its table in the report.
