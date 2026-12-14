@@ -225,6 +225,20 @@ first-launch fallback only**, carrying `_fallback_only: true` and
 `_source_of_truth: "llm-catalog/providers/"` — same convention as bundled
 wisdom packs. Don't hand-edit it.
 
+## Input routes (`executable-routes.json` → `inputRoutes`, Phase GA, 2026-12-13)
+
+`routes[]` says who can make text, speech, voices, images, music and video. `inputRoutes[]` says who can take things IN: `see` (an image), `ocr` (text in an image), `hear` (voice, music and sounds, not just words), `watch` (video), `stt` (speech to words, on this Mac; the paid transcription routes stay in `routes[]`) and `searchWeb`. mChatAI+ asks one question of it (`CapabilityAccess`): which of these can this Mac reach now, and by which route. Chips, the agent's tools and verbs appear only when the answer is yes. Plan: `mchatai_macOS/docs/CAPABILITY_GATED_ACTIONS_PLAN.md`.
+
+- **A separate key on purpose.** Builds up to 1.08 decode `routes[]` strictly: one row with an unknown capability would make them drop the whole file. They ignore `inputRoutes`.
+- **`catalogSource`**:
+  - `providerCatalog`: the provider row must list the input in `inputModalities` (hear and stt → `audio`, see and ocr → `image`, watch → `video`). An absent `inputModalities` means unknown, and the route is not offered.
+  - `ollamaInstalled`: any installed Ollama model whose `/api/show` capabilities include `audio` (hear) or `vision` (see). `prefer` orders the picks by name prefix. A new local model is an `ollama pull`, not a row.
+  - `builtIn`: Apple, on this Mac.
+- **`credentialKind`**: `openaiAPIKey`, `googleAPIKey`, `anthropicAPIKey`, `perplexityAPIKey`, `openrouterAPIKey`, `computeTokens`, `appleSpeech`, or null.
+- **`costClass`**: `free` routes win over `paid` ones; `priority` orders within each.
+- **`executionModelID`**: the name the executing provider's API takes, when it differs from the catalog row (Perplexity's own API takes `sonar` for the OpenRouter row `perplexity/sonar`).
+- Gate: `python3 mchatai_macOS/scripts/lint_capability_routes.py` checks every route against the schema, the request shapes and the catalog rows.
+
 ## Validation
 
 Every PR that touches `providers/*.json` must validate against

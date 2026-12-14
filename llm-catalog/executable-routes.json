@@ -1,7 +1,7 @@
 {
   "$schema": "schema/executable-routes.schema.json",
-  "version": 1,
-  "updatedAt": "2026-09-18",
+  "version": 2,
+  "updatedAt": "2026-12-13",
   "requestShapes": [
     {
       "id": "cloud.audio.transcription.v1",
@@ -46,6 +46,48 @@
       "method": "POST",
       "endpointPath": "/v1/images/generations",
       "responseStyle": "image-json"
+    },
+    {
+      "id": "openai.responses.v1",
+      "method": "POST",
+      "endpointPath": "/v1/responses",
+      "responseStyle": "json",
+      "notes": "Responses API. Image: input_image. Audio: input_audio with an audio_url data URL. Video: upload with purpose user_data, then the server video_read tool with input_video_reference. Both media shapes answered on 2026-12-13."
+    },
+    {
+      "id": "google.generate-content.v1",
+      "method": "POST",
+      "endpointPath": "/v1beta/models/{model}:generateContent",
+      "responseStyle": "json",
+      "notes": "inline_data parts for image, audio and video (20 MB per request; larger files go through the File API). Key in the x-goog-api-key header. Thinking tokens count against maxOutputTokens. Audio and video answered on 2026-12-13."
+    },
+    {
+      "id": "anthropic.messages.v1",
+      "method": "POST",
+      "endpointPath": "/v1/messages",
+      "responseStyle": "json",
+      "notes": "image and document (PDF) content blocks. No audio or video input."
+    },
+    {
+      "id": "ollama.chat.v1",
+      "method": "POST",
+      "endpointPath": "/api/chat",
+      "responseStyle": "json",
+      "notes": "Local. Images and audio both go base64 in message.images[]; audio as 16 kHz mono WAV (answered on 2026-12-13 by lfm3-audio and gemma4:12b-it-qat). Always set options.num_ctx: the default window on this Mac loads a 41 GB context."
+    },
+    {
+      "id": "perplexity.chat.v1",
+      "method": "POST",
+      "endpointPath": "/chat/completions",
+      "responseStyle": "json",
+      "notes": "api.perplexity.ai. Answers from a live web search, with citations in the response."
+    },
+    {
+      "id": "openrouter.chat.v1",
+      "method": "POST",
+      "endpointPath": "/api/v1/chat/completions",
+      "responseStyle": "json",
+      "notes": "image_url parts, input_audio (base64 only, no URLs), video per provider. The model's architecture.input_modalities says what it takes."
     }
   ],
   "routes": [
@@ -225,6 +267,258 @@
       "costHint": "5 compute tokens",
       "availability": "active",
       "priority": 50
+    }
+  ],
+  "inputRoutes": [
+    {
+      "id": "builtin-apple-vision-ocr",
+      "capability": "ocr",
+      "catalogSource": "builtIn",
+      "transport": "onDevice",
+      "executionProviderID": "appleVision",
+      "credentialKind": null,
+      "costClass": "free",
+      "costHint": "free, on this Mac",
+      "availability": "active",
+      "priority": 0,
+      "notes": "Apple Vision text recognition. Home already reads the words in pictures this way."
+    },
+    {
+      "id": "builtin-apple-speech-stt",
+      "capability": "stt",
+      "catalogSource": "builtIn",
+      "transport": "onDevice",
+      "executionProviderID": "appleSpeech",
+      "credentialKind": "appleSpeech",
+      "costClass": "free",
+      "costHint": "free, on this Mac",
+      "availability": "active",
+      "priority": 0,
+      "notes": "SpeechTranscriber. Reachable once Apple's model for the language is installed or can be downloaded (one time). Paid transcription routes stay in routes[] under capability stt."
+    },
+    {
+      "id": "local-ollama-hear",
+      "capability": "hear",
+      "catalogSource": "ollamaInstalled",
+      "prefer": [
+        "lfm3-audio",
+        "gemma4:e4b",
+        "gemma4:e2b",
+        "gemma4"
+      ],
+      "transport": "onDevice",
+      "requestShapeID": "ollama.chat.v1",
+      "executionProviderID": "ollama",
+      "credentialKind": null,
+      "costClass": "free",
+      "costHint": "free, on this Mac",
+      "availability": "active",
+      "priority": 10,
+      "notes": "Any installed Ollama model whose /api/show capabilities include audio; prefer orders the picks by name prefix. On 2026-12-13 lfm3-audio (3 s) and gemma4:12b-it-qat (10 s) each wrote out an 8 s narration with one wrong word."
+    },
+    {
+      "id": "direct-google-gemini-hear",
+      "capability": "hear",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "google",
+      "catalogModelID": "gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "google.generate-content.v1",
+      "executionProviderID": "google",
+      "credentialKind": "googleAPIKey",
+      "costClass": "paid",
+      "costHint": "about 0.1¢ for 8 s (measured)",
+      "availability": "active",
+      "priority": 20
+    },
+    {
+      "id": "direct-openai-astra-hear",
+      "capability": "hear",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openai",
+      "catalogModelID": "gpt-6.3-astra",
+      "transport": "providerDirect",
+      "requestShapeID": "openai.responses.v1",
+      "executionProviderID": "openai",
+      "credentialKind": "openaiAPIKey",
+      "costClass": "paid",
+      "costHint": "about 0.4¢ for 8 s (measured)",
+      "availability": "active",
+      "priority": 30
+    },
+    {
+      "id": "openrouter-gemini-hear",
+      "capability": "hear",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "google/gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "openrouter.chat.v1",
+      "executionProviderID": "openrouter",
+      "credentialKind": "openrouterAPIKey",
+      "costClass": "paid",
+      "costHint": "OpenRouter list price",
+      "availability": "active",
+      "priority": 40
+    },
+    {
+      "id": "direct-google-gemini-watch",
+      "capability": "watch",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "google",
+      "catalogModelID": "gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "google.generate-content.v1",
+      "executionProviderID": "google",
+      "credentialKind": "googleAPIKey",
+      "costClass": "paid",
+      "costHint": "about 0.2¢ for 6 s (measured)",
+      "availability": "active",
+      "priority": 20
+    },
+    {
+      "id": "direct-openai-astra-watch",
+      "capability": "watch",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openai",
+      "catalogModelID": "gpt-6.3-astra",
+      "transport": "providerDirect",
+      "requestShapeID": "openai.responses.v1",
+      "executionProviderID": "openai",
+      "credentialKind": "openaiAPIKey",
+      "costClass": "paid",
+      "costHint": "about 2¢ for 6 s (measured)",
+      "availability": "active",
+      "priority": 30
+    },
+    {
+      "id": "openrouter-gemini-watch",
+      "capability": "watch",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "google/gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "openrouter.chat.v1",
+      "executionProviderID": "openrouter",
+      "credentialKind": "openrouterAPIKey",
+      "costClass": "paid",
+      "costHint": "OpenRouter list price",
+      "availability": "active",
+      "priority": 40
+    },
+    {
+      "id": "local-ollama-see",
+      "capability": "see",
+      "catalogSource": "ollamaInstalled",
+      "prefer": [
+        "qwen3-vl:8b",
+        "qwen3-vl",
+        "gemma4",
+        "gemma3",
+        "llava",
+        "moondream"
+      ],
+      "transport": "onDevice",
+      "requestShapeID": "ollama.chat.v1",
+      "executionProviderID": "ollama",
+      "credentialKind": null,
+      "costClass": "free",
+      "costHint": "free, on this Mac",
+      "availability": "active",
+      "priority": 10,
+      "notes": "Any installed Ollama model whose /api/show capabilities include vision."
+    },
+    {
+      "id": "direct-google-gemini-see",
+      "capability": "see",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "google",
+      "catalogModelID": "gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "google.generate-content.v1",
+      "executionProviderID": "google",
+      "credentialKind": "googleAPIKey",
+      "costClass": "paid",
+      "costHint": "Google list price",
+      "availability": "active",
+      "priority": 20
+    },
+    {
+      "id": "direct-anthropic-haiku-see",
+      "capability": "see",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "anthropic",
+      "catalogModelID": "claude-haiku-5.5",
+      "transport": "providerDirect",
+      "requestShapeID": "anthropic.messages.v1",
+      "executionProviderID": "anthropic",
+      "credentialKind": "anthropicAPIKey",
+      "costClass": "paid",
+      "costHint": "Anthropic list price",
+      "availability": "active",
+      "priority": 21
+    },
+    {
+      "id": "direct-openai-luna-see",
+      "capability": "see",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openai",
+      "catalogModelID": "gpt-6-luna",
+      "transport": "providerDirect",
+      "requestShapeID": "openai.responses.v1",
+      "executionProviderID": "openai",
+      "credentialKind": "openaiAPIKey",
+      "costClass": "paid",
+      "costHint": "OpenAI list price",
+      "availability": "active",
+      "priority": 22
+    },
+    {
+      "id": "openrouter-gemini-see",
+      "capability": "see",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "google/gemini-3.8-flash",
+      "transport": "providerDirect",
+      "requestShapeID": "openrouter.chat.v1",
+      "executionProviderID": "openrouter",
+      "credentialKind": "openrouterAPIKey",
+      "costClass": "paid",
+      "costHint": "OpenRouter list price",
+      "availability": "active",
+      "priority": 40
+    },
+    {
+      "id": "direct-perplexity-sonar-search",
+      "capability": "searchWeb",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "perplexity/sonar",
+      "executionModelID": "sonar",
+      "transport": "providerDirect",
+      "requestShapeID": "perplexity.chat.v1",
+      "executionProviderID": "perplexity",
+      "credentialKind": "perplexityAPIKey",
+      "costClass": "paid",
+      "costHint": "Perplexity list price",
+      "availability": "active",
+      "priority": 20,
+      "notes": "Perplexity has no catalog file of its own; the OpenRouter row stands in for it, and executionModelID is the name Perplexity's API takes."
+    },
+    {
+      "id": "openrouter-perplexity-sonar-search",
+      "capability": "searchWeb",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "perplexity/sonar",
+      "transport": "providerDirect",
+      "requestShapeID": "openrouter.chat.v1",
+      "executionProviderID": "openrouter",
+      "credentialKind": "openrouterAPIKey",
+      "costClass": "paid",
+      "costHint": "OpenRouter list price",
+      "availability": "active",
+      "priority": 30
     }
   ]
 }

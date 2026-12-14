@@ -18,6 +18,11 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/route" }
+    },
+    "inputRoutes": {
+      "type": "array",
+      "description": "Phase GA (2026-12-13): routes for what a model or this Mac can take IN (see, ocr, hear, watch, stt, searchWeb). A separate key so builds that predate it, whose route decoder is strict, ignore it.",
+      "items": { "$ref": "#/$defs/inputRoute" }
     }
   },
   "$defs": {
@@ -64,6 +69,33 @@
         "requestShapeID": { "type": "string", "minLength": 1 },
         "executionProviderID": { "type": "string", "minLength": 1 },
         "credentialKind": { "type": ["string", "null"] },
+        "costHint": { "type": ["string", "null"] },
+        "availability": { "type": "string", "enum": ["active", "unavailable", "blocked"] },
+        "priority": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "inputRoute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capability", "catalogSource", "transport", "executionProviderID", "costClass", "availability", "priority"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "enum": ["see", "ocr", "hear", "watch", "stt", "searchWeb"] },
+        "catalogSource": {
+          "type": "string",
+          "enum": ["providerCatalog", "ollamaInstalled", "builtIn"],
+          "description": "providerCatalog: the row named by catalogProviderID/catalogModelID must list the input in inputModalities. ollamaInstalled: any installed Ollama model whose /api/show capabilities include it. builtIn: Apple, on this Mac."
+        },
+        "catalogProviderID": { "type": "string" },
+        "catalogModelID": { "type": "string", "minLength": 1 },
+        "executionModelID": { "type": "string", "minLength": 1, "description": "The model name the executing provider's API takes, when it differs from catalogModelID." },
+        "prefer": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "ollamaInstalled only: model-name prefixes, best first." },
+        "transport": { "type": "string", "enum": ["providerDirect", "cloudProxy", "onDevice", "bridge"] },
+        "requestShapeID": { "type": "string", "minLength": 1 },
+        "executionProviderID": { "type": "string", "minLength": 1 },
+        "credentialKind": { "type": ["string", "null"] },
+        "costClass": { "type": "string", "enum": ["free", "paid"] },
         "costHint": { "type": ["string", "null"] },
         "availability": { "type": "string", "enum": ["active", "unavailable", "blocked"] },
         "priority": { "type": "integer", "minimum": 0 },
