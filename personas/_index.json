@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.13.3",
+ "version": "2026.12.14.1",
  "personas": [
   {
    "id": "general-assistant",
@@ -3978,6 +3978,37 @@
    "summary": "Fetches one item a search found (a paper, a study or an article): its title, authors, date, text or abstract and link, from the source it came from.",
    "title": "Read an item",
    "whenToUse": "Use after a search, on the single best match: the one whose title and abstract are really about the topic, not the first result."
+  },
+  {
+   "appIntent": false,
+   "arguments": [],
+   "capability": "profile.read",
+   "example": "What do you know about me?",
+   "id": "readProfile",
+   "inputs": [],
+   "maxPerRun": 2,
+   "network": false,
+   "outputs": [
+    "Text"
+   ],
+   "reason": true,
+   "releaseLanes": [
+    "debug",
+    "developerID"
+   ],
+   "routePhrases": [
+    "know about me",
+    "my profile",
+    "what you know about me",
+    "remember about me",
+    "for someone like me",
+    "given what you know"
+   ],
+   "routeWords": [],
+   "safetyClass": "read",
+   "summary": "The person's description as their companion keeps it on their Mac: who they are, the people in their life, their work, interests, routines and plans, each line with where it came from, plus what is still unknown and today's observation. Mac only.",
+   "title": "Read what my companion knows about me",
+   "whenToUse": "Use when the answer depends on something about the person that the notes you were given do not say: who someone in their life is, what they are working on or toward, what they like, their routines or plans. Use it before asking them something it may already hold. Never recite it back."
   },
   {
    "appIntent": false,
