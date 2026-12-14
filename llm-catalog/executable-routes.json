@@ -42,6 +42,13 @@
       "responseStyle": "image-json"
     },
     {
+      "id": "cloud.chat.v1",
+      "method": "POST",
+      "endpointPath": "/v1/chat/completions",
+      "responseStyle": "json",
+      "notes": "api.mchatai.com with the user's Firebase ID token, billed in compute tokens. OpenAI-style messages whose content is a list of parts: text, image_url (data URL), input_audio {data, format} (base64 only), video_url (data URL). Send the OpenRouter slug. The whole body must stay under 400 KB (the proxy's CHAT_BODY_BYTES)."
+    },
+    {
       "id": "openai.images.v1",
       "method": "POST",
       "endpointPath": "/v1/images/generations",
@@ -81,13 +88,6 @@
       "endpointPath": "/chat/completions",
       "responseStyle": "json",
       "notes": "api.perplexity.ai. Answers from a live web search, with citations in the response."
-    },
-    {
-      "id": "openrouter.chat.v1",
-      "method": "POST",
-      "endpointPath": "/api/v1/chat/completions",
-      "responseStyle": "json",
-      "notes": "image_url parts, input_audio (base64 only, no URLs), video per provider. The model's architecture.input_modalities says what it takes."
     }
   ],
   "routes": [
@@ -347,19 +347,20 @@
       "priority": 30
     },
     {
-      "id": "openrouter-gemini-hear",
+      "id": "cloud-gemini-hear",
       "capability": "hear",
       "catalogSource": "providerCatalog",
       "catalogProviderID": "openrouter",
       "catalogModelID": "google/gemini-3.8-flash",
-      "transport": "providerDirect",
-      "requestShapeID": "openrouter.chat.v1",
-      "executionProviderID": "openrouter",
-      "credentialKind": "openrouterAPIKey",
+      "transport": "cloudProxy",
+      "requestShapeID": "cloud.chat.v1",
+      "executionProviderID": "mchataiCloud",
+      "credentialKind": "computeTokens",
       "costClass": "paid",
-      "costHint": "OpenRouter list price",
-      "availability": "active",
-      "priority": 40
+      "costHint": "compute tokens at Gemini's price",
+      "availability": "unavailable",
+      "priority": 40,
+      "notes": "Waits for compute-proxy GA.2c: today the proxy hands Gemini to Google's own API, which takes text only (HTTP 400, probed 12-13). Set active once that deploy is live."
     },
     {
       "id": "direct-google-gemini-watch",
@@ -392,19 +393,20 @@
       "priority": 30
     },
     {
-      "id": "openrouter-gemini-watch",
+      "id": "cloud-gemini-watch",
       "capability": "watch",
       "catalogSource": "providerCatalog",
       "catalogProviderID": "openrouter",
       "catalogModelID": "google/gemini-3.8-flash",
-      "transport": "providerDirect",
-      "requestShapeID": "openrouter.chat.v1",
-      "executionProviderID": "openrouter",
-      "credentialKind": "openrouterAPIKey",
+      "transport": "cloudProxy",
+      "requestShapeID": "cloud.chat.v1",
+      "executionProviderID": "mchataiCloud",
+      "credentialKind": "computeTokens",
       "costClass": "paid",
-      "costHint": "OpenRouter list price",
-      "availability": "active",
-      "priority": 40
+      "costHint": "compute tokens at Gemini's price",
+      "availability": "unavailable",
+      "priority": 40,
+      "notes": "Waits for compute-proxy GA.2c: today the proxy hands Gemini to Google's own API, which takes text only (HTTP 400, probed 12-13). Set active once that deploy is live."
     },
     {
       "id": "local-ollama-see",
@@ -474,19 +476,36 @@
       "priority": 22
     },
     {
-      "id": "openrouter-gemini-see",
+      "id": "cloud-gemini-see",
       "capability": "see",
       "catalogSource": "providerCatalog",
       "catalogProviderID": "openrouter",
       "catalogModelID": "google/gemini-3.8-flash",
-      "transport": "providerDirect",
-      "requestShapeID": "openrouter.chat.v1",
-      "executionProviderID": "openrouter",
-      "credentialKind": "openrouterAPIKey",
+      "transport": "cloudProxy",
+      "requestShapeID": "cloud.chat.v1",
+      "executionProviderID": "mchataiCloud",
+      "credentialKind": "computeTokens",
       "costClass": "paid",
-      "costHint": "OpenRouter list price",
+      "costHint": "compute tokens at Gemini's price",
+      "availability": "unavailable",
+      "priority": 41,
+      "notes": "Waits for compute-proxy GA.2c: today the proxy hands Gemini to Google's own API, which takes text only (HTTP 400, probed 12-13). Set active once that deploy is live."
+    },
+    {
+      "id": "cloud-openai-luna-see",
+      "capability": "see",
+      "catalogSource": "providerCatalog",
+      "catalogProviderID": "openrouter",
+      "catalogModelID": "openai/gpt-6-luna",
+      "transport": "cloudProxy",
+      "requestShapeID": "cloud.chat.v1",
+      "executionProviderID": "mchataiCloud",
+      "credentialKind": "computeTokens",
+      "costClass": "paid",
+      "costHint": "about 0.007 compute tokens a picture (measured)",
       "availability": "active",
-      "priority": 40
+      "priority": 40,
+      "notes": "Works through the cloud today: the proxy's OpenAI path carries image_url parts (probed 12-13)."
     },
     {
       "id": "direct-perplexity-sonar-search",
@@ -506,19 +525,20 @@
       "notes": "Perplexity has no catalog file of its own; the OpenRouter row stands in for it, and executionModelID is the name Perplexity's API takes."
     },
     {
-      "id": "openrouter-perplexity-sonar-search",
+      "id": "cloud-sonar-search",
       "capability": "searchWeb",
       "catalogSource": "providerCatalog",
       "catalogProviderID": "openrouter",
       "catalogModelID": "perplexity/sonar",
-      "transport": "providerDirect",
-      "requestShapeID": "openrouter.chat.v1",
-      "executionProviderID": "openrouter",
-      "credentialKind": "openrouterAPIKey",
+      "transport": "cloudProxy",
+      "requestShapeID": "cloud.chat.v1",
+      "executionProviderID": "mchataiCloud",
+      "credentialKind": "computeTokens",
       "costClass": "paid",
-      "costHint": "OpenRouter list price",
+      "costHint": "about 0.02 compute tokens a search (measured)",
       "availability": "active",
-      "priority": 30
+      "priority": 30,
+      "notes": "The proxy sends perplexity/sonar to Perplexity; the answer's citations and search_results come back intact (probed 12-13: 10 of each)."
     }
   ]
 }

@@ -236,6 +236,8 @@ wisdom packs. Don't hand-edit it.
   - `builtIn`: Apple, on this Mac.
 - **`credentialKind`**: `openaiAPIKey`, `googleAPIKey`, `anthropicAPIKey`, `perplexityAPIKey`, `openrouterAPIKey`, `computeTokens`, `appleSpeech`, or null.
 - **`costClass`**: `free` routes win over `paid` ones; `priority` orders within each.
+- **Through mChatAI Cloud:** a `computeTokens` route uses `transport` `cloudProxy` and `requestShapeID` `cloud.chat.v1`, and names the OpenRouter row it posts (`catalogProviderID` `openrouter`). OpenRouter is how the cloud reaches models; a user never needs an OpenRouter key for an ability.
+- **Overlay shape:** `capabilityProvenance` is an object with a string `source` (plus optional `correctedAt`, `note`); `inputModalities` is a list of strings. The app decodes a provider file whole, so one row of the wrong shape hides every row in it. The lint checks this in every provider file.
 - **`executionModelID`**: the name the executing provider's API takes, when it differs from the catalog row (Perplexity's own API takes `sonar` for the OpenRouter row `perplexity/sonar`).
 - Gate: `python3 mchatai_macOS/scripts/lint_capability_routes.py` checks every route against the schema, the request shapes and the catalog rows.
 
