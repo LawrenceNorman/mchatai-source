@@ -1,0 +1,43 @@
+{
+  "_doc": "One-tap actions for the file open beside Home's chat in mChatAI+ (Mac), keyed by the file's family. They take the place of the pin's starters while a file is beside the chat and the composer is empty. A tap SENDS the prompt, with the file beside the chat. Rules: three at most are shown, in this order, after filtering; each label is a complete request under 48 characters. 'needs' lists abilities (see, ocr, hear, watch, stt, searchWeb): every one must be reachable on this Mac (tunnel diagAbilities), and an empty list means any chat model can do it. 'step' names the agent step that does the work (verbs/mac/_capability-map.json): the action shows only once this Mac can run that step, so an action never promises what the agent cannot do. 'status': 'trial' hides an action until its trial passes. Families: audio, image, video, pdf, document, html, code, data, text. Plan: mchatai_macOS/docs/CAPABILITY_GATED_ACTIONS_PLAN.md (GA.3).",
+  "version": 1,
+  "kinds": {
+    "audio": [
+      { "id": "audio.words", "label": "Write out the words", "prompt": "Write out the words in this recording.", "needs": ["stt"], "step": "audio.transcribe" },
+      { "id": "audio.instruments", "label": "What instruments do you hear?", "prompt": "Listen to this and tell me which instruments you hear.", "needs": ["hear"], "step": "media.listen" },
+      { "id": "audio.mood", "label": "Describe the mood and tempo", "prompt": "Listen to this and describe its mood and rough tempo.", "needs": ["hear"], "step": "media.listen" },
+      { "id": "audio.key", "label": "What key is this in?", "prompt": "Listen to this and tell me what key the music is in.", "needs": ["hear"], "step": "media.listen", "status": "trial" }
+    ],
+    "image": [
+      { "id": "image.describe", "label": "Describe this image", "prompt": "Describe this image.", "needs": ["see"] },
+      { "id": "image.text", "label": "Read the text in it", "prompt": "Write out all the text in this image.", "needs": ["ocr"] },
+      { "id": "image.improve", "label": "How could this look better?", "prompt": "How could this image look better?", "needs": ["see"] }
+    ],
+    "video": [
+      { "id": "video.what", "label": "What happens in this clip?", "prompt": "Watch this and tell me what happens.", "needs": ["watch"], "step": "media.watch" },
+      { "id": "video.words", "label": "Write out what is said", "prompt": "Write out what is said in this video.", "needs": ["stt"], "step": "audio.transcribe" },
+      { "id": "video.slow", "label": "Where does it drag?", "prompt": "Watch this and tell me where it drags, with times.", "needs": ["watch"], "step": "media.watch" }
+    ],
+    "pdf": [
+      { "id": "pdf.summary", "label": "Summarize this", "prompt": "Summarize this document.", "needs": [] },
+      { "id": "pdf.actions", "label": "What does it ask me to do?", "prompt": "What does this document ask me to do, and by when?", "needs": [] }
+    ],
+    "document": [
+      { "id": "document.summary", "label": "Summarize this", "prompt": "Summarize this document.", "needs": [] },
+      { "id": "document.tighten", "label": "Where could it be tighter?", "prompt": "Where could this document be tighter? Point to the passages.", "needs": [] }
+    ],
+    "html": [
+      { "id": "html.what", "label": "What does this page do?", "prompt": "Explain what this page does.", "needs": [] }
+    ],
+    "code": [
+      { "id": "code.explain", "label": "Explain this file", "prompt": "Explain what this file does.", "needs": [] },
+      { "id": "code.review", "label": "Any bugs you can see?", "prompt": "Read this file and point out any bugs you can see.", "needs": [] }
+    ],
+    "data": [
+      { "id": "data.stands", "label": "What stands out in this data?", "prompt": "What stands out in this data?", "needs": [] }
+    ],
+    "text": [
+      { "id": "text.summary", "label": "Summarize this", "prompt": "Summarize this file.", "needs": [] }
+    ]
+  }
+}
