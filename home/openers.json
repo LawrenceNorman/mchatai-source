@@ -1,11 +1,22 @@
 {
-  "_doc": "What Home says first in mChatAI+ (Mac): the openers on the Chat pin's start screen, above History. Phase HO. An opener is one sentence the person can answer with a tap, or ignore. Three kinds share the stack: (1) what is waiting on the person (their open loops; nothing here words those), (2) a question about the person, asked by the APP from this file, never by a model, (3) what Home offers once a question is answered. Rules for `questions`: asked one at a time, in file order; at most one new question a day (a follow-up to a question answered the same day is not counted); Skip is for good; `skipIfKnown` words are checked against what is already kept about the person, so nobody is asked what they have told an assistant; an option that another question follows (`after` + `when`) is a route: nothing is saved for it and the follow-up asks next. `save.as` is `goal` (a goal in the Assistant), `fact` (a fact every assistant may read; `kind` is person, place, interest, project, preference or other), `interest` (the Assistant's interest list) or `name`. `{answer}` is the person's answer. Rules for `offers`: three at most; each `say` is a complete request the plain chat can carry out with no tools (a plan, a list, a lesson, a quiz, a draft); never promise a search of today's web, a purchase, a booking or anything that spends money. `startOnIt` is the chip on a waiting item that starts a chat about it: `{title}`, `{note}` and `{link}` are the item's own. Keep every question light: what someone would tell a new assistant in their first week, nothing about health, money, beliefs or anyone's full name.",
+  "_doc": "What Home says first in mChatAI+ (Mac): the openers on the Chat pin's start screen, above History. Phase HO. An opener is one sentence the person can answer with a tap, or ignore. Three kinds share the stack: (1) what is waiting on the person (their open loops; nothing here words those), (2) a question about the person, asked by the APP from this file, never by a model, (3) what Home offers once a question is answered. Rules for `questions`: asked one at a time, in file order; at most one new question a day (a follow-up to a question answered the same day is not counted); Skip is for good; `skipIfKnown` words are checked against what is already kept about the person, so nobody is asked what they have told an assistant; an option that another question follows (`after` + `when`) is a route: nothing is saved for it and the follow-up asks next. `save.as` is `goal` (a goal in the Assistant), `fact` (a fact every assistant may read; `kind` is person, place, interest, project, preference or other), `interest` (the Assistant's interest list) or `name`. `{answer}` is the person's answer. Rules for `offers`: three at most; each `say` is a complete request the plain chat can carry out with no tools (a plan, a list, a lesson, a quiz, a draft); never promise a search of today's web, a purchase, a booking or anything that spends money. `startOnIt` is the chip on a waiting item that starts a chat about it: `{title}`, `{note}` and `{link}` are the item's own. Keep every question light: what someone would tell a new assistant in their first week, nothing about health, money, beliefs or anyone's full name. `limits.suggestions` is how many of the shown openers may be SUGGESTIONS, the fourth kind: a sentence one of the person's own assistants raised through `assistant.suggestOpener`, with why and up to three chips. Nothing in this file words those. `aboutYou` is what Home's chat is told about the person once they switch on \"Let Home's chat use what it knows about me\" in About you (off by default): `lead` is the line over the facts (no lead, nothing is told); `name`, `city`, `goals` and `interests` are one line each with `{value}`; `kinds` lists the ONLY kinds of kept facts that may be told, in order. Never add `constraint` or `other` to `kinds`: that is where an address, a salary or an ID number is filed.",
   "version": 1,
-  "limits": { "shown": 3, "waiting": 2 },
+  "limits": { "shown": 3, "waiting": 2, "suggestions": 1 },
   "privacy": "Stored on your Mac and in your own iCloud. Not on mchatai.com.",
   "startOnIt": {
     "label": "Start on it",
     "say": "Help me do this now: {title}\n\n{note}\n\n{link}"
+  },
+  "aboutYou": {
+    "lead": "About the person you are talking with, from notes kept on their own Mac. Use them to make answers relevant and personal. Do not recite them back, and do not bring them up when they have nothing to do with what was asked.",
+    "name": "Name: {value}",
+    "city": "Based in: {value}",
+    "goals": "Working toward: {value}",
+    "interests": "Interested in: {value}",
+    "kinds": ["person", "place", "priority", "project", "interest", "preference", "feedback"],
+    "maxFacts": 10,
+    "maxCharacters": 1400,
+    "maxCharactersOnDevice": 500
   },
   "questions": [
     {
