@@ -1243,6 +1243,39 @@ def intro_summary(project, meta=None):
     return f"Who {name} was, and why the story is worth telling." if name else "Who this story is about, and why it is worth telling."
 
 
+def collection_of(project):
+    """(collection, place) for a story that is one season of a campaign: the campaign's title and
+    the season's number. (None, None) for a story that stands alone."""
+    meta = load_json(project.path("project.json"), {}) or {}
+    cid = meta.get("campaign")
+    if not cid:
+        return None, None
+    camp = load_json(os.path.join(HISTORY, "domains", meta.get("domain") or "pivotal-history", "campaigns",
+                                  f"{cid}.json"), None) or {}
+    slug = os.path.basename(os.path.normpath(project.root))
+    season = next((s for s in camp.get("seasons") or [] if slug in (s.get("slug"), s.get("story"))), None) or {}
+    return camp.get("title"), season.get("episode") or meta.get("episode")
+
+
+def set_collection(project, shim, pid):
+    """A season sits with the other seasons of its book in StoryMaker's Books tab, in order
+    (storymaker.setCollection; the author, 2026-12-13: "all of my books are not logically visually
+    put together"). Set here from the campaign file, on `outline` and on `land`, so it never
+    depends on a thread remembering. An app that predates the verb answers with an error: that is
+    said, and the work goes on."""
+    name, place = collection_of(project)
+    if not name:
+        return
+    args = {"project": pid, "collection": name}
+    if place:
+        args["position"] = int(place)
+    r = storymaker(shim, "setCollection", **args)
+    if r.get("status") == "ok":
+        print(f"  collection: “{name}”" + (f", book {place}" if place else ""))
+    else:
+        print(f"  collection: NOT SET — {(r.get('error') or r.get('output') or '')[:200]}")
+
+
 def current_outline_summaries(shim, pid):
     """{chapter id or title: summary} for the outline StoryMaker holds now, so a plan with no
     summaries never blanks the author's outline."""
@@ -1296,6 +1329,7 @@ def cmd_outline(project):
         print(f"outline: NOT SET — {(r.get('error') or r.get('output') or '')[:300]}")
         return 1
     print(f"outline: set, {len(rows)} rows")
+    set_collection(project, shim, pid)
     if missing:
         print(f"  note: plan.json has no `summary` for chapter(s) {', '.join(missing)} — add one per chapter, so a "
               "landing never has to guess")
@@ -1529,6 +1563,8 @@ def cmd_land(project, dry=False):
         else:
             linked = (r.get("result") or {}).get("linked")
             print(f"  outline: set, {len(outline)} rows" + (f", {linked} linked to their chapters" if linked is not None else ""))
+    if not dry:
+        set_collection(project, shim, pid)
     print(f"land: {len(report_rows)} chapter(s) checked, {problems} problem(s)")
     return 1 if problems else 0
 

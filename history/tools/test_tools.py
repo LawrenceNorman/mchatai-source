@@ -1532,6 +1532,9 @@ if verb == "replaceChapter":
         out("error", error="the author edited this chapter")
     find(a["chapter"])["text"] = a["text"]
     out()
+if verb == "setCollection":
+    st["collection"] = {"name": a["collection"], "position": a.get("position")}
+    out()
 out("error", error="unknown verb " + verb)
 """
 
@@ -1555,6 +1558,47 @@ def built_book_and_fake_storymaker(case):
     _hw.save_json(case.project.chapter_path(2), ch2)
     with contextlib.redirect_stdout(io.StringIO()):
         case.assertEqual(cite.cmd_book(case.project), 0)
+
+
+class SeasonJoinsItsCollection(FixtureCase):
+    """cite.py land: a season of a campaign is put with the other seasons of its book, in its
+    place, from the campaign file (StoryMaker's Books tab, 2026-12-13)."""
+
+    def setUp(self):
+        super().setUp()
+        built_book_and_fake_storymaker(self)
+        self.history = cite.HISTORY
+        self.addCleanup(lambda: setattr(cite, "HISTORY", self.history))
+
+    def land(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cite.cmd_land(self.project)
+        return code, out.getvalue()
+
+    def test_a_story_that_stands_alone_is_put_in_no_collection(self):
+        code, out = self.land()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("collection", _hw.load_json(self.state))
+        self.assertNotIn("collection:", out)
+
+    def test_a_season_takes_its_campaigns_title_and_its_own_number(self):
+        cite.HISTORY = os.path.join(self.tmp, "hist")
+        folder = os.path.join(cite.HISTORY, "domains", "pivotal-history", "campaigns")
+        os.makedirs(folder)
+        slug = os.path.basename(os.path.normpath(self.project.root))
+        _hw.save_json(os.path.join(folder, "a-history-of-tides.json"),
+                      {"title": "A History of Tides", "seasons": [{"episode": 1, "slug": "other"}, {"episode": 3, "slug": slug}]})
+        meta = _hw.load_json(self.project.path("project.json"))
+        meta["campaign"] = "a-history-of-tides"
+        _hw.save_json(self.project.path("project.json"), meta)
+        self.assertEqual(cite.collection_of(self.project), ("A History of Tides", 3))
+        code, out = self.land()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(_hw.load_json(self.state)["collection"], {"name": "A History of Tides", "position": 3})
+        self.assertIn("collection: “A History of Tides”, book 3", out)
 
 
 class InsertChapter(FixtureCase):
