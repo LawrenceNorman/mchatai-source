@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.13.1",
+ "version": "2026.12.13.3",
  "personas": [
   {
    "id": "general-assistant",
@@ -4426,6 +4426,70 @@
    "summary": "Summarizes text with the on-device model, in the style asked for (short notes, one paragraph, or a spoken script) and within a word budget.",
    "title": "Summarize text",
    "whenToUse": "Use when text from a page, a PDF, a document or a transcript is longer than what the person asked for."
+  },
+  {
+   "appIntent": false,
+   "arguments": [
+    {
+     "name": "url",
+     "type": "string",
+     "required": false,
+     "description": "The page's full address; empty for the page open beside the chat"
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "required": false,
+     "description": "A short name for the page; empty to use its own title"
+    }
+   ],
+   "capability": "web.track",
+   "example": "Keep track of this website for the future",
+   "id": "trackPage",
+   "inputs": [
+    "WebPage"
+   ],
+   "maxPerRun": 3,
+   "network": false,
+   "outputs": [
+    "WebPage"
+   ],
+   "releaseLanes": [
+    "debug",
+    "developerID"
+   ],
+   "routePhrases": [
+    "keep track of",
+    "track this",
+    "track that",
+    "track it",
+    "track the site",
+    "track the page",
+    "track this site",
+    "track this page",
+    "track this website",
+    "watch this site",
+    "watch this page",
+    "watch this website",
+    "watch that site",
+    "follow this site",
+    "remember this site",
+    "remember this page",
+    "remember this website",
+    "save this site",
+    "save this page",
+    "save this website",
+    "bookmark this",
+    "bookmark that",
+    "bookmark it"
+   ],
+   "routeWords": [
+    "bookmark"
+   ],
+   "safetyClass": "write",
+   "summary": "Adds a web page to AI Web's tracked sites on this Mac. AI Web checks each tracked page every morning and notes what changed, and your assistant's brief reads those notes.",
+   "title": "Keep track of a page",
+   "whenToUse": "Use when the person wants to keep track of, watch, follow, bookmark or check back on a web page or site. With the page open beside the chat, leave url empty. Never say you cannot track or bookmark sites."
   },
   {
    "appIntent": true,
