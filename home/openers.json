@@ -1,0 +1,129 @@
+{
+  "_doc": "What Home says first in mChatAI+ (Mac): the openers on the Chat pin's start screen, above History. Phase HO. An opener is one sentence the person can answer with a tap, or ignore. Three kinds share the stack: (1) what is waiting on the person (their open loops; nothing here words those), (2) a question about the person, asked by the APP from this file, never by a model, (3) what Home offers once a question is answered. Rules for `questions`: asked one at a time, in file order; at most one new question a day (a follow-up to a question answered the same day is not counted); Skip is for good; `skipIfKnown` words are checked against what is already kept about the person, so nobody is asked what they have told an assistant; an option that another question follows (`after` + `when`) is a route: nothing is saved for it and the follow-up asks next. `save.as` is `goal` (a goal in the Assistant), `fact` (a fact every assistant may read; `kind` is person, place, interest, project, preference or other), `interest` (the Assistant's interest list) or `name`. `{answer}` is the person's answer. Rules for `offers`: three at most; each `say` is a complete request the plain chat can carry out with no tools (a plan, a list, a lesson, a quiz, a draft); never promise a search of today's web, a purchase, a booking or anything that spends money. `startOnIt` is the chip on a waiting item that starts a chat about it: `{title}`, `{note}` and `{link}` are the item's own. Keep every question light: what someone would tell a new assistant in their first week, nothing about health, money, beliefs or anyone's full name.",
+  "version": 1,
+  "limits": { "shown": 3, "waiting": 2 },
+  "privacy": "Stored on your Mac and in your own iCloud. Not on mchatai.com.",
+  "startOnIt": {
+    "label": "Start on it",
+    "say": "Help me do this now: {title}\n\n{note}\n\n{link}"
+  },
+  "questions": [
+    {
+      "id": "toward",
+      "ask": "What are you working toward right now?",
+      "why": "One thing is enough. It tells me what is worth setting up for you.",
+      "options": ["A new job", "Learning something", "A trip", "A project of my own"],
+      "free": true,
+      "placeholder": "Or say it your way",
+      "save": { "as": "goal" },
+      "thenAsk": "Your goal: {answer}. Want a first step?",
+      "offers": [
+        { "label": "Break it into steps", "say": "My goal: {answer}. Break it into a few concrete steps I can start this week." },
+        { "label": "What could you set up for me?", "say": "My goal: {answer}. What could you set up in mChatAI+ to help me with it? Be specific: a routine that runs each morning, an assistant that keeps track, a table, a quiz." }
+      ]
+    },
+    {
+      "id": "job.kind",
+      "after": "toward",
+      "when": ["A new job"],
+      "ask": "What kind of role, and where?",
+      "free": true,
+      "placeholder": "Engineering manager, Seattle or remote",
+      "save": { "as": "goal", "text": "Find a new job: {answer}" },
+      "thenAsk": "Looking for: {answer}. Where do you want to start?",
+      "offers": [
+        { "label": "Tighten my résumé", "say": "I'm looking for a new job: {answer}. Ask me for my résumé, then give me the five changes that matter most." },
+        { "label": "Practice an interview", "say": "I'm interviewing for this kind of job: {answer}. Ask me one interview question at a time and tell me how each answer landed." },
+        { "label": "Plan my search", "say": "I'm looking for a new job: {answer}. Lay out a weekly search routine: where to look, how many applications, who to contact, and what to track." }
+      ]
+    },
+    {
+      "id": "learn.what",
+      "after": "toward",
+      "when": ["Learning something"],
+      "ask": "What do you want to learn?",
+      "options": ["A language", "An instrument", "To code"],
+      "free": true,
+      "placeholder": "Spanish, piano, calculus…",
+      "save": { "as": "goal", "text": "Learn: {answer}" },
+      "thenAsk": "Learning: {answer}. Want to start now?",
+      "offers": [
+        { "label": "Give me a first lesson", "say": "I want to learn this: {answer}. Give me a first ten-minute lesson, then ask me three questions to check it stuck." },
+        { "label": "Quiz me", "say": "I'm learning this: {answer}. Quiz me one question at a time, starting easy." },
+        { "label": "Make a four-week plan", "say": "I want to learn this: {answer}. Lay out a four-week plan with what to do each week." }
+      ]
+    },
+    {
+      "id": "trip.where",
+      "after": "toward",
+      "when": ["A trip"],
+      "ask": "Where are you going, and when?",
+      "free": true,
+      "placeholder": "Lisbon in March, for a week",
+      "save": { "as": "fact", "kind": "project", "text": "Trip planned: {answer}" },
+      "thenAsk": "A trip: {answer}. What would help most?",
+      "offers": [
+        { "label": "Plan what to do there", "say": "I'm planning a trip: {answer}. Suggest what to do there, grouped by day, and ask me what I like if you need to." },
+        { "label": "What to sort out before I go", "say": "I'm planning a trip: {answer}. List what to sort out before I leave, soonest first." },
+        { "label": "Teach me the phrases I'll need", "say": "I'm planning a trip: {answer}. If they speak another language there, teach me the twenty phrases I will use most, then quiz me on them." }
+      ]
+    },
+    {
+      "id": "project.what",
+      "after": "toward",
+      "when": ["A project of my own"],
+      "ask": "What is the project?",
+      "free": true,
+      "placeholder": "A book, a garden, an app…",
+      "save": { "as": "goal" },
+      "thenAsk": "Your project: {answer}. Want a first step?",
+      "offers": [
+        { "label": "Break it into steps", "say": "My project: {answer}. Break it into a few concrete steps I can start this week." },
+        { "label": "What could you set up for me?", "say": "My project: {answer}. What could you set up in mChatAI+ to help me with it? Be specific: a routine that runs each morning, an assistant that keeps track, a table, a quiz." }
+      ]
+    },
+    {
+      "id": "freetime",
+      "ask": "What do you like to do with a free Saturday?",
+      "options": ["Live music", "Getting outdoors", "Museums and history", "Good food", "Sports"],
+      "free": true,
+      "placeholder": "Or something else",
+      "save": { "as": "interest" },
+      "thenAsk": "{answer}. Want some ideas?",
+      "offers": [
+        { "label": "Ideas for this Saturday", "say": "With a free Saturday I like this: {answer}. Suggest a few ways to spend this one, and ask where I live if you need to." }
+      ]
+    },
+    {
+      "id": "household",
+      "ask": "Who do you plan things for?",
+      "why": "So ideas fit the people in your life.",
+      "options": ["Just me", "A partner", "Kids", "Parents"],
+      "free": true,
+      "placeholder": "Or say who",
+      "skipIfKnown": ["son", "daughter", "kid", "kids", "child", "children", "wife", "husband", "partner", "spouse"],
+      "save": { "as": "fact", "kind": "person", "text": "Plans things for: {answer}" }
+    },
+    {
+      "id": "kids.ages",
+      "after": "household",
+      "when": ["Kids"],
+      "ask": "How old are they?",
+      "free": true,
+      "placeholder": "4 and 7",
+      "save": { "as": "fact", "kind": "person", "text": "Has kids, ages: {answer}" },
+      "thenAsk": "Kids, ages {answer}. Want some ideas?",
+      "offers": [
+        { "label": "Books they would love", "say": "I have kids, ages {answer}. Suggest five books they would love, with one line on each." },
+        { "label": "Something for this weekend", "say": "I have kids, ages {answer}. Suggest five things to do with them this weekend, some of them for a rainy day." }
+      ]
+    },
+    {
+      "id": "name",
+      "ask": "What should I call you?",
+      "free": true,
+      "placeholder": "Your first name",
+      "save": { "as": "name" }
+    }
+  ]
+}
