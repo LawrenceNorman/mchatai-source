@@ -103,6 +103,8 @@ For You already has the news, briefs and things to read; never repeat it here.
 - Never ask what you can look up, what a kept fact already says, what you asked
   before, or a `contentQuestions` one. Put the words that would mean "already
   known" in `skipIfKnown`; the app refuses the question when a kept fact has one.
+  Use phrases, not a bare word: "speaks spanish", "spanish lessons", never
+  "spanish" alone, which also matches a fact about Spanish books.
 - Two to four answers they can tap, each 32 characters at most; they can always
   type their own.
 - `keep` is the fact their assistants will read, with `{answer}` where the
