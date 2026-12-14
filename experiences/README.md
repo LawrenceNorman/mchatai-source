@@ -45,6 +45,32 @@ Each request is scored against an entry's title, keywords, summary and example r
 few are offered to pick from (Siri's choice prompt; links to tap in the chat). "Teach me about money" today offers both
 Money Calculators and Money Check-In.
 
+## Content packs (`packs/<id>.json`)
+
+A content pack bundles our own material around one situation, across applets: "Spanish for getting around" points at
+Lucía's café chat, a Spanish space game and the language tutor. After a reply in Home's chat on the Mac, when the
+request contains one of a pack's `when` phrases (whole words, accents ignored) and none of its `unless` phrases, a
+"More in mChatAI" strip shows the pack's pieces that app can open (at most three, one per title, each with its `why`)
+and its `makes`: one-tap requests that make something from the reply (a quiz, a phrase sheet), sent as `via` says
+(`agent`, `agent:<id>`, `chat`). The agent's `experience.find` step on the Mac lists a fitting pack's pieces first.
+
+```json
+{
+  "id": "spanish-for-getting-around",
+  "title": "Spanish for getting around",
+  "about": "for people reading this file; not published",
+  "when": ["learn spanish", "spanish phrases", "español"],
+  "unless": ["armada"],
+  "pieces": [{"opens": "pack:cafe-spanish", "why": "Practice out loud with Lucía at her café"}],
+  "makes": [{"label": "Quiz me on these phrases", "say": "Make me a Quiznect quiz on the Spanish phrases in your last reply", "via": "agent"}]
+}
+```
+
+- Every `opens` must be an `id` in `_index.json`: the generator refuses the pack otherwise, so a pack names only what
+  ships. A course or a set joins a pack when it is in the catalog.
+- Packs are public. Nothing about one person goes in a pack.
+- The id is the file's name. The generator folds the packs into `_index.json` (`packs`), so the apps fetch one file.
+
 ## Testing requests
 
 Every entry's `asks` are test prompts. The iOS test `ExperienceCorpusTests` runs each one against this catalog and
