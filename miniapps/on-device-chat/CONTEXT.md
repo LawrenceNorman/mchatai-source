@@ -71,6 +71,11 @@ API-key providers.
 - `llm.generate(prompt, {provider: "apple", system?, temperature?, maxTokens?})` → `{text, provider: "apple", model: "apple-on-device", onDevice: true}`.
   One stateless turn. Errors reject with a bracketed code first: `[context_exceeded]`, `[refused]`, `[busy]`, `[unavailable]`, `[unsupported_language]`, `[unsupported_provider]`, `[not_allowed]`, `[error]`.
 
+- `app.openWeb({url})`, `app.navigate({applet})`, `calendar.propose({title, start, durationMinutes, repeat, notes, location})`:
+  the pack's links, applet buttons and proposed events (`hooks`). On the iPhone since EX.3, in mChatAI+ on the Mac from
+  12-15. The Mac also gives `app.applets`, the names it can open; the page leaves out a button for any other. A missing
+  method hides its buttons.
+
 ## Privacy
 The page makes no network requests and stores nothing; closing it clears the
 chat. Keep it that way when copying it: one `fetch()` would break the

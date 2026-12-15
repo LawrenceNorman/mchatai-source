@@ -533,12 +533,14 @@ function scrollToEnd() { els.messages.scrollTop = els.messages.scrollHeight; }
 function hookItems() {
   const b = bridge(), app = b.app || {}, cal = b.calendar || {};
   const canWeb = typeof app.openWeb === "function", canNav = typeof app.navigate === "function", canCal = typeof cal.propose === "function";
+  // The Mac lists the applets it opens (app.applets); a button for one it hasn't got is left out. The iPhone has no list.
+  const hasApplet = (name) => !Array.isArray(app.applets) || app.applets.includes(name);
   const items = [];
   if (CONFIG.companion && CONFIG.companion.url && canWeb)
     items.push({ group: "Companion", title: CONFIG.companion.title || "More on this", sub: "Opens in AI Web", run: () => app.openWeb({ url: CONFIG.companion.url }) });
   (CONFIG.hooks.explainers || []).forEach(l => { if (l.url && canWeb)
     items.push({ group: "Learn more", title: l.title || l.url, sub: l.sub || "Opens in AI Web", run: () => app.openWeb({ url: l.url }) }); });
-  (CONFIG.hooks.publications || []).forEach(p => { if (p.applet && canNav)
+  (CONFIG.hooks.publications || []).forEach(p => { if (p.applet && canNav && hasApplet(p.applet))
     items.push({ group: "In mChatAI", title: p.title || p.applet, sub: p.sub || "", run: () => app.navigate(Object.assign({ applet: p.applet }, p.extras || {})) }); });
   (CONFIG.hooks.actions || []).forEach(a => { if (a.type === "calendar.propose" && canCal)
     items.push({ group: "Proposals", title: a.label || a.title || "Add to calendar", sub: a.sub || "Opens the New Event sheet; you decide", run: () => proposeEvent(a) }); });
