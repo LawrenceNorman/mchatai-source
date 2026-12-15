@@ -3758,6 +3758,39 @@
       ]
     },
     {
+      "id": "ui.chat-tools",
+      "name": "ChatTools",
+      "category": "ui",
+      "path": "ui/learning/ChatTools.js",
+      "exports": [
+        "ChatTools"
+      ],
+      "status": "ready",
+      "summary": "A Hub mini-app's tools for the chat beside it (Phase MT): registers tools in WebMCP's registerTool shape so Home's chat model can call them, reads the reply beside the game, posts a short card back, parses 'term = meaning' lines. A no-op outside mChatAI.",
+      "tags": [
+        "chat",
+        "tools",
+        "agent",
+        "webmcp",
+        "learning",
+        "language",
+        "miniapp"
+      ],
+      "contracts": {
+        "register": "ChatTools.register([{name, description, inputSchema?, run(input)}]) -> withdraw() | null",
+        "declare": "<script type=\"application/json\" id=\"mchatai-tools\">[{\"name\", \"description\"}]</script> in <head>, naming every tool",
+        "context": "await ChatTools.context() -> {reply} | null",
+        "post": "await ChatTools.post(text) -> bool (a card under the game's name; one per 15 s)",
+        "pairs": "ChatTools.pairs(text) -> [{term, meaning}]"
+      },
+      "goodFits": [
+        "language games",
+        "quiz games",
+        "flashcards",
+        "calculators the chat can feed"
+      ]
+    },
+    {
       "id": "entities.candlestick-chart",
       "name": "CandlestickChart",
       "category": "entities",
