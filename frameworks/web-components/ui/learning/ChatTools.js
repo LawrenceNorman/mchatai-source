@@ -87,12 +87,17 @@ export const ChatTools = {
   /**
    * Term / meaning pairs from text a chat wrote: lines such as "¿Dónde está la parada? = Where is the stop?",
    * "1. **La cuenta, por favor** — The check, please", "- Hola (Hello)" or "Gracias: Thank you".
-   * Returns [{ term, meaning }]; lines with no pair are skipped.
+   * Returns [{ term, meaning }]; lines with no pair are skipped. "=" and an arrow pair any line; a dash, a colon or
+   * brackets pair a list item, or a short line (a sentence of the chat's own, "I made a quiz called "X — Y" with ten
+   * phrases", is no pair). A line with a link is never a pair (12-14: a reply's app link became a relic).
    */
   pairs(text) {
     const out = [];
     const seen = new Set();
+    const words = s => s.split(/\s+/).filter(Boolean).length;
     for (const raw of String(text || "").split(/\r?\n/)) {
+      if (/:\/\/|\]\(/.test(raw)) continue;
+      const listed = /^\s*(?:[-*•]|\d+[.)])\s+/.test(raw);
       let line = raw
         .replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")
         .replace(/[*_`]+/g, "")
@@ -101,14 +106,14 @@ export const ChatTools = {
       if (line.length < 3 || /^#/.test(line)) continue;
       let term = "";
       let meaning = "";
-      const split = line.match(/^(.+?)\s+(?:=|—|–|->|→)\s+(.+)$/) || line.match(/^(.+?)\s+-\s+(.+)$/)
-        || line.match(/^([^:]{2,80}):\s+(.+)$/);
-      if (split) {
-        term = split[1]; meaning = split[2];
-      } else {
-        const paren = line.match(/^(.+?)\s*\(([^()]{2,120})\)\s*\.?$/);
-        if (paren) { term = paren[1]; meaning = paren[2]; }
-      }
+      const plain = line.match(/^(.+?)\s+(?:=|->|→)\s+(.+)$/);
+      const loose = plain ? null : (line.match(/^(.+?)\s+(?:—|–)\s+(.+)$/) || line.match(/^(.+?)\s+-\s+(.+)$/)
+        || line.match(/^([^:]{2,80}):\s+(.+)$/) || line.match(/^(.+?)\s*\(([^()]{2,120})\)\s*\.?$/));
+      const split = plain || loose;
+      if (split) { term = split[1]; meaning = split[2]; }
+      if (loose && !listed && (words(term) > 6 || words(meaning) > 12)) continue;
+      // The sign sits inside a quotation ("a quiz called "Lunas — Spanish""): a title, not a pair.
+      if (((term.match(/"/g) || []).length % 2 === 1) || (term.includes("“") && !term.includes("”"))) continue;
       term = term.replace(/^["“”']+|["“”']+$/g, "").trim();
       meaning = meaning.replace(/^\(|\)$/g, "").replace(/^["“”']+|["“”']+$/g, "").trim();
       if (!term || !meaning || term.length > 120 || meaning.length > 160) continue;
