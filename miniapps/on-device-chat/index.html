@@ -226,7 +226,7 @@ function cfg() {
     // Phase FL.7: a pack with retention "none" keeps nothing, so it never offers "remember" (the app refuses the write too).
     memory: keepsNothing() ? null : (PACK.memory || null),
     outsideAppTitle: "Open this in the mChatAI app",
-    outsideAppBody: PACK.name + " runs on Apple's on-device model, so your words never leave your device. It works only inside the mChatAI app on an iPhone 15 Pro or later, or an iPad with Apple Intelligence."
+    outsideAppBody: PACK.name + " runs on Apple's on-device model, so your words never leave your device. It works inside the mChatAI app on an iPhone 15 Pro or later, or an iPad or Mac with Apple Intelligence."
   };
 }
 let CONFIG = cfg();
@@ -272,10 +272,8 @@ async function detectEnvironment() {
   if (!inApp()) {
     return showGate("📱", CONFIG.outsideAppTitle, CONFIG.outsideAppBody, false, true);
   }
-  if (!(navigator.maxTouchPoints > 0)) {
-    return showGate("📱", "Open this on your iPhone or iPad",
-      CONFIG.title + " runs in mChatAI on iPhone and iPad, where Apple's on-device model is available to mini-apps.", false, true);
-  }
+  // 12-14: no touch check any more. mChatAI+ on a Mac answers llm.info too (Phase ODM-Mac); a build
+  // that can't reach the model shows "Coming in the next mChatAI update" below, whatever the device.
   // Phase FL.11: a pack with a front door opens its content in the app's own Chat, quiz player, Podcasts and AI Reader,
   // the same code the coach uses there. An app without the pack bridge keeps the chat on this page.
   if (!skipDoor && bridge().pack && typeof bridge().pack.info === "function") {
