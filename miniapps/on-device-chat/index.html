@@ -952,9 +952,10 @@ async function ask(turns, latest, onText, query) {
   return p.then((r) => { if (nativeSession) sessionPrimed = true; return r; });
 }
 
-// The first `max` sentences, once there are that many; otherwise the text as is.
+// The first `max` sentences, once there are that many; otherwise the text as is. A sentence ends where a space or the
+// end follows: the dot in "mchatai.com/docs" or "3.50" is no end (12-15: Help's answer stopped at "available at mchatai.").
 function clipSentences(text, max) {
-  const re = /[^.!?]*[.!?]+["'”’)\]]*\s*/g;
+  const re = /[\s\S]*?[.!?]+["'”’)\]]*(?:\s+|$)/g;
   let end = 0, count = 0;
   while (count < max && re.exec(text)) { end = re.lastIndex; count++; }
   return count >= max ? text.slice(0, end).trim() : text;
