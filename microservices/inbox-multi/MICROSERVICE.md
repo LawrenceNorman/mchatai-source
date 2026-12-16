@@ -8,7 +8,7 @@
 # had landed. Probe for a new response KEY instead, or read
 # /microservices health `fingerprints`.)
 name: Inbox Multi
-version: 1.13.0
+version: 1.14.0
 description: Multi-account Gmail inbox via direct Google OAuth + Gmail API. Lets AI Inbox merge multiple Google accounts into one universal timeline without going through gws (which is single-account by design).
 author: mChatAI
 category: communication
@@ -36,6 +36,9 @@ endpoints:
   - path: /accounts/{email}/emails/{message_id}
     method: GET
     description: Metadata for one message in one account; 404 falls back to re-running the query
+  - path: /accounts/{email}/messages/{message_id}/attachment
+    method: GET
+    description: One attachment's bytes, for the person reading that message; never reachable by an agent
   - path: /emails/unread/all
     method: GET
     description: Fan-out fetch unread emails from every authorized account, in parallel

@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="mchatai-leaderboard-mode" content="fastest">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minesweeper</title>
 <style>
@@ -96,9 +102,10 @@
     function gameLose(hitR,hitC){gameOver=true; stopTimer(); faceBtn.textContent='😵'; revealAll(); const hitEl=getCellEl(hitR,hitC); hitEl.style.background='#e53935'; document.getElementById('overlayTitle').textContent='Game Over'; document.getElementById('overlay').style.display='flex';}
     function gameWin(){gameOver=true; stopTimer(); faceBtn.textContent='😎'; // auto-flag remaining mines
       for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const cell=board[r][c]; if(cell.mine&&!cell.flag){cell.flag=true; getCellEl(r,c).classList.add('flag'); getCellEl(r,c).textContent='🚩';}}
-      updateMineCounter(); document.getElementById('overlayTitle').textContent='You Win!'; document.getElementById('overlay').style.display='flex';}
+      updateMineCounter(); document.getElementById('overlayTitle').textContent='You Win!'; document.getElementById('overlay').style.display='flex'; lbSubmit(Math.max(1,seconds));}
     function newGame(){stopTimer(); seconds=0; timerEl.textContent='00:00'; firstClick=true; gameOver=false; flags=0; revealedCount=0; faceBtn.textContent='🙂'; document.getElementById('overlay').style.display='none'; buildGrid(); updateMineCounter();}
     faceBtn.addEventListener('click',newGame);
+    window.newGame=newGame; // the overlay's New Game button calls it by name
     newGame();
   });
 </script>

@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html><head><meta charset="UTF-8"><meta name="mchatai-leaderboard-mode" content="winstreak">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
+<script>
+/* Wins in a row against the computer, sent to the game's public board after each win. */
+function lbWin(won){var k='classic-pong-game.streak',n=0;try{n=+localStorage.getItem(k)||0;}catch(e){}n=won?n+1:0;try{localStorage.setItem(k,String(n));}catch(e){}if(won)lbSubmit(n);}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paddle Bounce</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -131,6 +141,7 @@ function showMenu(){
 
 function showEnd(won){
   state='ended';
+  lbWin(won);
   const o=document.getElementById('overlay');
   document.getElementById('overlayTitle').textContent=won?'YOU WIN!':'GAME OVER';
   document.getElementById('overlaySub').textContent=`${player.score} - ${cpu.score}`;

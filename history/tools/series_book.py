@@ -12,7 +12,7 @@ the chapters name (book_map.py: landmarks, addresses, corners, parks and cemeter
                        [--export <book.json>]   also the book's data as JSON, with each picture's file
                                                 under <out-dir>, for an ebook or print edition
                                                 (mchatai_macOS scripts/library/build_history_ebook.py)
-  series_book.py archive <archive-dir> <out-dir> [--book <url> <title>] [--publish]
+  series_book.py archive <archive-dir> <out-dir> [--book <url> <title>] [--publish] [--front <dir> [--look <id>]]
   series_book.py narration <stories-dir> <series-id> <out.json> [--files]
                        the whole book read aloud, as tracks for the Library's audiobook builder
                        (mchatai_macOS scripts/library/history_book_source.py): every story in the
@@ -1128,11 +1128,12 @@ def copy_archive(src, out, problems):
             "creditUrl": meta.get("creditUrl", "") if safe_url(meta.get("creditUrl", "")) else ""}
 
 
-def cmd_archive(src, out, book_url=None, book_title=None, publish=False):
-    """The archive as a site of its own: its front page is the archive's, linking back to the book."""
+def cmd_archive(src, out, book_url=None, book_title=None, publish=False, front=None, look=None):
+    """The archive as a site of its own: its front page is the archive's, linking back to the book.
+    With `front` (archive_front.py) it opens on the partner's own page, in one of its looks."""
     res = os.path.join(out, "resources")
     if os.path.isdir(res):
-        if set(os.listdir(res)) - {"archive"}:
+        if set(os.listdir(res)) - {"archive", "img", "pic"}:
             print(f"{res} holds more than an archive: choose another out-dir")
             return 2
         shutil.rmtree(res)
@@ -1150,8 +1151,24 @@ def cmd_archive(src, out, book_url=None, book_title=None, publish=False):
                      "channels": {}, "place": "", "intro": " ".join(meta.get("about") or [])[:300], "companion": {},
                      "canonical": "", "generated": datetime.date.today().isoformat(), "publish": publish,
                      "reviewCopy": False}}
+    mount = ""
+    if front:
+        import archive_front
+        try:
+            arc["front"], data["pics"], mount = archive_front.build(
+                front, look, src, os.path.join(os.path.dirname(os.path.abspath(src)), "issues"), out,
+                shrink, hosted_pictures, problems)
+        except ValueError as e:
+            print(e)
+            return 2
+        data["book"].update(title=arc["front"].get("title") or arc["title"], intro="",
+                            subtitle=arc["front"].get("description") or data["book"]["subtitle"])
+    html_ = page(data)
+    if mount:
+        head, _, tail = html_.rpartition("</body>")
+        html_ = head + mount + "</body>" + tail
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(page(data))
+        fh.write(html_)
     files, total, over = hosted_caps(out)
     c = meta.get("counts") or {}
     print(f"archive: {c.get('publications', len(meta.get('issues') or []))} publications, {c.get('pages', '?')} pages, "
@@ -2410,7 +2427,7 @@ function arSearch(q){
       h += `<h2 class="sec">${names.length} ${names.length === 1 ? "name" : "names"} in the index</h2><ul class="ar-hits">`;
       names.forEach(n => {
         h += `<li><h3 style="margin:0;font:600 19px/1.3 var(--serif)">${esc(n.n)} <small class="src">${KIND[n.k]} · ${n.m.length} ${n.m.length === 1 ? "mention" : "mentions"}</small></h3>`
-          + n.m.slice(0, 8).map(([i, s, c]) => `<p class="src" style="margin:6px 0 0">${arCite(i, s, arLabel(i, s))}</p>${c ? `<q>${arHi(c, re)}</q>` : ""}`).join("")
+          + n.m.slice(0, 8).map(([i, s, c]) => `<p class="src" style="margin:6px 0 0">${arCite(i, s, arLabel(i, s))}</p>${c ? `<q>${arHi(arPlain(c), re)}</q>` : ""}`).join("")
           + (n.m.length > 8 ? `<p class="src">and ${n.m.length - 8} more</p>` : "") + `</li>`;
       });
       h += `</ul>`;
@@ -2421,7 +2438,7 @@ function arSearch(q){
       (ARC.shown || arIssues().map(i => i.id)).map(id => ARC.issues[id]).forEach(i => ARI[i.id].pages.forEach(p => {
         const m = re.exec(p.t); if (!m) return;
         const a = Math.max(0, p.t.lastIndexOf("\n", m.index) + 1, m.index - 160), b = Math.min(p.t.length, m.index + m[0].length + 200);
-        hits.push({i: i.id, s: p.s, l: p.l, snip: (a > 0 ? "…" : "") + p.t.slice(a, b).replace(/\s+/g, " ") + (b < p.t.length ? "…" : "")});
+        hits.push({i: i.id, s: p.s, l: p.l, snip: (a > 0 ? "…" : "") + arPlain(p.t.slice(a, b)).replace(/\s+/g, " ") + (b < p.t.length ? "…" : "")});
       }));
       const box = el("arhits");
       if (!box || location.hash !== want) return;
@@ -2434,6 +2451,16 @@ function arSearch(q){
     return h;
   });
 }
+// A transcript marks bold and italic print as **bold** and *italic*; a lone * (a footnote, a row of stars) stays as printed.
+function arStyle(html){
+  const held = [], whole = x => (x.match(/<mark/g) || []).length === (x.match(/<\/mark/g) || []).length;
+  return html.replace(/<[^>]*>/g, t => `\u0001${held.push(t) - 1}\u0002`)
+    .replace(/(^|[^*])\*{2,3}(?=[^\s*])([^*]{1,400}?)\*{2,3}(?!\*)/g, (m, a, x) => balanced(x) ? `${a}<strong>${x}</strong>` : a + x)
+    .replace(/(^|[^*\w])\*(?=[^\s*])([^*\n]{0,300}?[^\s*])\*(?![*\w])/g, (m, a, x) => balanced(x) ? `${a}<em>${x}</em>` : a + x)
+    .replace(/\u0001(\d+)\u0002/g, (m, k) => held[k]);
+  function balanced(x){ return whole(x.replace(/\u0001(\d+)\u0002/g, (m, k) => held[k])); }
+}
+const arPlain = s => String(s || "").replace(/\*{2,3}/g, "").replace(/(^|[^*\w])\*(?=[^\s*])([^*\n]{0,300}?[^\s*])\*(?![*\w])/g, "$1$2");
 function arText(p){
   // The transcript with the words the second reading did not confirm marked; a mark never spans a line break.
   let out = "", at = 0;
@@ -2445,7 +2472,7 @@ function arText(p){
     at = e;
   });
   out += esc(p.t.slice(at));
-  return out.split(/\n{2,}/).map(par => `<p>${par.replace(/\n/g, "<br>")}</p>`).join("");
+  return out.split(/\n{2,}/).map(par => `<p>${arStyle(par).replace(/\n/g, "<br>")}</p>`).join("");
 }
 function arPage(id, s){
   const i = ARC.issues[id];
@@ -2456,7 +2483,7 @@ function arPage(id, s){
     const p = f.pages[k], prev = f.pages[k - 1], next = f.pages[k + 1], t = arTier(p.a);
     const IX = [["p", "People"], ["o", "Organizations"], ["l", "Places"], ["a", "Addresses"]];
     const side = IX.filter(([c]) => (p.ix[c] || []).length).map(([c, label]) => `<h4>${label}</h4><ul>${p.ix[c].map(([n, ctx]) =>
-      `<li><a href="#/archive/search/${encodeURIComponent(n)}">${esc(n)}</a>${ctx && c === "p" ? `<small>${esc(ctx.length > 140 ? ctx.slice(0, 140) + "…" : ctx)}</small>` : ""}</li>`).join("")}</ul>`).join("");
+      `<li><a href="#/archive/search/${encodeURIComponent(n)}">${esc(n)}</a>${ctx && c === "p" ? `<small>${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(arPlain(ctx)))}</small>` : ""}</li>`).join("")}</ul>`).join("");
     let h = arHead(`<a href="#/archive">${esc(ARC.title)}</a> · ${esc(arName(id))}`, p.l)
       + `<p class="lede-s">${arBadge(p.a)} ${esc(t[1])}. The second reading confirms ${p.a}% of this page's ${p.w} words.${p.fl.length ? ` ${p.fl.length} highlighted ${p.fl.length === 1 ? "spot" : "spots"} to check: tap one to see the other reading.` : ""}${p.u ? ` ${p.u} ${p.u === 1 ? "word" : "words"} marked uncertain in brackets.` : ""}</p>`
       + `<p class="refs"><a href="${esc(p.scan)}" target="_blank" rel="noopener">See the scan ↗</a> · <a href="${esc(i.hub)}" target="_blank" rel="noopener">${esc(i.hubLabel || "This item in the Griot's Archive")} ↗</a></p>`
@@ -2575,7 +2602,9 @@ def main(argv):
         return cmd_narration(argv[2], argv[3], argv[4], use_files="--files" in argv)
     if len(argv) >= 4 and argv[1] == "archive":
         book = argv[argv.index("--book") + 1:argv.index("--book") + 3] if "--book" in argv[:-2] else [None, None]
-        return cmd_archive(argv[2], argv[3], book[0], book[1], publish="--publish" in argv)
+        front = argv[argv.index("--front") + 1] if "--front" in argv[:-1] else None
+        look = argv[argv.index("--look") + 1] if "--look" in argv[:-1] else None
+        return cmd_archive(argv[2], argv[3], book[0], book[1], publish="--publish" in argv, front=front, look=look)
     print(__doc__)
     return 2
 

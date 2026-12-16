@@ -230,6 +230,10 @@ class GmailMessage(BaseModel):
     # Recipients (2026-09-30), so a Sent list can say who it went TO. One more
     # metadata header on the same request; still no body.
     to: str = Field(default="")
+    # Whether Gmail says this message has a file attached (1.14.0): a yes or a
+    # no from Gmail's own `has:attachment`, None when it could not be asked.
+    # Never a name or a byte of the file.
+    hasAttachments: Optional[bool] = None
 
 
 class EmailsResult(BaseModel):
@@ -804,6 +808,40 @@ def _snippet(d: Dict[str, Any]) -> str:
     return _unescape_html(d.get("snippet", "") or "")
 
 
+async def _mark_attachments(client: httpx.AsyncClient, headers: Dict[str, str],
+                            messages: List[GmailMessage]) -> None:
+    """Sets `hasAttachments` on a page of messages with ONE more list call.
+
+    `format=metadata` carries no attachment list, so the row used to promise
+    nothing and a message with a picture looked like one without (2026-12-15).
+    Gmail answers the question itself: ids matching `has:attachment` between
+    the page's oldest and newest message. The MIME type of the top part is not
+    the answer: pictures inside `multipart/related` mail were missed by it.
+
+    A failure leaves None ("not known") on every row and never fails the list.
+    """
+    stamps = [int(m.internalDate) // 1000 for m in messages
+              if m.internalDate and m.internalDate.isdigit()]
+    if not stamps:
+        return
+    try:
+        r = await client.get(
+            GMAIL_LIST_URL, headers=headers,
+            params={"q": f"has:attachment after:{min(stamps) - 1} before:{max(stamps) + 1}",
+                    "maxResults": 500, "includeSpamTrash": "true"},
+            timeout=15)
+        if r.status_code != 200:
+            return
+        listing = r.json()
+    except (httpx.HTTPError, ValueError):
+        return
+    found = {m.get("id") for m in listing.get("messages", []) or []}
+    # A page spanning more than 500 such messages: the yeses are true, the rest is not known.
+    complete = not listing.get("nextPageToken")
+    for m in messages:
+        m.hasAttachments = True if m.id in found else (False if complete else None)
+
+
 async def _fetch_messages_for(
     client: httpx.AsyncClient,
     email: str,
@@ -887,6 +925,7 @@ async def _fetch_messages_for(
 
     metas = await asyncio.gather(*(_fetch_meta(m["id"]) for m in msg_refs))
     messages = [m for m in metas if m is not None]
+    await _mark_attachments(client, headers, messages)
     return _FetchOutcome(
         messages=messages,
         dropped=len(metas) - len(messages),
@@ -1178,11 +1217,18 @@ class MailAttachment(BaseModel):
     user asks.
     """
     attachmentId: Optional[str] = None
+    # Where the part sits in the message ("2", "1.3"). Gmail issues a NEW
+    # attachmentId on every fetch; the part number never changes, so it is what
+    # a reader that kept an old body asks with (1.14.0).
+    partId: Optional[str] = None
     filename: str = ""
     mimeType: str = ""
     size: int = 0
     # Inline images referenced by the HTML as `cid:<contentId>`.
     contentId: Optional[str] = None
+    # What the SENDER's program marked. Yahoo and AOL put a Content-ID on
+    # ordinary attachments too, so this is not "already visible in the text":
+    # only an HTML body that names the contentId says that (2026-12-15).
     isInline: bool = False
 
 
@@ -1278,6 +1324,7 @@ def _walk_parts(payload: Dict[str, Any]) -> tuple[str, str, List[MailAttachment]
         if filename or "attachment" in disposition or body.get("attachmentId"):
             attachments.append(MailAttachment(
                 attachmentId=body.get("attachmentId"),
+                partId=part.get("partId"),
                 filename=filename,
                 mimeType=part.get("mimeType") or "application/octet-stream",
                 size=int(body.get("size") or 0),
@@ -1350,6 +1397,104 @@ async def fetch_message_body(email: str, message_id: str) -> MailBody:
     )
 
 
+# ── One attachment's bytes (1.14.0) ────────────────────────────────────────
+#
+# Same rule as the body above: the file was written by whoever sent the mail.
+# It goes to a PERSON reading that message. `AIInboxAppletVerbs` has no verb
+# for this route and a test fails if it gains one. GET, read-only, one message.
+
+# Gmail takes 25 MB on the way out and delivers up to 50; a file past this is
+# opened in Gmail instead of being held in memory here twice over.
+MAX_FETCHED_ATTACHMENT_BYTES = 50 * 1024 * 1024
+
+
+class AttachmentContent(BaseModel):
+    filename: str
+    mimeType: str
+    size: int
+    contentBase64: str
+
+
+def _find_part(payload: Dict[str, Any], part_id: str, content_id: str,
+               filename: str, size: int) -> Optional[Dict[str, Any]]:
+    """The MIME part a reader means: by part number, else by what it was shown.
+
+    A body kept from before 1.14.0 has no part number, so its Content-ID and
+    then its name and size stand in for one. Pure.
+    """
+    leaves: List[Dict[str, Any]] = []
+
+    def visit(part: Dict[str, Any]) -> None:
+        children = part.get("parts") or []
+        for child in children:
+            visit(child)
+        if not children:
+            leaves.append(part)
+
+    visit(payload)
+
+    def header(part: Dict[str, Any], name: str) -> str:
+        return next(((h.get("value") or "") for h in part.get("headers") or []
+                     if (h.get("name") or "").lower() == name), "")
+
+    if part_id:
+        return next((p for p in leaves if p.get("partId") == part_id), None)
+    if content_id:
+        hit = next((p for p in leaves
+                    if header(p, "content-id").strip().strip("<>") == content_id), None)
+        if hit:
+            return hit
+    if filename:
+        named = [p for p in leaves if (p.get("filename") or "") == filename]
+        exact = [p for p in named if int((p.get("body") or {}).get("size") or 0) == size]
+        return (exact or named or [None])[0]
+    return None
+
+
+@router.get("/accounts/{email}/messages/{message_id}/attachment", response_model=AttachmentContent)
+async def fetch_attachment(email: str, message_id: str, part_id: str = "", content_id: str = "",
+                           filename: str = "", size: int = 0) -> AttachmentContent:
+    """One attachment of ONE message, for the person reading it.
+
+    Two Gmail calls: the message's structure, which yields a current
+    attachmentId, then the bytes. (A part small enough comes inside the first.)
+    """
+    if not (part_id or content_id or filename):
+        raise HTTPException(status_code=422, detail="Say which attachment: part_id, content_id or filename.")
+    access_token = await _get_valid_access_token(email)
+    headers = {"Authorization": f"Bearer {access_token}"}
+    async with httpx.AsyncClient() as client:
+        r = await client.get(GMAIL_GET_URL_FMT.format(id=message_id), headers=headers,
+                             params={"format": "full"}, timeout=30)
+        if r.status_code == 404:
+            raise HTTPException(status_code=404, detail=f"No message {message_id} in {email}.")
+        if r.status_code != 200:
+            raise HTTPException(status_code=r.status_code,
+                                detail=f"Gmail attachment lookup for {email} failed: {r.text[:300]}")
+        part = _find_part(r.json().get("payload") or {}, part_id, content_id, filename, size)
+        if part is None:
+            raise HTTPException(status_code=404, detail="That attachment is not in the message any more.")
+        body = part.get("body") or {}
+        name = part.get("filename") or filename or "attachment"
+        if int(body.get("size") or 0) > MAX_FETCHED_ATTACHMENT_BYTES:
+            raise HTTPException(status_code=413,
+                                detail=f"{name} is over {MAX_FETCHED_ATTACHMENT_BYTES // (1024 * 1024)} MB. Open it in Gmail.")
+        encoded = body.get("data") or ""
+        if body.get("attachmentId"):
+            a = await client.get(
+                f"{GMAIL_GET_URL_FMT.format(id=message_id)}/attachments/{body['attachmentId']}",
+                headers=headers, timeout=120)
+            if a.status_code != 200:
+                raise HTTPException(status_code=a.status_code,
+                                    detail=f"Gmail could not hand over {name}: {a.text[:300]}")
+            encoded = a.json().get("data") or ""
+    data = _b64url_decode(encoded)
+    if not data:
+        raise HTTPException(status_code=502, detail=f"Gmail returned nothing for {name}.")
+    return AttachmentContent(filename=name, mimeType=part.get("mimeType") or "application/octet-stream",
+                             size=len(data), contentBase64=base64.b64encode(data).decode("ascii"))
+
+
 @router.get("/accounts/{email}/threads/{thread_id}", response_model=EmailsResult)
 async def fetch_thread(email: str, thread_id: str) -> EmailsResult:
     """Every message in one thread, oldest-first, METADATA ONLY.
@@ -1400,6 +1545,8 @@ async def fetch_thread(email: str, thread_id: str) -> EmailsResult:
             internalDate=d.get("internalDate"),
             to=hd.get("To", ""),
         ))
+    async with httpx.AsyncClient() as client:
+        await _mark_attachments(client, {"Authorization": f"Bearer {access_token}"}, messages)
     # Oldest first — a thread reads top to bottom, unlike an inbox.
     messages.sort(key=lambda m: int(m.internalDate or 0))
     return EmailsResult(emails=messages, accounts=[email], errors={})

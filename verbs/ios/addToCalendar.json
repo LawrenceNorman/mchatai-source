@@ -1,0 +1,114 @@
+{
+  "id": "addToCalendar",
+  "title": "Add to my calendar",
+  "summary": "Puts an event on a card for your own calendar, with its day, time and place and anything already on your calendar then. Nothing is added until you press Add to Calendar.",
+  "whenToUse": "Use when the person asks to put something on their calendar, or to make, block, book or schedule an appointment, a meeting or a time slot for themselves. Run it as well as Draft an email when they ask for both. It makes a card and NEVER adds the event itself: only the person's Add to Calendar does, so say it is ready for them to add, never that it was added. It invites nobody. Use only a day and time the person or their material gave; when there is none, ask for it instead.",
+  "arguments": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "What the event is, short, naming who or what it is with, such as 'Meeting with Ana at the library'"
+    },
+    {
+      "name": "start",
+      "type": "string",
+      "required": true,
+      "description": "The day and time in the person's own words, such as 'Thursday at 3pm' (the app works out the date), or 2026-10-01T15:00; a day with no time is an all-day event"
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "required": false,
+      "description": "How long, in minutes; empty for an hour"
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "required": false,
+      "description": "Where, when they said"
+    },
+    {
+      "name": "notes",
+      "type": "string",
+      "required": false,
+      "description": "Anything else worth keeping on the event"
+    },
+    {
+      "name": "calendar",
+      "type": "string",
+      "required": false,
+      "description": "One of their calendars, only when they named one"
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Event"
+  ],
+  "capability": "calendar.propose",
+  "safetyClass": "write",
+  "network": false,
+  "asksOnItsOwnCard": true,
+  "example": "Put lunch with Ana on my calendar for Friday at noon",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeOnPane": [
+    "aiCalendar"
+  ],
+  "routePhrases": [
+    "calendar appointment",
+    "calendar event",
+    "calendar entry",
+    "calendar slot",
+    "calendar block",
+    "calendar invite",
+    "calendar item",
+    "calendar reminder",
+    "to my calendar",
+    "to the calendar",
+    "to calendar",
+    "in my calendar",
+    "on my calendar for",
+    "on my calendar at",
+    "on my calendar on",
+    "put it on my calendar",
+    "put this on my calendar",
+    "put that on my calendar",
+    "put it on the calendar",
+    "on my calendar tomorrow",
+    "on my calendar this",
+    "on my calendar next",
+    "make an appointment",
+    "set an appointment",
+    "add an appointment",
+    "create an appointment",
+    "schedule an appointment",
+    "book an appointment",
+    "set up a meeting",
+    "schedule a meeting",
+    "book a meeting",
+    "add a meeting",
+    "create a meeting",
+    "schedule a call",
+    "set up a call",
+    "schedule time",
+    "schedule lunch",
+    "schedule dinner",
+    "schedule coffee",
+    "add an event",
+    "create an event",
+    "make an event",
+    "new event",
+    "new appointment",
+    "block off",
+    "block out",
+    "block time",
+    "time slot",
+    "save the date"
+  ],
+  "_note": "2026-12-15, the owner's ask on Home (a plain Claude chat answered 'I can't send email or add calendar events from here'): 'it should be able create a calendar slot for me myself shouldn't it?' Mac only (AgentMacCalendar.propose): the same approval card calendar proposeEvent makes (AICalendarAppletVerbs), drawn in the chat with Add to Calendar, Edit and Discard; addEvent still needs the person's press. start takes the person's own words because the app resolves them (NSDataDetector) and a small planner's date arithmetic is not to be trusted; the card shows the weekday and date it came to. asksOnItsOwnCard: the card is the question. Phrases rather than the bare word calendar, so 'what is on my calendar' stays Read my calendar. Inviting other people is a later step. The iPhone answers that it runs on the Mac."
+}

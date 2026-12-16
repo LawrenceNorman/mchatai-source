@@ -14,7 +14,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mchatai-leaderboard-mode" content="default">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#70c5ce">
   <title>Tappy -- Tap to Flap</title>
@@ -364,6 +370,7 @@
       overlayEl.classList.add("show");
     }
     function showGameOver() {
+      lbSubmit(game.score);
       overlayTitle.textContent = "Game Over";
       overlayStats.style.display = "block";
       const isBest = game.score > 0 && game.score === bestScore;

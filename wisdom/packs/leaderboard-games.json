@@ -1,6 +1,6 @@
 {
   "packID": "leaderboard-games",
-  "version": 5,
+  "version": 6,
   "displayName": "Leaderboard-Ready Mini-Games",
   "description": "Patterns extracted from shipping the v1 hosted high-score service across 10+ games on mchatai.com. Every rule here is rooted in a real bug we shipped + had to fix. Apply when generating ANY web mini-app that should integrate with window.mChatAI.leaderboard.",
   "categories": [
@@ -19,7 +19,7 @@
   "guidelines": [
     {
       "id": "lb-001-mode-meta",
-      "rule": "Declare the scoring model up front via `<meta name=\"mchatai-leaderboard-mode\" content=\"default|winstreak|fastest|fewest-moves\">` in <head>. The bridge IIFE reads this to decide what to submit on game-over. `default` = numeric score from DOM (Flappy/Snake/falling-block puzzle/2048/Sudoku/etc — anything with a meaningful per-game score). `winstreak` = consecutive wins vs CPU, tracked in localStorage, submits the streak as score (Tic-Tac-Toe, four-in-a-row, Chess, Checkers, code-breaking puzzle). `fastest` = lowest is best, submit elapsed seconds (mini-crossword, sudoku speed runs). `fewest-moves` = lowest is best, submit move count (chess mate-in-N, sudoku optimization).",
+      "rule": "Declare the scoring model up front via `<meta name=\"mchatai-leaderboard-mode\" content=\"default|winstreak|fastest|fewest-moves|lowest\">` in <head>. The bridge IIFE reads this to decide what to submit on game-over. `default` = numeric score from DOM (Flappy/Snake/falling-block puzzle/2048/Sudoku/etc — anything with a meaningful per-game score). `winstreak` = consecutive wins vs CPU, tracked in localStorage, submits the streak as score (Tic-Tac-Toe, four-in-a-row, Chess, Checkers, code-breaking puzzle). `fastest` = lowest is best, submit elapsed seconds (mini-crossword, sudoku speed runs). `fewest-moves` = lowest is best, submit move count (chess mate-in-N, sudoku optimization). `lowest` = any other number where less is better. Pair this tag with lb-019 so the game sends the number itself.",
       "why": "Turn-based games have no natural per-game numeric score — submitting `1` on every win creates a meaningless ranking. User 2026-05-11 on four-in-a-row: \"what are the points and wins on this? Maybe research this a little bit for games like this.\" Hand-curated templates that omit the meta tag all default to numeric mode, which is correct for arcade games. Filed in: mchatai-source/harness/templates/miniapps/tic-tac-toe-vs-ai/reference.html (winstreak), connect-four-board-game (winstreak).",
       "severity": "important",
       "appliesTo": [
@@ -272,8 +272,24 @@
         "BAD: localStorage 'topTimes' array + an overlay with <input id=\"nameInput\" placeholder=\"YOU\"> and a SAVE button shown on every game-over.",
         "OK offline-only exception: if (!(window.mChatAI && window.mChatAI.leaderboard)) { showLocalBoardAndNamePrompt(); }  // gated to hub-absent only"
       ]
+    },
+    {
+      "id": "lb-019-game-posts-its-own-score",
+      "rule": "Send the score from the game: add `<meta name=\"mchatai-leaderboard-submit\" content=\"game\">` beside the mode tag (lb-001), and call `window.mChatAI.leaderboard.submit({ score, metadata })` exactly once from the single function that ends a run, after the total is final, guarded so it does nothing when `window.mChatAI?.leaderboard` is missing. With that tag the platform never guesses a score from the page's words. Send the same number the finale shows; times in seconds to a tenth; `fastest` and `fewest-moves` only for a finished run; `winstreak` the streak after each win. Not on each level, and not again when the end screen is redrawn. Leave it out of toys, small children's games with nothing to beat, and two-player games on one screen.",
+      "why": "2026-12-15: of the finished games on the Hub, most had a trophy and an empty board. The platform's fallback reads words like 'Game Over' and 'Score:' off the page; a finale that says 'The gate held' or draws on a canvas was never recognized, and a title screen that said 'high score' was taken for an ending. The 25 games that were given the tag and one call each sent the right score, once per run, in a check that played each to its real ending.",
+      "severity": "critical",
+      "appliesTo": [
+        "miniapp",
+        "webspa"
+      ],
+      "examples": [
+        "GOOD: function endRun(){ phase='over'; const total=scoreNow(); showFinale(total); lbSubmit(total,{wave}); }",
+        "GOOD (race): lbSubmit(Math.round(raceSeconds*10)/10,{place}) with mode `fastest`, only when the race is finished",
+        "BAD: lbSubmit(score) inside the animation loop, or in a render function that runs again when the window is resized",
+        "BAD: the mode tag alone on a game whose finale never says 'Game Over' or 'Score' — its board stays empty"
+      ]
     }
   ],
-  "_last_updated": "2026-12-04 — lb-008: pills moved to the top right in May; point at the host slot (u-host-slot)",
-  "lastUpdated": "2026-07-22"
+  "_last_updated": "2026-12-15 — lb-019: the game posts its own score (mchatai-leaderboard-submit=game); lb-001 gains `lowest`",
+  "lastUpdated": "2026-12-15"
 }

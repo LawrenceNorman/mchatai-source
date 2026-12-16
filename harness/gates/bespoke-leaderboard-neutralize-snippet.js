@@ -8,7 +8,8 @@
  * TWO neutralizations, hub-only (where window.mChatAI.leaderboard exists), strict no-op off
  * the hub (offline preview keeps the local board):
  *   1. DATA: no-op localStorage reads/writes for clearly leaderboard-ish keys, so the local
- *      table can't populate. Never touches non-leaderboard storage (settings/save/progress).
+ *      table can't populate. Never touches non-leaderboard storage (settings/save/progress)
+ *      or a single number, which is the player's own best.
  *   2. UI (v2): hide the bespoke NAME/INITIALS entry prompt. The server board uses the
  *      signed-in account name, so a manual name box is dead (its save is no-op'd by #1) AND
  *      confusing -- the user reported being asked to type a name that goes nowhere. We hide
@@ -35,16 +36,21 @@
     try { return !!(window.mChatAI && window.mChatAI.leaderboard); } catch (e) { return false; }
   }
 
+  // One number on its own is the player's saved best, not a table of entries: it stays
+  // (2026-12-15: the stock ScoreBoard component keeps its best under "...bestScore", and a
+  // connected game's BEST read 0 on the hub).
+  function ownBest(v) { return /^\s*-?\d+(\.\d+)?\s*$/.test(String(v)); }
+
   // 1) DATA de-dupe: no-op leaderboard-key localStorage on the hub.
   var proto = window.Storage && window.Storage.prototype;
   if (proto) {
     var _get = proto.getItem, _set = proto.setItem;
     proto.getItem = function (k) {
-      if (onHub() && typeof k === 'string' && KEY_RE.test(k)) { return null; }
-      return _get.apply(this, arguments);
+      var v = _get.apply(this, arguments);
+      return (onHub() && typeof k === 'string' && KEY_RE.test(k) && !ownBest(v)) ? null : v;
     };
     proto.setItem = function (k, v) {
-      if (onHub() && typeof k === 'string' && KEY_RE.test(k)) { return; }
+      if (onHub() && typeof k === 'string' && KEY_RE.test(k) && !ownBest(v)) { return; }
       return _set.apply(this, arguments);
     };
   }

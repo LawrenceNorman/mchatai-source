@@ -2602,6 +2602,47 @@ class SeriesBook(FixtureCase):
         self.assertEqual(data["stories"], {})
         self.assertIn('<meta name="robots" content="noindex">', page)      # unproofread: out of search engines
 
+    def front_dir(self):
+        """A partner's front page: one look, one portrait, one list by decade."""
+        d = os.path.join(self.tmp, "front")
+        for sub in ("looks", "fonts"):
+            os.makedirs(os.path.join(d, sub), exist_ok=True)
+        with open(os.path.join(d, "looks", "plain.css"), "w") as fh:
+            fh.write(".plain-look{color:#111}")
+        with open(os.path.join(d, "face.jpg"), "wb") as fh:
+            fh.write(b"\xff\xd8\xff\xd9")
+        _hw.save_json(os.path.join(d, "faces.json"), [{"k": "0:001-1", "i": 0, "s": 1, "n": "Ada Example", "c": "Seattle.", "src": "face.jpg"}])
+        _hw.save_json(os.path.join(d, "front.json"), {
+            "look": "plain", "title": "The Example Archive", "brand": "Example", "nav": [], "hero": {}, "search": {},
+            "looks": {"plain": {"css": "plain.css", "hero": "wall", "sections": ["follow"], "fonts": []}},
+            "wall": ["0:001-1", "0:999-9"], "follow": {"title": "Follow", "steps": []}, "footer": {"text": [], "links": []}})
+        return d
+
+    def test_an_archive_with_a_front_opens_on_it_and_one_without_is_unchanged(self):
+        import contextlib
+        import io
+        src = self.archive_dir()
+        plain, fronted = os.path.join(self.tmp, "aw-plain"), os.path.join(self.tmp, "aw-front")
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(self.sb.cmd_archive(src, plain), 0)
+            self.sb.cmd_archive(src, fronted, front=self.front_dir())
+        self.assertNotIn("AR.front", read(os.path.join(plain, "index.html")))
+        html = read(os.path.join(fronted, "index.html"))
+        self.assertIn("AR.front", html)
+        self.assertIn(".plain-look", html)
+        self.assertIn("<title>The Example Archive</title>", html)
+        # a portrait the front names but faces.json lacks is reported, never shown as a blank tile
+        self.assertIn("not in faces.json: 0:999-9", said.getvalue())
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+        self.assertEqual([w["n"] for w in data["archive"]["front"]["wall"]], ["Ada Example"])
+
+    def test_an_archive_front_refuses_a_look_it_does_not_have(self):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(self.sb.cmd_archive(self.archive_dir(), os.path.join(self.tmp, "aw-x"), front=self.front_dir(), look="neon"), 2)
+        self.assertIn('no look "neon"', said.getvalue())
+
     def test_a_book_sends_its_old_archive_addresses_to_the_archives_own_site(self):
         import contextlib
         import io

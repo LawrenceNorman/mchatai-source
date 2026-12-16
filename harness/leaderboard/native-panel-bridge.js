@@ -108,6 +108,35 @@
     panelSawGameOverText = false;
   }
 
+  // A game that posts its own score says so; then the words on its page never open the board (2026-12-15).
+  function gamePostsItsScore() {
+    var m = document.querySelector('meta[name="mchatai-leaderboard-submit"]');
+    return !!(m && m.content === "game");
+  }
+
+  // The card goes when the player goes on (Play Again, Enter or Space, or a press anywhere after 4 seconds).
+  // Same rule as the website's bridge.
+  var panelSince = 0;
+  var wentOnFromThisText = false;
+  function playerWentOn(e) {
+    if (!panelUp) return;
+    var card = document.getElementById(PANEL_ID);
+    if (!card || (e.target && card.contains(e.target))) return;
+    var age = Date.now() - panelSince;
+    var goesOn = false;
+    if (e.type === "keydown") {
+      goesOn = (e.key === "Enter" || e.key === " ") && age > 2500;
+    } else {
+      var el = e.target && e.target.closest ? e.target : null;
+      if (el && el.closest('[id^="__mchatai"],[id^="mchatai-"]')) return;
+      var onButton = el && el.closest('button,[role="button"],a,input[type="button"],.btn');
+      goesOn = (onButton && age > 400) || age > 4000;
+    }
+    if (goesOn) { removePanel(); wentOnFromThisText = true; }
+  }
+  window.addEventListener("pointerdown", playerWentOn, true);
+  window.addEventListener("keydown", playerWentOn, true);
+
   function addCloseBtn(card) {
     var x = document.createElement("button");
     x.type = "button";
@@ -122,6 +151,7 @@
   function showPanel(opts) {
     if (panelUp) removePanel();
     panelUp = true;
+    panelSince = Date.now();
     if (opts && opts.explicit) submitTriggeredPanel = true;
     var md = (opts && opts.md) || mode();
 
@@ -214,11 +244,46 @@
   // mini-app and would pop a spurious board whenever a non-game app happens to
   // show "game over"-like text. Games that use submit() without a meta tag
   // still get the submit()-triggered panel above; they just skip the fallback.
+  // Only words the player can SEE count (2026-12-15, same rule as the website's
+  // bridge): innerText keeps a Game Over screen that is faded out with opacity:0,
+  // which brought the board up before the first move.
+  function isSeen(el) {
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      var cs = window.getComputedStyle(n);
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) return false;
+    }
+    return true;
+  }
+  function seesText(re) {
+    if (!document.body || !re.test(document.body.innerText || "")) return false;
+    var found = false;
+    (function look(el) {
+      var inside = false;
+      for (var c = el.firstElementChild; c && !found; c = c.nextElementSibling) {
+        if (/^(__)?mchatai-/.test(c.id || "") || c.tagName === "SCRIPT" || c.tagName === "STYLE") continue;
+        if (re.test(c.innerText || "")) { inside = true; look(c); }
+      }
+      if (found || inside) return;
+      if (el !== document.body) { found = isSeen(el); return; }
+      // Words that sit directly in <body>, or are spread over its children.
+      var own = "";
+      for (var t = el.firstChild; t; t = t.nextSibling) {
+        if (t.nodeType === 3) own += " " + t.nodeValue;
+        else if (t.nodeType === 1 && !/^(__)?mchatai-/.test(t.id || "") && t.tagName !== "SCRIPT" && t.tagName !== "STYLE" && isSeen(t)) own += " " + (t.innerText || "");
+      }
+      found = re.test(own);
+    })(document.body);
+    return found;
+  }
+
   function checkGameOver() {
     var over = false;
-    try { over = GAME_OVER_RE.test(document.body ? document.body.innerText : ""); } catch (_) {}
+    try { over = seesText(GAME_OVER_RE); } catch (_) {}
+    if (!over) wentOnFromThisText = false;
     if (over) {
-      if (!panelUp) showPanel({ score: null, result: null, md: mode(), signedIn: true, topOnly: true });
+      if (!panelUp) {
+        if (!gamePostsItsScore() && !wentOnFromThisText) showPanel({ score: null, result: null, md: mode(), signedIn: true, topOnly: true });
+      }
       else panelSawGameOverText = true;   // recognized text alongside the current panel → can auto-hide on restart
     } else if (panelUp && (!submitTriggeredPanel || panelSawGameOverText)) {
       removePanel();   // restart: remove text-triggered panels, and submit panels that saw recognized text

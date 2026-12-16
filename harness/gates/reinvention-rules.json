@@ -31,6 +31,22 @@
       "note": "Game makes sound: inject the audio floor (Lawrence 2026-12-04, Fast Forward demo + Gatebreak). A master mute; a speaker button in the host strip when the screen shows no sound control of the game's own; looping background sound only while the player plays (up on a tap/key, held 5 s, 1.5 s fade). One-shot effects untouched. Wisdom u-audio-* asks the builder for the same; this is the deterministic floor."
     },
     {
+      "id": "scored-game-never-posts",
+      "kind": "missingScorePost",
+      "correction": "flag",
+      "once": true,
+      "_note": "2026-12-15 (AK.6). The net under builder rule 20 and wisdom lb-019: a game that keeps a score but never sends it shows a trophy over an empty board on the Hub. Never rewrites the game: only the game knows where a run really ends. `once` = say it when it first appears on an app, not on every later change of it (older apps ignore the key).",
+      "_note_exclusive": "The high-score words are in skipIfAny because those builds get the bespoke-board note below, which asks for the same fix; one note is enough.",
+      "requireAllOf": [
+        ["play again", "new game", "game over", "gameover", "run it again", "new run", "try again"],
+        ["final score", "your score", "best score", "bestscore", "score:", ">score<", "best time", "besttime", "best run", "score +=", "score+="],
+        ["keydown", "pointerdown", "touchstart", "mousedown"]
+      ],
+      "skipIfAny": ["mchatai.leaderboard", "leaderboard.submit", "Leaderboard.submitFinal", "GameOverWithRank", "mchatai-leaderboard-submit", "lbSubmit(", "mchatai-leaderboard-mode", "highscore", "high_score", "hiscore", "high score", "top score", "topscore"],
+      "userNote": "This game keeps a score but doesn't send it to a leaderboard, so its board would stay empty on the Community Hub. To connect it, ask for: \"post the final score to the leaderboard when a run ends.\"",
+      "retryHint": "The game keeps a score but never posts it. In <head> add <meta name=\"mchatai-leaderboard-mode\" content=\"default|fastest|fewest-moves|lowest|winstreak\"> and <meta name=\"mchatai-leaderboard-submit\" content=\"game\">, then call window.mChatAI.leaderboard.submit({ score, metadata }) exactly once from the function that ends a run, guarded so it does nothing when window.mChatAI?.leaderboard is missing (wisdom lb-019). Change nothing else."
+    },
+    {
       "id": "bespoke-localstorage-leaderboard",
       "kind": "bespokeLeaderboard",
       "correction": "flag",
@@ -41,7 +57,7 @@
       "_note_one_best_is_not_a_board": "group2 names a TABLE OF ENTRIES, never one player's own record. A single-player saved best - 'Best time 2:41' on a finale screen, behind a key like BEST_KEY or 'game.best.v1' - is a REQUIRED game feature (cli-project-context rule 15: a finale screen with a saved best), not a reinvented leaderboard, and this gate must not tell the author to delete it. Hence the singular forms '_best', 'best_', 'bestscore', 'besttime', 'best_time', 'best time' are OUT (they matched the constant name BEST_KEY in Leeshore, 2026-10-26, and 'best time' in Turnleaf, 2026-10-17 - both single-player games with no board of any kind), and only the PLURAL / ranked forms are in. The arcade terms 'highscore', 'hiscore' and 'top score' stay: they name a score table by convention even in the singular.",
       "skipIfAny": ["mchatai-leaderboard-mode", "window.mChatAI.leaderboard", "mChatAI.leaderboard", "Leaderboard.submitFinal", "GameOverWithRank"],
       "userNote": "This build stores scores in the browser (localStorage) instead of the built-in hub leaderboard. The real cross-player leaderboard is added automatically when you Publish  -  re-iterate with 'use the hub leaderboard (meta tag + score element), remove the local score store' to switch over.",
-      "retryHint": "The app implements a bespoke localStorage high-score/best-score table. REMOVE it (the localStorage read/write AND its on-screen UI) and instead integrate the built-in hub leaderboard: add <meta name=\"mchatai-leaderboard-mode\" content=\"default|fastest|fewest-moves\"> in <head> and expose the score in an element (id=\"score\" or data-mchatai-score). The server injects the real leaderboard UI + submission on publish; do NOT render your own leaderboard UI (wisdom lb-007)."
+      "retryHint": "The app implements a bespoke localStorage high-score/best-score table. REMOVE it (the localStorage read/write AND its on-screen UI) and instead integrate the built-in hub leaderboard: add <meta name=\"mchatai-leaderboard-mode\" content=\"default|fastest|fewest-moves\"> in <head> with <meta name=\"mchatai-leaderboard-submit\" content=\"game\"> beside it, and post the final score once when a run ends with window.mChatAI.leaderboard.submit({ score, metadata }) (wisdom lb-019). The server injects the real leaderboard UI + submission on publish; do NOT render your own leaderboard UI (wisdom lb-007)."
     },
     {
       "id": "bespoke-leaderboard-alongside-hub",

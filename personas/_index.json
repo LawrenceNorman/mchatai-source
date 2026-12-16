@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.14.4",
+ "version": "2026.12.15.1",
  "personas": [
   {
    "id": "general-assistant",
@@ -2491,6 +2491,119 @@
    "summary": "Finds a site's news feed from its address, such as thestranger.com, and adds it to the sources this agent searches.",
    "title": "Add a site to this agent",
    "whenToUse": "Use when the person names a site this agent should read or follow."
+  },
+  {
+   "appIntent": false,
+   "arguments": [
+    {
+     "name": "title",
+     "type": "string",
+     "required": true,
+     "description": "What the event is, short, naming who or what it is with, such as 'Meeting with Ana at the library'"
+    },
+    {
+     "name": "start",
+     "type": "string",
+     "required": true,
+     "description": "The day and time in the person's own words, such as 'Thursday at 3pm' (the app works out the date), or 2026-10-01T15:00; a day with no time is an all-day event"
+    },
+    {
+     "name": "minutes",
+     "type": "int",
+     "required": false,
+     "description": "How long, in minutes; empty for an hour"
+    },
+    {
+     "name": "location",
+     "type": "string",
+     "required": false,
+     "description": "Where, when they said"
+    },
+    {
+     "name": "notes",
+     "type": "string",
+     "required": false,
+     "description": "Anything else worth keeping on the event"
+    },
+    {
+     "name": "calendar",
+     "type": "string",
+     "required": false,
+     "description": "One of their calendars, only when they named one"
+    }
+   ],
+   "asksOnItsOwnCard": true,
+   "capability": "calendar.propose",
+   "example": "Put lunch with Ana on my calendar for Friday at noon",
+   "id": "addToCalendar",
+   "inputs": [],
+   "network": false,
+   "outputs": [
+    "Event"
+   ],
+   "reason": true,
+   "releaseLanes": [
+    "debug",
+    "developerID"
+   ],
+   "routeOnPane": [
+    "aiCalendar"
+   ],
+   "routePhrases": [
+    "calendar appointment",
+    "calendar event",
+    "calendar entry",
+    "calendar slot",
+    "calendar block",
+    "calendar invite",
+    "calendar item",
+    "calendar reminder",
+    "to my calendar",
+    "to the calendar",
+    "to calendar",
+    "in my calendar",
+    "on my calendar for",
+    "on my calendar at",
+    "on my calendar on",
+    "put it on my calendar",
+    "put this on my calendar",
+    "put that on my calendar",
+    "put it on the calendar",
+    "on my calendar tomorrow",
+    "on my calendar this",
+    "on my calendar next",
+    "make an appointment",
+    "set an appointment",
+    "add an appointment",
+    "create an appointment",
+    "schedule an appointment",
+    "book an appointment",
+    "set up a meeting",
+    "schedule a meeting",
+    "book a meeting",
+    "add a meeting",
+    "create a meeting",
+    "schedule a call",
+    "set up a call",
+    "schedule time",
+    "schedule lunch",
+    "schedule dinner",
+    "schedule coffee",
+    "add an event",
+    "create an event",
+    "make an event",
+    "new event",
+    "new appointment",
+    "block off",
+    "block out",
+    "block time",
+    "time slot",
+    "save the date"
+   ],
+   "safetyClass": "write",
+   "summary": "Puts an event on a card for your own calendar, with its day, time and place and anything already on your calendar then. Nothing is added until you press Add to Calendar.",
+   "title": "Add to my calendar",
+   "whenToUse": "Use when the person asks to put something on their calendar, or to make, block, book or schedule an appointment, a meeting or a time slot for themselves. Run it as well as Draft an email when they ask for both. It makes a card and NEVER adds the event itself: only the person's Add to Calendar does, so say it is ready for them to add, never that it was added. It invites nobody. Use only a day and time the person or their material gave; when there is none, ask for it instead."
   },
   {
    "appIntent": false,

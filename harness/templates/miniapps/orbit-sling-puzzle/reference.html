@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="mchatai-leaderboard-mode" content="default">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbit Sling</title>
 <style>
@@ -310,6 +316,7 @@
 
   function winLevel(){
     if(level>=LEVELS.length-1){
+      lbSubmit(totalCollected);
       showMsg('🎉 Galaxy Conquered!',`You completed all ${LEVELS.length} systems!<br>Final stars on this run: <b style="color:#ffe066">${totalCollected}</b><br>Last attempts: ${attempts}`,'Play Again',()=>{ level=0; totalCollected=0; loadLevel(0); });
     } else {
       const perfect = collected===starTotal ? '<br>⭐ Perfect run!' : '';

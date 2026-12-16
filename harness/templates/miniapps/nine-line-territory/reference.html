@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="mchatai-leaderboard-mode" content="winstreak">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
+<script>
+/* Wins in a row against the computer, sent to the game's public board after each win. */
+function lbWin(won){var k='nine-line-territory.streak',n=0;try{n=+localStorage.getItem(k)||0;}catch(e){}n=won?n+1:0;try{localStorage.setItem(k,String(n));}catch(e){}if(won)lbSubmit(n);}
+</script>
 <title>Nine-Line Territory</title>
 <style>
 :root {
@@ -481,6 +491,7 @@ function endGame() {
   const whiteScore = t[WHITE] + captures[WHITE] + KOMI;
   document.getElementById('final-black').textContent = blackScore.toFixed(1);
   document.getElementById('final-white').textContent = whiteScore.toFixed(1);
+  if (blackScore !== whiteScore) lbWin(blackScore > whiteScore);
   let winner;
   if (blackScore > whiteScore) winner = 'BLACK WINS by ' + (blackScore - whiteScore).toFixed(1) + '!';
   else if (whiteScore > blackScore) winner = 'WHITE WINS by ' + (whiteScore - blackScore).toFixed(1);

@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="mchatai-leaderboard-mode" content="default">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="theme-color" content="#3b1361" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1249,6 +1255,7 @@
       ovBody.textContent = last
         ? `You cleared every level. Total score: ${cumulativeScore.toLocaleString()}. Start a fresh run?`
         : `Tasty work. Total so far: ${cumulativeScore.toLocaleString()}. Ready for the next level?`;
+      if (last) lbSubmit(cumulativeScore, { level: level + 1 });
       ovBtn.textContent = last ? 'New Game+' : 'Next Level';
       ovBtn.onclick = () => {
         if (last) { cumulativeScore = 0; if (lbEl) lbEl.textContent = '0'; startLevel(0); }
@@ -1265,6 +1272,7 @@
       if (lbEl) lbEl.textContent = String(cumulativeScore + reached);
       ovTitle.textContent = 'Out of Moves';
       ovBody.textContent = `Reached ${reached.toLocaleString()} of ${target.toLocaleString()} on this level. Total run: ${(cumulativeScore + reached).toLocaleString()}. Try again?`;
+      lbSubmit(cumulativeScore + reached, { level: level + 1 });
       ovBtn.textContent = 'Retry Level';
       ovBtn.onclick = () => startLevel(level);
       ovStars.style.display = 'none';

@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="mchatai-leaderboard-mode" content="default">
+<meta name="mchatai-leaderboard-submit" content="game">
+<script>
+/* Score to the game's public board on mchatai.com and in the mChatAI apps. Does nothing anywhere else. */
+function lbSubmit(score,metadata){try{var b=window.mChatAI&&window.mChatAI.leaderboard;if(b&&b.submit&&isFinite(score)&&score>0){var r=b.submit({score:score,metadata:metadata||{}});if(r&&r.catch)r.catch(function(){});}}catch(e){}}
+</script>
 <meta name="viewport" content="width=360,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a0e27">
@@ -415,6 +421,7 @@ body{display:flex;align-items:center;justify-content:center}
 
   function gameOver(){
     running=false;
+    lbSubmit(score);
     if(score>best){
       best=score;
       try{localStorage.setItem(BEST_KEY,String(best));}catch(e){}

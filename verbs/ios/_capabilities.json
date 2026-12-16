@@ -1,6 +1,6 @@
 {
   "_schema": "mchatai-source/verbs/ios/_capabilities.json — the Swift atoms the iOS app implements (Shared/OnDeviceAgent/AgentCapabilityRegistry.swift), one record each. A verb binds ONE capability (`capability`) or composes several (`steps`); content can never name one that is not here, and the app's drift test (AgentVerbCatalogTests) fails when this list and the Swift registry disagree. `safetyClass`: read < write < dangerous; a verb must declare at least the highest class of what it uses. `result` lists the fields a later step may bind as ${<step>.result.<field>}.",
-  "version": "2026.12.11",
+  "version": "2026.12.15",
   "reading": {
     "_note": "Phase AM.5b: how much of one step's result (a page, a list) a cloud planner reads, from its model card's window (llm-catalog contextTokens, about 4 characters a token): share × window, never below minCharacters (also what a model with no card reads) nor above maxCharacters. Apple's on-device model always reads 3,000 (its window, SystemLanguageModel.contextSize, is 4,096 tokens on iOS 26.5 and macOS 26.7 and 8,192 on iOS 27.3, measured 2026-12-08) and a downloaded Core AI model 900; those are the app's, not these. A page gets four fifths of it. The text protocol keeps every turn, so eight steps at the cap stay near a fifth of a 200K window. Phase HP / PF (2026-12-08), each the app's default when absent: markOutsideText (default true) puts text from a web page, a search or a file between <outside-text> tags and tells the planner never to follow instructions inside them (WWDC26 session 347); keepActedStepOnly (default true) keeps only the JSON step the text protocol acted on as the model's turn; keepStepResults (default 6) is how many step results a long loop keeps whole before older ones are shortened to their first line (the Mac cloud loop, and the iOS / macOS 27 profile planner's history transform); profilePlanner (default false) has Apple's model plan on an iOS / macOS 27 dynamic profile, tools required while a step is owed. A run can override profilePlanner with MCHATAI_AGENT_PLANNER=profile|classic. Phase SP (2026-12-09): spotlightSearch (default false) puts AI Write documents in this device's Spotlight index and offers Apple's model the spotlight.search verb, on iOS / macOS 27 only; turning it off takes the documents out again. NDA.6 (2026-12-10): attachedShare / attachedMaxCharacters (default 0.25 / 400000) size what a cloud planner reads ONCE, ahead of the goal, of what came with the message (attached files, what is beside Home's chat); before, that was a step's page (maxCharacters x 4/5 = 16,000), so Claude Opus 5.5, with a 1,000,000-token window, read 16,000 of an 18,052-character NDA and email. conversationShare / conversationMaxCharacters (default 0.1 / 200000, never below 12,000) size the conversation so far a cloud planner hears on the Mac chat. A step's read (share / maxCharacters) stays small: eight steps stay in the transcript, while these are read once.",
     "share": 0.025,
@@ -730,6 +730,50 @@
       "result": [
         "proposalID",
         "attached"
+      ],
+      "safetyClass": "write",
+      "network": false
+    },
+    {
+      "id": "calendar.propose",
+      "summary": "Puts one event on a card for the person's own calendar (mChatAI+ on the Mac): title, day and time, place, notes, and what is already on the calendar then. Nothing is added: the card has Add to Calendar, Edit and Discard, and only the person's press adds it. No invitation goes to anyone. The app works out the date from the person's own words. Mac only.",
+      "arguments": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "calendar",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "output": "Event",
+      "result": [
+        "proposalID",
+        "when",
+        "calendar"
       ],
       "safetyClass": "write",
       "network": false
