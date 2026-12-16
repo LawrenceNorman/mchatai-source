@@ -12,7 +12,7 @@
     "No pinned flag: Notes does not tell another app which notes are pinned, so the person picks by title.",
     "Every read returns ascii(JSON.stringify(…)): plain ASCII, so a note's own line separators cannot split the answer."
   ],
-  "version": 1,
+  "version": 2,
   "packs": [
     {
       "id": "com.apple.Notes",
@@ -88,6 +88,74 @@
         "maxCharacters": 4000,
         "refreshMinutes": 30,
         "more": "The whole note is one call away for a reader with tools: applet macapps, verb read, args {\"app\":\"Notes\",\"title\":\"<this note's title>\"}."
+      }
+    },
+    {
+      "id": "com.google.Chrome",
+      "name": "Google Chrome",
+      "symbol": "globe",
+      "summary": "Your assistant reads which pages are open in Chrome: each tab's title and address. Incognito windows are left out. It does not read the pages, your history or your passwords, and it never opens or closes a tab.",
+      "reads": [
+        {
+          "id": "lists",
+          "title": "List what can be read",
+          "language": "JavaScript",
+          "timeoutSeconds": 20,
+          "source": [
+            "// One thing to pick. Asks Chrome nothing.",
+            "function run(argv) {",
+            "  var app = Application(\"Google Chrome\");",
+            "  return JSON.stringify({count: 1, items: [{title: \"Open tabs\", modified: \"\"}]});",
+            "}"
+          ]
+        },
+        {
+          "id": "tabs",
+          "title": "Read the open tabs",
+          "language": "JavaScript",
+          "args": [
+            "title"
+          ],
+          "timeoutSeconds": 30,
+          "source": [
+            "// Plain ASCII out: a page title may hold characters that a line-by-line reader, or a stream cut mid-character, would",
+            "// break. Every one becomes a \\uXXXX escape, which any JSON reader turns back.",
+            "function ascii(text) {",
+            "  return text.replace(/[\\u007f-\\uffff]/g, function (c) { return \"\\\\u\" + (\"0000\" + c.charCodeAt(0).toString(16)).slice(-4); });",
+            "}",
+            "function run(argv) {",
+            "  var app = Application(\"Google Chrome\");",
+            "  // Asking a closed app for anything else would start it.",
+            "  if (!app.running()) return ascii(JSON.stringify({title: argv[0], modified: \"\", text: \"Chrome is not open.\"}));",
+            "  var lines = [];",
+            "  var windows = app.windows();",
+            "  for (var i = 0; i < windows.length; i++) {",
+            "    // Only a window that says it is a normal one: incognito is never listed, nor one whose kind is not known.",
+            "    if (windows[i].mode() !== \"normal\") continue;",
+            "    var titles = windows[i].tabs.title(), addresses = windows[i].tabs.url();",
+            "    for (var j = 0; j < addresses.length; j++) {",
+            "      var address = String(addresses[j] || \"\");",
+            "      if (!/^https?:/.test(address)) continue;",
+            "      // What follows ? or # can hold a search, a sign-in code or a person's name",
+            "      address = address.split(\"?\")[0].split(\"#\")[0];",
+            "      var line = \"- \" + String(titles[j] || \"\").replace(/\\s+/g, \" \").slice(0, 140) + \" (\" + address.slice(0, 200) + \")\";",
+            "      if (lines.indexOf(line) < 0) lines.push(line);",
+            "    }",
+            "  }",
+            "  return ascii(JSON.stringify({title: argv[0], modified: \"\", text: lines.length ? lines.slice(0, 150).join(\"\\n\") : \"No pages are open in a normal window.\"}));",
+            "}"
+          ]
+        }
+      ],
+      "daily": {
+        "pickFrom": "lists",
+        "read": "tabs",
+        "pickLabel": "What your assistant reads in Chrome",
+        "pickPrompt": "Pick what to share from Chrome.",
+        "heading": "Chrome",
+        "maxCharacters": 4000,
+        "refreshMinutes": 30,
+        "more": "The whole list is one call away for a reader with tools: applet macapps, verb read, args {\"app\":\"Google Chrome\",\"title\":\"Open tabs\"}."
       }
     }
   ]

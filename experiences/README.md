@@ -38,12 +38,20 @@ slug), `pack` (a persona pack; the iPhone opens these once Chat has the route, a
 names an entitlement (`touchlanguage`); `platforms` limits an entry to `ios` or `mac`. The iPhone adds the person's own
 daily series ("Daily Update") on the device; they are never in this file.
 
+`live: true` (set in `overrides.json`, only for a page with a `url`) marks a page of ours that is kept up to date. When Home's
+chat on the Mac looks something up, it reads the live pages that fit before it searches the web. Leave it off a page nobody
+refreshes.
+
 ## Matching, and when the person chooses
 
 Each request is scored against an entry's title, keywords, summary and example requests (weights in `sources.json`
 → `matching`). The entries within `choiceShare` of the best score, at most `maximumChoices`, are offered: one opens, a
 few are offered to pick from (Siri's choice prompt; links to tap in the chat). "Teach me about money" today offers both
 Money Calculators and Money Check-In.
+
+Home's chat on the Mac also shows the model the closest few entries with every message (`home/lookups.json` → `own`). The model
+links one only when it is better than its own words, and the link is drawn as a card. So a good `summary` matters as much as the
+keywords: it is what the model judges by.
 
 ## Content packs (`packs/<id>.json`)
 

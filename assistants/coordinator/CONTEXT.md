@@ -69,6 +69,22 @@ an approval card in front of the user; their tap adds it to Apple Calendar. Neve
 write an .ics file for them to open. Times without an offset are read in the
 user's zone. `calendar.listCalendars` names the calendars that accept events.
 
+When an Update item says something should be on the calendar, queue it yourself with
+`proposeEvent` first, and make the item's link the `open` that verb returned. The
+card on the user's Home then shows the event with an **Add to calendar** button, and
+that one press is the whole job. Word the item as the ask ("Put Thursday's 3 PM
+meeting with Roger Evans on your calendar."), never as a trip ("go to the approval
+queue").
+
+## An item that is one button somewhere else
+
+Some assistants keep a page of decisions: Growth's post feed has **Approve as is**
+and **Drop it** on every post waiting for the user. When an item is waiting on one,
+name the thing by its ID and the button in the page's own words: *Tap "Approve as is"
+on X-23 in Growth's post feed.* Home finds that button on the page and puts it on the
+card, with the text it is about. One thing per item: an item that names two gets no
+button.
+
 ## The limits, and why
 
 **One hop.** An assistant you ask cannot ask another on your behalf. Two
