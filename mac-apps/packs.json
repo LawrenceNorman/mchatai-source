@@ -1,0 +1,94 @@
+{
+  "_doc": [
+    "What mChatAI+ may READ in another app on the Mac (Phase NT, 2026-12-15). Read by MacAppPacks in the Mac app.",
+    "A pack names one app (its bundle id) and its reads. A read is a small JavaScript for Automation script that asks the",
+    "app for something and returns ONE JSON object. mChatAIShell runs it with osascript, and only for an app the person",
+    "switched on in Settings > Apps on this Mac.",
+    "Reads only. The Mac app refuses a script that names another app, runs a shell command, loads other code, or sets,",
+    "makes, moves or deletes anything (MacAppRules.refusal). mac-apps/_tests/test_mac_app_packs.py holds the same rules.",
+    "A read that lists things returns {\"items\":[{\"title\":…,\"modified\":<ISO date>}]}. A read of one thing takes the",
+    "title as its only value and returns {\"title\":…,\"modified\":…,\"text\":…} or {\"error\":<a sentence for the person>}.",
+    "daily: the things the person picks to share with their assistant each day. pickFrom lists them, read reads one.",
+    "No pinned flag: Notes does not tell another app which notes are pinned, so the person picks by title.",
+    "Every read returns ascii(JSON.stringify(…)): plain ASCII, so a note's own line separators cannot split the answer."
+  ],
+  "version": 1,
+  "packs": [
+    {
+      "id": "com.apple.Notes",
+      "name": "Notes",
+      "symbol": "note.text",
+      "summary": "Your assistant reads the notes you pick, such as a to-do note. It never changes, adds or deletes a note.",
+      "reads": [
+        {
+          "id": "titles",
+          "title": "List note titles",
+          "language": "JavaScript",
+          "timeoutSeconds": 45,
+          "source": [
+            "// Plain ASCII out: a note may hold line separators (U+2028) and other characters that a line-by-line reader, or a",
+            "// stream cut mid-character, would break. Every one becomes a \\uXXXX escape, which any JSON reader turns back.",
+            "function ascii(text) {",
+            "  return text.replace(/[\\u007f-\\uffff]/g, function (c) { return \"\\\\u\" + (\"0000\" + c.charCodeAt(0).toString(16)).slice(-4); });",
+            "}",
+            "function run(argv) {",
+            "  var app = Application(\"Notes\");",
+            "  var names = app.notes.name();",
+            "  var dates = app.notes.modificationDate();",
+            "  var items = [];",
+            "  for (var i = 0; i < names.length; i++) {",
+            "    items.push({title: names[i], modified: dates[i] ? dates[i].toISOString() : \"\"});",
+            "  }",
+            "  items.sort(function (a, b) { return a.modified < b.modified ? 1 : (a.modified > b.modified ? -1 : 0); });",
+            "  return ascii(JSON.stringify({count: items.length, items: items.slice(0, 500)}));",
+            "}"
+          ]
+        },
+        {
+          "id": "note",
+          "title": "Read one note",
+          "language": "JavaScript",
+          "args": [
+            "title"
+          ],
+          "timeoutSeconds": 30,
+          "source": [
+            "// Plain ASCII out: a note may hold line separators (U+2028) and other characters that a line-by-line reader, or a",
+            "// stream cut mid-character, would break. Every one becomes a \\uXXXX escape, which any JSON reader turns back.",
+            "function ascii(text) {",
+            "  return text.replace(/[\\u007f-\\uffff]/g, function (c) { return \"\\\\u\" + (\"0000\" + c.charCodeAt(0).toString(16)).slice(-4); });",
+            "}",
+            "function run(argv) {",
+            "  var app = Application(\"Notes\");",
+            "  var names = app.notes.name();",
+            "  function plain(text) { return String(text).trim().toLowerCase().replace(/[:\\s]+$/, \"\"); }",
+            "  // The title as written first; then the same words whatever their capitals, and with or without a closing colon.",
+            "  var same = [], near = [], wanted = plain(argv[0]);",
+            "  for (var i = 0; i < names.length; i++) {",
+            "    if (names[i] === argv[0]) same.push(i); else if (plain(names[i]) === wanted) near.push(i);",
+            "  }",
+            "  var found = same.length ? same : near, best = null, when = null;",
+            "  for (var j = 0; j < found.length; j++) {",
+            "    var note = app.notes[found[j]], edited = note.modificationDate();",
+            "    if (best === null || edited > when) { best = note; when = edited; }",
+            "  }",
+            "  if (best === null) return ascii(JSON.stringify({error: \"No note has that title now. It may have been renamed.\"}));",
+            "  if (best.passwordProtected()) return ascii(JSON.stringify({error: \"That note is locked, so it was not read.\"}));",
+            "  return ascii(JSON.stringify({title: best.name(), modified: when ? when.toISOString() : \"\", shared: best.shared(), text: best.plaintext()}));",
+            "}"
+          ]
+        }
+      ],
+      "daily": {
+        "pickFrom": "titles",
+        "read": "note",
+        "pickLabel": "Notes your assistant reads",
+        "pickPrompt": "Pick the notes to share. Your assistant reads only these.",
+        "heading": "Notes app",
+        "maxCharacters": 4000,
+        "refreshMinutes": 30,
+        "more": "The whole note is one call away for a reader with tools: applet macapps, verb read, args {\"app\":\"Notes\",\"title\":\"<this note's title>\"}."
+      }
+    }
+  ]
+}

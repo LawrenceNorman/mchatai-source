@@ -1,7 +1,29 @@
 {
-  "_doc": "One-tap actions for the file open beside Home's chat in mChatAI+ (Mac), keyed by the file's family. They take the place of the pin's starters while a file is beside the chat and the composer is empty. A tap SENDS the prompt, with the file beside the chat. Rules: three at most are shown, in this order, after filtering; each label is a complete request under 48 characters. 'needs' lists abilities (see, ocr, hear, watch, stt, searchWeb): every one must be reachable on this Mac (tunnel diagAbilities), and an empty list means any chat model can do it. 'step' names the agent step that does the work (verbs/mac/_capability-map.json): the action shows only once this Mac can run that step, so an action never promises what the agent cannot do. 'status': 'trial' hides an action until its trial passes. Families: audio, image, video, pdf, document (Word, RTF, EPUB), slides (PowerPoint), html, code, data (CSV, JSON, Excel), text. What the chat gets: a recording's words transcribed on the Mac (on-device, free), a video's words plus a sheet of frames, a picture plus its recognized text, every sheet of a spreadsheet, every slide's text, a book's chapters. Plan: mchatai_macOS/docs/CAPABILITY_GATED_ACTIONS_PLAN.md (GA.3).",
+  "_doc": "One-tap actions for the file open beside Home's chat in mChatAI+ (Mac), keyed by the file's family. They take the place of the pin's starters while a file is beside the chat and the composer is empty. A tap SENDS the prompt, with the file beside the chat. Rules: three at most are shown, in this order, after filtering; each label is a complete request under 48 characters. 'needs' lists abilities (see, ocr, hear, watch, stt, searchWeb): every one must be reachable on this Mac (tunnel diagAbilities), and an empty list means any chat model can do it. 'step' names the agent step that does the work (verbs/mac/_capability-map.json): the action shows only once this Mac can run that step, so an action never promises what the agent cannot do. 'status': 'trial' hides an action until its trial passes. 'card': true also puts the action on the card a snip leaves in the corner of the screen. Families: snip (a picture the snip key took; without this family a snip is an image), audio, image, video, pdf, document (Word, RTF, EPUB), slides (PowerPoint), html, code, data (CSV, JSON, Excel), text. What the chat gets: a recording's words transcribed on the Mac (on-device, free), a video's words plus a sheet of frames, a picture plus its recognized text, every sheet of a spreadsheet, every slide's text, a book's chapters. Plan: mchatai_macOS/docs/CAPABILITY_GATED_ACTIONS_PLAN.md (GA.3).",
   "version": 1,
   "kinds": {
+    "snip": [
+      {
+        "id": "snip.calendar",
+        "label": "Add to calendar",
+        "prompt": "Add the event in this snip to my calendar. If it shows more than one event, ask me which one.",
+        "needs": [],
+        "step": "calendar.propose",
+        "card": true
+      },
+      {
+        "id": "snip.summary",
+        "label": "What does this say?",
+        "prompt": "Tell me what this snip says, shortest first: the main point, then anything I have to do and by when.",
+        "needs": []
+      },
+      {
+        "id": "snip.reply",
+        "label": "Draft a reply to this",
+        "prompt": "Draft a reply to the message in this snip, in my voice, and show it to me here.",
+        "needs": []
+      }
+    ],
     "audio": [
       {
         "id": "audio.words",
