@@ -90,3 +90,25 @@ Each fetch call goes through `_get_valid_access_token(email)`:
 - Tokens stay on this machine in `~/.config/mchatai/inbox-accounts/`. They are never sent to any mChatAI server.
 - The `/accounts` endpoint returns email addresses + expiry timestamps but never the token strings (privacy contract — same as `gmail-manager`'s status endpoint).
 - Removing an account via `DELETE /accounts/{email}` wipes the entire account directory locally; to fully revoke server-side, the user should also visit https://myaccount.google.com/permissions.
+
+## Meet: busy times and Google Meet events (1.15.0, Phase BK)
+
+For the owner's booking page at mchatai.com/meet, served by their own mChatAI+
+(`mchatai_macOS/docs/MEET_ARCHITECTURE.md` §5a and §6).
+
+- `GET /calendar/busy?days=60`: every calendar of every account that can read
+  calendars (`key` = `account|calendarId`), and `busy: [key, startMs, endMs]`.
+  Only timed events that hold time: not all-day, not marked Free, not cancelled,
+  not declined, and not the Meet events these routes made (ids `mchatai…`: a
+  booking holds its own time). No titles, people or text ever leave this route.
+  Calendar ids are escaped in the URL (holiday calendars hold `#`).
+- `POST /accounts/{email}/calendar/meet-events` (`summary, description, start, end`
+  in ms, `timeZone`, `requestId` = the booking id): an event in the owner's own
+  calendar with a fresh Google Meet link; answers `meetUrl`. The event id is
+  derived from `requestId`, so asking twice returns the same event and link.
+  Google's own invitation emails stay off (`sendUpdates=none`).
+- `PATCH` / `DELETE /accounts/{email}/calendar/meet-events/{id}`: move or remove
+  such an event. Delete refuses any id these routes did not make.
+- These need the opt-in `services=calendar-events` (scope `calendar.events`),
+  asked for one account at a time (`hint=` opens Google's chooser on it).
+  `can_write_calendar` on `/accounts` says whether an account has it.

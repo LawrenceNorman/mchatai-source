@@ -114,6 +114,16 @@ TASKS_RW_SCOPE = "https://www.googleapis.com/auth/tasks"
 DRIVE_RW_SCOPE = "https://www.googleapis.com/auth/drive"
 DRIVE_ACTIVITY_SCOPE = "https://www.googleapis.com/auth/drive.activity.readonly"
 
+# Phase BK (Meet, 2026-12-19) — add events to Google Calendar, each with its own
+# Google Meet link. OPT-IN like drive-rw: asked for only when the owner presses
+# "Allow Google Meet links" for one account in AI Calendar's Meeting page panel.
+# Google has no "create Meet links only" scope that works for personal accounts,
+# and a Meet link made through Calendar is what Google Calendar itself does. The
+# routes below only ever touch events THEY created (the caller keeps the id) and
+# never send Google's own invitation emails (sendUpdates=none).
+CALENDAR_EVENTS_SCOPE = "https://www.googleapis.com/auth/calendar.events"
+CALENDAR_FULL_SCOPE = "https://www.googleapis.com/auth/calendar"
+
 # What `services=` on /accounts/add may name, and the scope each one adds.
 SERVICE_SCOPES = {
     "drive": DRIVE_SCOPE,
@@ -126,6 +136,7 @@ SERVICE_SCOPES = {
     "tasks-rw": TASKS_RW_SCOPE,
     "activity": DRIVE_ACTIVITY_SCOPE,
     "drive-rw": DRIVE_RW_SCOPE,
+    "calendar-events": CALENDAR_EVENTS_SCOPE,
 }
 
 
@@ -171,7 +182,13 @@ def _can_write_drive(tokens: Dict[str, Any]) -> bool:
 
 
 def _can_read_calendar(tokens: Dict[str, Any]) -> bool:
-    return CALENDAR_SCOPE in _granted_scopes(tokens)
+    granted = _granted_scopes(tokens)
+    return CALENDAR_SCOPE in granted or CALENDAR_FULL_SCOPE in granted
+
+
+def _can_write_calendar(tokens: Dict[str, Any]) -> bool:
+    granted = _granted_scopes(tokens)
+    return CALENDAR_EVENTS_SCOPE in granted or CALENDAR_FULL_SCOPE in granted
 
 
 def _can_read_contacts(tokens: Dict[str, Any]) -> bool:
@@ -194,6 +211,8 @@ class AccountInfo(BaseModel):
     can_write_tasks: bool = False
     can_read_activity: bool = False
     can_write_drive: bool = False
+    # Phase BK — Google Calendar events + Meet links (opt-in `calendar-events`).
+    can_write_calendar: bool = False
 
 
 class AccountsList(BaseModel):
@@ -215,6 +234,8 @@ class AddAccountResult(BaseModel):
     can_write_tasks: bool = False
     can_read_activity: bool = False
     can_write_drive: bool = False
+    # Phase BK — Google Calendar events + Meet links (opt-in `calendar-events`).
+    can_write_calendar: bool = False
 
 
 class GmailMessage(BaseModel):
@@ -445,6 +466,7 @@ async def list_accounts() -> AccountsList:
                 can_write_tasks=_can_write_tasks(t),
                 can_read_activity=_can_read_activity(t),
                 can_write_drive=_can_write_drive(t),
+                can_write_calendar=_can_write_calendar(t),
             ))
     return AccountsList(
         accounts=items,
@@ -453,7 +475,7 @@ async def list_accounts() -> AccountsList:
 
 
 @router.post("/accounts/add", response_model=AddAccountResult)
-async def add_account(access: str = "modify", services: str = "mail") -> AddAccountResult:
+async def add_account(access: str = "modify", services: str = "mail", hint: str = "") -> AddAccountResult:
     """Run OAuth loopback flow for a new Google account. Long-running
     (≤5 min while user completes consent in browser).
     """
@@ -594,6 +616,9 @@ async def add_account(access: str = "modify", services: str = "mail") -> AddAcco
                 "prompt": "consent",
                 "state": state,
                 "include_granted_scopes": "true",
+                # Phase BK — widening ONE account (Meet links for this address): Google's
+                # chooser opens on it instead of making the person pick among theirs.
+                **({"login_hint": hint.strip()} if hint.strip() else {}),
             })
         )
 
@@ -685,6 +710,7 @@ async def add_account(access: str = "modify", services: str = "mail") -> AddAcco
         can_write_tasks=_can_write_tasks(token_blob),
         can_read_activity=_can_read_activity(token_blob),
         can_write_drive=_can_write_drive(token_blob),
+        can_write_calendar=_can_write_calendar(token_blob),
     )
 
 
@@ -2715,6 +2741,239 @@ async def calendar_events_all_accounts(
     await asyncio.gather(*(_one(e) for e in emails))
     events.sort(key=lambda e: e.start)
     return CalendarResult(events=events, accounts=emails, errors=errors)
+
+
+# ── Meet (Phase BK, 2026-12-19): busy times and Google Meet events ──
+#
+# For the owner's booking page at mchatai.com/meet, which their own mChatAI+ serves
+# (docs/MEET_ARCHITECTURE.md §5a, §6). Busy times leave as start and end ONLY: no
+# title, no people, no calendar text, because they are published to a public page.
+
+class BusyCalendar(BaseModel):
+    key: str                    # "<account>|<calendarId>": stable, what the owner ticks
+    account: str
+    id: str
+    title: str = Field(default="")
+    primary: bool = False
+    writable: bool = False
+
+
+class BusyResult(BaseModel):
+    calendars: List[BusyCalendar] = Field(default_factory=list)
+    busy: List[List[Any]] = Field(default_factory=list)     # [key, startMs, endMs]
+    errors: Dict[str, str] = Field(default_factory=dict)
+
+
+def _events_url(cal_id: str) -> str:
+    """A calendar's events URL. Ids can hold `#` (holiday calendars) and `@`: escaped."""
+    from urllib.parse import quote
+    return CALENDAR_EVENTS_URL_FMT.format(cal_id=quote(cal_id or "primary", safe="@."))
+
+
+def _ms(rfc3339: str) -> Optional[int]:
+    from datetime import datetime
+    try:
+        return int(datetime.fromisoformat(str(rfc3339).replace("Z", "+00:00")).timestamp() * 1000)
+    except (TypeError, ValueError):
+        return None
+
+
+def _busy_blocks(items: List[Dict[str, Any]]) -> List[tuple]:
+    """The events that hold time: timed, not marked Free, not cancelled, not declined.
+
+    All-day events never block: on a real calendar they are birthdays, holidays and
+    reminders ("WALL" markers), and Google marks them Free by default anyway. Nor do
+    the Meet events these routes made ("mchatai…" ids): a booking holds its own time.
+    """
+    out = []
+    for item in items or []:
+        if item.get("status") == "cancelled" or item.get("transparency") == "transparent":
+            continue
+        if str(item.get("id") or "").startswith("mchatai"):
+            continue
+        start, end = item.get("start") or {}, item.get("end") or {}
+        if "dateTime" not in start or "dateTime" not in end:
+            continue
+        if any(a.get("self") and a.get("responseStatus") == "declined" for a in (item.get("attendees") or [])):
+            continue
+        s, e = _ms(start["dateTime"]), _ms(end["dateTime"])
+        if s is not None and e is not None and e > s:
+            out.append((s, e))
+    return out
+
+
+@router.get("/calendar/busy", response_model=BusyResult)
+async def calendar_busy(days: int = 60) -> BusyResult:
+    """Every calendar of every account that can read calendars, and when each is busy."""
+    days = max(1, min(int(days), 120))
+    time_min, time_max = _rfc3339_now_window(days)
+    result = BusyResult()
+
+    async def _account(email: str) -> None:
+        try:
+            token = await _token_for_service(email, CALENDAR_SCOPE, "calendar")
+        except HTTPException as e:
+            result.errors[email] = e.detail.get("message", str(e.detail)) if isinstance(e.detail, dict) else str(e.detail)
+            return
+        headers = {"Authorization": f"Bearer {token}"}
+        async with httpx.AsyncClient() as client:
+            r = await client.get(CALENDAR_LIST_URL, headers=headers,
+                                 params={"maxResults": 100, "minAccessRole": "reader"}, timeout=20)
+            if r.status_code != 200:
+                result.errors[email] = f"calendar list failed ({r.status_code})"
+                return
+            cals = [c for c in (r.json().get("items") or []) if c.get("id") and not c.get("deleted")]
+
+            async def _cal(cal: Dict[str, Any]) -> None:
+                key = f"{email}|{cal['id']}"
+                result.calendars.append(BusyCalendar(
+                    key=key, account=email, id=cal["id"], title=cal.get("summaryOverride") or cal.get("summary") or "",
+                    primary=bool(cal.get("primary")), writable=cal.get("accessRole") in ("owner", "writer")))
+                page_token = None
+                for _ in range(4):
+                    params = {"timeMin": time_min, "timeMax": time_max, "singleEvents": "true", "maxResults": 2500,
+                              "fields": "items(id,status,transparency,start,end,attendees(self,responseStatus)),nextPageToken"}
+                    if page_token:
+                        params["pageToken"] = page_token
+                    ev = await client.get(_events_url(cal["id"]), headers=headers,
+                                          params=params, timeout=20)
+                    if ev.status_code != 200:
+                        return
+                    body = ev.json()
+                    for s, e in _busy_blocks(body.get("items") or []):
+                        result.busy.append([key, s, e])
+                    page_token = body.get("nextPageToken")
+                    if not page_token:
+                        return
+
+            await asyncio.gather(*(_cal(c) for c in cals), return_exceptions=True)
+
+    await asyncio.gather(*(_account(e) for e in _authorized_account_emails()), return_exceptions=True)
+    result.calendars.sort(key=lambda c: (c.account, not c.primary, c.title.lower()))
+    return result
+
+
+class MeetEventRequest(BaseModel):
+    calendarId: str = "primary"
+    summary: str = ""
+    description: str = ""
+    start: int                  # epoch ms
+    end: int
+    timeZone: str = "UTC"
+    requestId: str              # the booking's id: one booking, one event, one link
+
+
+class MeetEventResult(BaseModel):
+    id: str
+    calendarId: str
+    htmlLink: str = ""
+    meetUrl: str = ""
+
+
+def _meet_event_id(request_id: str) -> str:
+    """Google event ids are base32hex (a-v, 0-9). Derived, so a retry, or a second
+    Mac, finds the SAME event (409 → read it) instead of making a second link."""
+    import hashlib
+    return "mchatai" + hashlib.sha1(("meet:" + request_id).encode()).hexdigest()
+
+
+def _rfc3339_ms(ms: int) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(ms) / 1000))
+
+
+def _meet_url(event: Dict[str, Any]) -> str:
+    if event.get("hangoutLink"):
+        return event["hangoutLink"]
+    for ep in ((event.get("conferenceData") or {}).get("entryPoints") or []):
+        if ep.get("entryPointType") == "video" and ep.get("uri"):
+            return ep["uri"]
+    return ""
+
+
+def _meet_event_body(body: MeetEventRequest) -> Dict[str, Any]:
+    tz = body.timeZone or "UTC"
+    return {
+        "id": _meet_event_id(body.requestId),
+        "summary": body.summary[:200],
+        "description": body.description[:4000],
+        "start": {"dateTime": _rfc3339_ms(body.start), "timeZone": tz},
+        "end": {"dateTime": _rfc3339_ms(body.end), "timeZone": tz},
+        "conferenceData": {"createRequest": {"requestId": body.requestId[:64],
+                                              "conferenceSolutionKey": {"type": "hangoutsMeet"}}},
+    }
+
+
+async def _calendar_writer(email: str) -> Dict[str, str]:
+    if not _can_write_calendar(_read_tokens(email)):
+        raise HTTPException(status_code=403, detail={
+            "error": "scope_missing", "service": "calendar-events", "email": email,
+            "message": f"Google Meet links are not allowed for {email} yet. Allow them in AI Calendar → Meeting page.",
+        })
+    return {"Authorization": f"Bearer {await _get_valid_access_token(email)}"}
+
+
+@router.post("/accounts/{email}/calendar/meet-events", response_model=MeetEventResult)
+async def create_meet_event(email: str, body: MeetEventRequest) -> MeetEventResult:
+    """An event in the owner's own calendar with a fresh Google Meet link. Google's
+    invitation emails stay off: the booking page sends its own."""
+    headers = await _calendar_writer(email)
+    cal = body.calendarId or "primary"
+    url = _events_url(cal)
+    event_id = _meet_event_id(body.requestId)
+    async with httpx.AsyncClient() as client:
+        r = await client.post(url, headers=headers, params={"conferenceDataVersion": 1, "sendUpdates": "none"},
+                              json=_meet_event_body(body), timeout=20)
+        if r.status_code == 409:                      # made before: the same booking asked again
+            r = await client.get(f"{url}/{event_id}", headers=headers, params={"conferenceDataVersion": 1}, timeout=20)
+        if r.status_code not in (200, 201):
+            raise HTTPException(status_code=r.status_code, detail=f"Google Calendar said {r.status_code}: {r.text[:300]}")
+        event = r.json()
+        # Google may still be making the Meet link: a few short reads, then give up honestly.
+        for _ in range(5):
+            if _meet_url(event):
+                break
+            await asyncio.sleep(1)
+            g = await client.get(f"{url}/{event_id}", headers=headers, params={"conferenceDataVersion": 1}, timeout=20)
+            if g.status_code == 200:
+                event = g.json()
+    return MeetEventResult(id=event.get("id", event_id), calendarId=cal,
+                           htmlLink=event.get("htmlLink", "") or "", meetUrl=_meet_url(event))
+
+
+class MeetEventMove(BaseModel):
+    calendarId: str = "primary"
+    start: int
+    end: int
+    timeZone: str = "UTC"
+
+
+@router.patch("/accounts/{email}/calendar/meet-events/{event_id}", response_model=MeetEventResult)
+async def move_meet_event(email: str, event_id: str, body: MeetEventMove) -> MeetEventResult:
+    headers = await _calendar_writer(email)
+    cal = body.calendarId or "primary"
+    tz = body.timeZone or "UTC"
+    async with httpx.AsyncClient() as client:
+        r = await client.patch(f"{_events_url(cal)}/{event_id}", headers=headers,
+                               params={"sendUpdates": "none", "conferenceDataVersion": 1},
+                               json={"start": {"dateTime": _rfc3339_ms(body.start), "timeZone": tz},
+                                     "end": {"dateTime": _rfc3339_ms(body.end), "timeZone": tz}}, timeout=20)
+    if r.status_code != 200:
+        raise HTTPException(status_code=r.status_code, detail=f"Google Calendar said {r.status_code}: {r.text[:300]}")
+    event = r.json()
+    return MeetEventResult(id=event_id, calendarId=cal, htmlLink=event.get("htmlLink", "") or "", meetUrl=_meet_url(event))
+
+
+@router.delete("/accounts/{email}/calendar/meet-events/{event_id}")
+async def delete_meet_event(email: str, event_id: str, calendarId: str = "primary") -> Dict[str, Any]:
+    if not event_id.startswith("mchatai"):          # only events these routes made
+        raise HTTPException(status_code=400, detail="Only a Meet booking's own event can be removed here.")
+    headers = await _calendar_writer(email)
+    async with httpx.AsyncClient() as client:
+        r = await client.delete(f"{_events_url(calendarId)}/{event_id}",
+                                headers=headers, params={"sendUpdates": "none"}, timeout=20)
+    if r.status_code not in (200, 204, 404, 410):
+        raise HTTPException(status_code=r.status_code, detail=f"Google Calendar said {r.status_code}: {r.text[:300]}")
+    return {"deleted": True}
 
 
 @router.get("/contacts", response_model=ContactsResult)
