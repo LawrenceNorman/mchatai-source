@@ -1,0 +1,581 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mchatai.com/schemas/learning/course.v1.schema.json",
+  "title": "mChatAI course, version 1",
+  "description": "One file that every format of a language course is made from and checked against: the chapter, the dual-language audio, the quiz set, the speaking mission and the daily cards. A unit entry is the only thing that decides what the unit contains. Checked by learning/tools/check_course.py, which reads this schema (types, required fields, enums, patterns) and then applies the rules a schema cannot say (a word belongs to one unit, a mission line must be a say-it line, the word cap).",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "teaches",
+    "from",
+    "variety",
+    "level",
+    "limits",
+    "story",
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mchatai.course/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "teaches": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$",
+      "description": "The language taught, e.g. es"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$",
+      "description": "The learner's own language, e.g. en"
+    },
+    "variety": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-[A-Z]{2}$",
+      "description": "Whose usage wins when words differ, e.g. es-MX"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "wordsPerUnit",
+        "setItemsPerUnit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wordsPerUnitTarget": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wordsPerUnit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The cap on new words in one unit's `words`"
+        },
+        "setItemsPerUnit": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The cap on a unit's recited set (numbers, days, months)"
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "required": [
+        "premise",
+        "people"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "premise": {
+          "type": "string",
+          "minLength": 1
+        },
+        "people": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "who"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "who": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string",
+                "enum": [
+                  "tú",
+                  "usted"
+                ],
+                "description": "How the traveller speaks to this person"
+              }
+            }
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Place names the story uses (Coyoacán, Seattle). Like the people's names, a reader need not learn them"
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "object",
+      "required": [
+        "es",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "word": {
+      "type": "object",
+      "required": [
+        "es",
+        "en",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "es": {
+          "type": "string",
+          "minLength": 1,
+          "description": "As the learner meets it. A noun carries its article: el café"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "noun",
+            "verb",
+            "adjective",
+            "word",
+            "phrase",
+            "form"
+          ],
+          "description": "noun (with el or la), verb (dictionary form), adjective (as said of a man), word (everything else that is one word), phrase (learned whole), form (one form of a verb met before, or without, the whole verb: soy, fui)"
+        },
+        "also": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Other printed forms taught with it: la mesera, alta"
+        },
+        "lemma": {
+          "type": "string",
+          "description": "The dictionary form, when it is not `es` without its article"
+        },
+        "of": {
+          "type": "string",
+          "description": "For a form: the verb it belongs to (soy → ser)"
+        },
+        "note": {
+          "type": "string",
+          "description": "A look-alike warning or a usage note, for the Words box"
+        },
+        "scene": {
+          "type": "boolean",
+          "description": "true for a word the story needs that is not a common word (el aguacate)"
+        },
+        "count": {
+          "type": "boolean",
+          "description": "false for a mass noun that does not take un or una in the plain sense (el agua, la leche, el azúcar). Quizzes skip it for un/una questions"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "required": [
+        "id",
+        "order",
+        "status",
+        "title",
+        "scene",
+        "canDo",
+        "idea",
+        "words",
+        "mission"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[0-9]{2}-[a-z0-9-]+$"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "written",
+            "checked"
+          ],
+          "description": "outline: scene, canDo, idea and words only. written: every prose field present (dialogue, sayIt, story, days, chapter, mission lines). checked: the Spanish checks have passed"
+        },
+        "title": {
+          "$ref": "#/$defs/pair"
+        },
+        "scene": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the running story is this week"
+        },
+        "canDo": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "idea": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ONE grammar idea of the unit"
+        },
+        "inTheWild": {
+          "type": "string",
+          "description": "Lead for the 'Where you'll hear this' box. Facts in it are checked when the unit is written"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          }
+        },
+        "set": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "title": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/pair"
+              }
+            }
+          },
+          "description": "A closed list recited in order (numbers, days, months). Counted apart from `words`"
+        },
+        "dialogue": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "speaker",
+              "es",
+              "en"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "speaker": {
+                "type": "string"
+              },
+              "es": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              },
+              "gloss": {
+                "$ref": "#/$defs/gloss"
+              }
+            }
+          }
+        },
+        "sayIt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "story": {
+          "type": "object",
+          "required": [
+            "title",
+            "sentences"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/pair"
+            },
+            "sentences": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/line"
+              }
+            }
+          }
+        },
+        "mission": {
+          "type": "object",
+          "required": [
+            "role",
+            "setting"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who the tutor plays"
+            },
+            "setting": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mustSay": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Spanish lines the learner has to get said. Each must be a `sayIt` line"
+            },
+            "fallbackLines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Scripted tutor lines for when the model drifts"
+            },
+            "opening": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The tutor's first line, in Spanish. Checked like every other line"
+            },
+            "tutorBrief": {
+              "type": "string",
+              "minLength": 1,
+              "description": "In English, for the tutor: who it plays and how the scene goes. Pasted into the tutor's prompt (today: as a TouchLanguage persona's details)"
+            },
+            "tutor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "gender"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "gender": {
+                  "enum": [
+                    "f",
+                    "m"
+                  ]
+                },
+                "voiceName": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "description": "The tutor persona the mission becomes"
+            }
+          }
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "The daily cards. Their shape is set in LE.6"
+        },
+        "grammar": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(present|preterite):[a-z-]+$"
+          },
+          "description": "The verb forms this unit opens, as keys: present:ser (one verb), present:regular, present:stem-changing, preterite:yo (regular verbs, one person). A verb's dictionary form is open from the unit that teaches the verb. A form listed in `words` is open from its unit whatever the keys say"
+        },
+        "audio": {
+          "type": "object",
+          "description": "Voices for the unit's audio, by story person id (the dialogue's speaker). Anyone not listed, and the narrator, speak in the default Spanish voice. Local voices only: a macOS `say` name, or an Ollama voice",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "voice"],
+            "properties": {
+              "provider": { "enum": ["apple", "ollama"] },
+              "voice": { "type": "string", "minLength": 1 },
+              "model": { "type": "string" }
+            }
+          }
+        },
+        "chapter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "opening",
+            "howItWorks",
+            "examples",
+            "checkYourself"
+          ],
+          "description": "The chapter's prose, in the boxes every chapter has. English, with Spanish in *italics*; the Spanish checks read the italics",
+          "properties": {
+            "opening": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The scene, told in English: brings the reader in"
+            },
+            "howItWorks": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The one idea, said plainly"
+            },
+            "examples": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/line"
+              },
+              "description": "Worked examples of the idea"
+            },
+            "wordsIntro": {
+              "type": "string"
+            },
+            "inTheWild": {
+              "type": "string",
+              "description": "The 'Where you'll hear this' box"
+            },
+            "checkYourself": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "question",
+                  "answer"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "storyIntro": {
+              "type": "string"
+            },
+            "closing": {
+              "type": "string"
+            },
+            "gloss": {
+              "$ref": "#/$defs/gloss",
+              "description": "Spanish the prose mentions before it is taught (in the 'Where you'll hear this' box, say)"
+            }
+          }
+        }
+      }
+    },
+    "gloss": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pair"
+      },
+      "description": "Words this line uses before they are taught, with their meaning shown beside the line"
+    },
+    "line": {
+      "type": "object",
+      "required": [
+        "es",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "es": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gloss": {
+          "$ref": "#/$defs/gloss"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Checks that run on this Mac at no cost, read by learning/tools/check_spanish.py. The blind reader must be a different model family from the writer: the course is written with Claude (on the owner's Claude Code plan), so the reader here is not Anthropic's. Change the model here; the tool holds no model id.",
+  "writerFamily": "anthropic",
+  "blindReader": {
+    "provider": "ollama",
+    "base": "http://localhost:11434",
+    "model": "gemma4:12b-it-qat",
+    "family": "google",
+    "prompt": "learning/prompts/spanish-blind-reader.md",
+    "meaningPrompt": "learning/prompts/spanish-meaning-match.md",
+    "options": { "temperature": 0, "num_ctx": 4096 },
+    "timeoutSeconds": 180,
+    "_think": "Gemma 4 thinks before it answers unless told not to (\"think\": false here). The LE.2 gate was measured WITH thinking (about 35 s a line on 2026-12-25, beside a book build); without it a line takes about 15 s. Leave it unset unless the fixture passes both ways."
+  }
+}
