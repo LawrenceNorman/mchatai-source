@@ -12,7 +12,9 @@ covers. Everything the page says and shows is content in <dir>; this file only k
 A look is one word ("look" in front.json, or --look), so a partner can be shown the same working site in
 several designs. The pages gain, beside the front: #/archive (publications by cover), #/archive/<id> (one
 publication), #/archive/faces (every portrait), #/archive/<list>/<group> (a list opened at one group), and a
-page's own portraits beside its transcript. Every address from before still opens what it opened.
+page's own portraits beside its transcript. With front.json "timeline" and "people" (12-21): #/archive/timeline is a
+list of lives by decade and #/archive/people every portrait, each tied to the page that prints it. Every address
+from before still opens what it opened.
 """
 import base64
 import json
@@ -63,7 +65,8 @@ def build(folder, look, src, issues_dir, out, shrink, hosted_pictures, problems)
     if not spec:
         raise ValueError(f'--front {folder}: no look "{look}" (has {", ".join(front.get("looks") or {})})')
     meta = load(os.path.join(src, "archive.json"), {})
-    faces = load(os.path.join(folder, "faces.json"), [])
+    # front.json "portraits": false (12-25) ships no portraits at all: no faces.json rows, no pictures, no #/archive/faces
+    faces = load(os.path.join(folder, "faces.json"), []) if front.get("portraits", True) else []
     by_key = {f["k"]: f for f in faces}
     rows, first = [], set()
     for f in faces:
@@ -194,6 +197,22 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offs
 .f-all a:hover b{color:var(--accent)}
 .f-here{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0;padding:0;list-style:none}
 .f-here li{width:104px;font:600 12.5px/1.3 var(--sans)}.f-here img{display:block;width:104px;height:126px;object-fit:cover;object-position:50% 15%;margin-bottom:5px}
+.p-jump{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 10px;font:600 15px/1.5 var(--sans)}
+.p-jump a{color:var(--accent);text-underline-offset:3px}
+.p-grp{margin-top:6px}.p-grp>.sec,#portraits>.sec{margin:34px 0 4px;font-size:clamp(26px,2.6vw,32px)}
+.p-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 20px;padding:18px 0;border-top:1px solid var(--line);scroll-margin-top:72px}
+.p-row>div{grid-column:2}
+.p-row .p-pic{grid-column:1;grid-row:1;width:86px;aspect-ratio:4/5;align-self:start}
+.p-row h3{margin:0;font:400 23px/1.2 var(--display)}.p-row h3 small{font:400 15px/1.3 var(--sans);color:var(--soft)}
+.p-row.p-here{background:color-mix(in srgb,var(--accent) 7%,transparent);box-shadow:-14px 0 0 color-mix(in srgb,var(--accent) 7%,transparent),14px 0 0 color-mix(in srgb,var(--accent) 7%,transparent)}
+.f-src{margin:3px 0 0;font:13px/1.35 var(--sans)}.f-src a{color:var(--accent);text-underline-offset:3px}
+.p-pub a{color:inherit;text-decoration:none}.p-pub a:hover{color:var(--accent)}
+.p-row p{margin:5px 0 0;max-width:46rem;font:16.5px/1.5 var(--serif)}
+.p-row .tags{font:14px/1.4 var(--sans);color:var(--soft)}
+.p-row .p-in{font:14.5px/1.55 var(--sans)}.p-row .p-in a{color:var(--accent);text-underline-offset:3px}
+.p-row .links{display:flex;flex-wrap:wrap;gap:4px 16px;font:14px/1.4 var(--sans)}.p-row .links a{color:var(--accent);text-underline-offset:3px}
+.p-pub{margin:34px 0 0;font:600 19px/1.3 var(--sans)}
+.p-more{margin-top:44px;font-size:28px}
 main .story h1,.ar-hits h3{font-family:var(--display)!important;font-weight:var(--h2-weight,400)!important}
 .sec{font-family:var(--display);font-weight:var(--h2-weight,400)}
 .lede-s{color:var(--soft)}
@@ -216,6 +235,7 @@ main{max-width:74rem;padding-left:20px;padding-right:20px}
   .f-q input{padding:13px 12px;font-size:16px}.f-q button{padding:0 15px}
   .f-issue{grid-template-columns:1fr}.f-issue>img{max-width:210px}
   .f-all{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}
+  .p-row{grid-template-columns:64px minmax(0,1fr);gap:0 14px}.p-row .p-pic{width:64px}.p-row h3{font-size:20px}
 }
 """
 
@@ -284,27 +304,80 @@ function issue(id){
     <p class="refs" style="margin:14px 0 0">${a_([(i.hubLabel || "This item in the Griot's Archive") + " ↗", i.hub])}</p>
     ${same.length > 1 ? `<p class="refs" style="margin:14px 0 0">Other issues: ${same.filter(n => n !== id).map(n => `<a href="#/archive/${n}">${esc(ARC.issues[n].date)}</a>`).join(" · ")}</p>` : ""}
     <h2 style="margin-top:30px;font-size:24px">Read its pages</h2>
-    <ol class="ar-pages" aria-label="Pages">${i.pages.map(p => `<li><a class="${arTier(p.a)[2]}" href="#/archive/${id}/${p.s}" title="${esc(p.l)}">${esc(arShort(p.l))}</a></li>`).join("")}</ol>
-    <div class="ar-legend">${ARC.tiers.map(t => `<span><span class="conf ${t[2]}">${t[0] ? t[0] + "%+" : "below"}</span> ${esc(t[1])}</span>`).join("")}</div></div></div>`);
+    <ol class="ar-pages" aria-label="Pages">${i.pages.map(p => `<li><a ${arEd() ? `class="${arTier(p.a)[2]}" ` : ""}href="#/archive/${id}/${p.s}" title="${esc(p.l)}${arEd() ? `: ${p.a}%` : ""}">${esc(arShort(p.l))}</a></li>`).join("")}</ol>
+    ${arEd() ? `<div class="ar-legend">${ARC.tiers.map(t => `<span><span class="conf ${t[2]}">${t[0] ? t[0] + "%+" : "below"}</span> ${esc(t[1])}</span>`).join("")}</div>` : ""}</div></div>`);
 }
 let FACES = null;
 const faces = () => FACES ? Promise.resolve(FACES) : arGet("faces.json").then(j => (FACES = j.map(([k, i, s, n, c, p]) => ({k, i, s, n, c, p}))));
-const allFaces = () => faces().then(R => sec("every", `<header class="f-head" style="padding-top:0"><h1>${esc(F.faces.title)}</h1></header><p class="say">${esc(F.faces.allSay.replace("{n}", R.length))}</p>
+const allFaces = () => faces().then(R => sec("every", `<header class="f-head" style="padding-top:0"><h1>${esc(F.faces.title)}</h1></header><p class="say">${esc(facesSay(R))}</p>
   <form class="f-q" id="ffq" role="search"><input type="search" id="ffi" placeholder="${esc(F.faces.find)}" aria-label="${esc(F.faces.find)}"></form>
   ${[...new Set(R.map(r => r.i))].sort((x, y) => ARC.shown.indexOf(x) - ARC.shown.indexOf(y)).map(i => `<div class="f-grp"><h2 style="margin-top:44px;font-size:28px">${esc(arName(i))}</h2><ul class="f-all">${R.filter(r => r.i === i).map(r =>
     `<li data-q="${esc((r.n + " " + r.c).toLowerCase())}"><a href="#/archive/${r.i}/${r.s}"><span class="f-face${isOval(r.k) ? " oval" : ""}">${pic(r.p)}</span><b>${esc(r.n)}</b><small>${esc(line(r.c).slice(0, 80))}</small></a></li>`).join("")}</ul></div>`).join("")}`));
 
+const facesSay = R => { const ys = R.map(r => arYear(r.i)).filter(Boolean).sort();
+  return F.faces.allSay.replace("{n}", R.length).replace("{from}", ys[0] || "").replace("{to}", ys[ys.length - 1] || ""); };
+const findBox = t => `<form class="f-q" id="ffq" role="search"><input type="search" id="ffi" placeholder="${esc(t)}" aria-label="${esc(t)}"></form>`;
+const noneYet = `<p class="refs" id="ffnone" hidden>No one here matches. Try part of a name, or <a href="#/archive/search">search every page</a>.</p>`;
+// Timeline (front.json "timeline", 12-21): a list of lives by decade, laid out like the publications. Each life shows
+// its portrait when the pages print one, the archive pages that name them (people.py: count, pages), then its outside
+// sources. #/archive/<its list> opens it too; #/archive/timeline/<decade or name> opens it there.
+function timeline(){
+  const T = F.timeline, meta = ARC.lists.find(l => l.id === T.list);
+  return Promise.all([arGet(meta.file), faces()]).then(([L, R]) => {
+    const byK = Object.fromEntries(R.map(r => [r.k, r]));
+    const row = r => {
+      const f = r.face && byK[r.face], own = r.links.filter(l => /^#\//.test(l[1])), out = r.links.filter(l => /^https:\/\//.test(l[1]));
+      const ps = (r.pages || []).filter(([i]) => ARC.issues[i]), lab = ([i, s]) => arName(i) + ", " + arLabel(i, s);
+      // two sheets can print the same page number (a souvenir book repeats a proclamation): name those by sheet
+      const pages = ps.map(x => `<a href="#/archive/${x[0]}/${x[1]}">${esc(ps.filter(y => lab(y) === lab(x)).length > 1 ? arName(x[0]) + ", Sheet " + x[1] : lab(x))}</a>`);
+      return `<article class="p-row${f ? " has-pic" : ""}" data-name="${esc(r.name)}" data-q="${esc([r.name, r.aka].concat(r.quotes.map(q => q[1]), r.tags).join(" ").toLowerCase())}">`
+        + (f ? `<a class="f-face p-pic${isOval(f.k) ? " oval" : ""}" href="#/archive/${f.i}/${f.s}" aria-label="${esc(f.n)}: the page that prints this portrait">${pic(f.p, f.n)}</a>` : "")
+        + `<div><h3>${esc(r.name)}${r.aka ? ` <small>${esc(r.aka)}</small>` : ""}</h3>${r.quotes.map(([, t]) => `<p>${esc(t)}</p>`).join("")}`
+        + (r.tags.length ? `<p class="tags">${r.tags.map(esc).join(" · ")}</p>` : "")
+        + (r.count && own.length ? `<p class="p-in"><a href="${esc(own[0][1])}"><b>${esc(own[0][0])}</b></a>${pages.length ? ` · ${pages.join(" · ")}` : ""}</p>` : "")
+        + (out.length ? `<p class="links">${out.map(([n, u]) => a_([/↗$/.test(n) ? n : n + " ↗", u])).join("")}</p>` : "") + `</div></article>`;
+    };
+    const jump = L.groups.map(g => `<a href="#/archive/timeline/${encodeURIComponent(g.title)}">${esc(g.title)}</a>`).join("");
+    const more = (T.more || []).map(id => ARC.lists.find(l => l.id === id)).filter(Boolean);
+    return sec("timeline", `<header class="f-head" style="padding-top:0"><h1>${esc(T.title)}</h1></header><p class="say">${esc(T.say)}</p>`
+      + findBox(T.find) + `<p class="p-jump">${jump}</p>`
+      + L.groups.map(g => `<section class="p-grp ar-grp"><h2 class="sec">${esc(g.title)}</h2>${g.rows.map(row).join("")}</section>`).join("")
+      + noneYet + (T.source ? `<p class="refs" style="margin-top:34px">${esc(T.source)}</p>` : "")
+      + (more.length ? `<h2 class="p-more">${esc(T.moreTitle)}</h2><ul class="f-lists">${more.map(l => `<li><a href="#/archive/${esc(l.id)}"><b>${esc(l.title)}</b><span>${esc(l.blurb || "")}</span></a></li>`).join("")}</ul>` : ""));
+  });
+}
+// People (front.json "people", 12-21): every portrait the pages print, by publication. Each opens the page that prints
+// it and names that page; a portrait of someone on the Timeline (people.py "faces") links to their entry there.
+function people(){
+  const P = F.people, T = F.timeline, meta = T && ARC.lists.find(l => l.id === T.list);
+  return Promise.all([meta ? arGet(meta.file) : null, faces()]).then(([L, R]) => {
+    const life = {};
+    ((L && L.groups) || []).forEach(g => g.rows.forEach(r => (r.faces || (r.face ? [r.face] : [])).forEach(k => { life[k] = life[k] || r.name; })));
+    const card = r => `<li data-q="${esc([r.n, r.c, arName(r.i)].join(" ").toLowerCase())}"><a href="#/archive/${r.i}/${r.s}"><span class="f-face${isOval(r.k) ? " oval" : ""}">${pic(r.p)}</span><b>${esc(r.n)}</b><small>${esc(line(r.c).slice(0, 80))}</small></a>`
+      + `<p class="f-src"><a href="#/archive/${r.i}/${r.s}">${esc(arLabel(r.i, r.s))}</a>${life[r.k] && P.onTimeline ? ` · <a href="#/archive/timeline/${encodeURIComponent(life[r.k])}">${esc(P.onTimeline)}</a>` : ""}</p></li>`;
+    const groups = [...new Set(R.map(r => r.i))].sort((x, y) => ARC.shown.indexOf(x) - ARC.shown.indexOf(y)).map(i =>
+      `<div class="f-grp"><h3 class="p-pub"><a href="#/archive/${i}">${esc(arName(i))}</a></h3><ul class="f-all">${R.filter(r => r.i === i).map(card).join("")}</ul></div>`).join("");
+    return sec("people", `<header class="f-head" style="padding-top:0"><h1>${esc(P.title)}</h1></header><p class="say">${esc(P.say.replace("{faces}", facesSay(R)))}</p>`
+      + findBox(P.find) + groups + noneYet);
+  });
+}
+// a day-old address, #/archive/people/<decade>, opens the Timeline there
+const isTimeline = p => !!F.timeline && (p[1] === "timeline" || p[1] === F.timeline.list || (p[1] === "people" && /^\d+s$/.test(p[2] || "")));
+const isPeople = p => !!F.people && !isTimeline(p) && (p[1] === "people" || p[1] === "faces");
+
 // take over the archive's own functions; every name below is the page script's
 const listBase = arList, pageBase = arPage, wireBase = arWire;
+const wide = h => { document.body.classList.add("wide"); return h; };
 arHome = () => {
   const p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-  const wide = h => { document.body.classList.add("wide"); return h; };
   if (!p.length){ document.body.classList.add("front"); return frontPage(); }
-  if (p[1] === "faces") return allFaces().then(wide);
+  if (isTimeline(p)) return timeline().then(wide);
+  if (isPeople(p)) return people().then(wide);
+  if (p[1] === "faces" && F.faces) return allFaces().then(wide);
   if (/^\d+$/.test(p[1] || "")) return wide(issue(+p[1]));
   return wide(publications());
 };
-arList = id => listBase(id);
+arList = id => F.timeline && id === F.timeline.list ? timeline().then(wide) : listBase(id);
 arPage = (id, s) => Promise.all([pageBase(id, s), faces()]).then(([h, R]) => {
   const here = R.filter(r => r.i === id && r.s === s);
   return here.length ? h.replace('<div class="ar-cols">', `<ul class="f-here" aria-label="Portraits on this page">${here.map(r => `<li>${pic(r.p, r.n)}${esc(r.n)}</li>`).join("")}</ul><div class="ar-cols">`) : h;
@@ -312,19 +385,27 @@ arPage = (id, s) => Promise.all([pageBase(id, s), faces()]).then(([h, R]) => {
 arWire = () => {
   wireBase(); pictures(el("view"));
   const p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-  if (p[2] && (AR.lists || []).some(l => l.id === p[1])){
-    const h = [...el("view").querySelectorAll(".ar-grp .sec")].find(x => x.textContent === p[2]);
-    if (h) h.scrollIntoView({block: "start", behavior: "instant"});
+  const to = p[2];
+  if (to && ((AR.lists || []).some(l => l.id === p[1]) || isPeople(p) || isTimeline(p))){
+    const h = [...el("view").querySelectorAll(".ar-grp .sec")].find(x => x.textContent === to)
+      || [...el("view").querySelectorAll("article[data-name]")].find(x => x.dataset.name === to);
+    if (h){ h.scrollIntoView({block: "start", behavior: "instant"}); if (h.dataset.name) h.classList.add("p-here"); }
   }
   const q = el("ffi");
   if (q){ el("ffq").addEventListener("submit", e => e.preventDefault());
-    q.addEventListener("input", () => { const t = q.value.trim().toLowerCase();
-      el("view").querySelectorAll(".f-grp").forEach(g => { let any = 0; g.querySelectorAll("li").forEach(li => { const ok = !t || li.dataset.q.includes(t); li.hidden = !ok; any += ok; }); g.hidden = !any; }); }); }
+    q.addEventListener("input", () => { const t = q.value.trim().toLowerCase(); let shown = 0;
+      el("view").querySelectorAll(".f-grp, .p-grp").forEach(g => { let any = 0;
+        g.querySelectorAll("li[data-q], article[data-q]").forEach(x => { const ok = !t || x.dataset.q.includes(t); x.hidden = !ok; any += ok; });
+        g.hidden = !any; shown += any; });
+      const pp = el("portraits"), none = el("ffnone");
+      if (pp) pp.hidden = !!t && !pp.querySelector(".f-grp:not([hidden])");
+      if (none) none.hidden = shown > 0; }); }
 };
 nav = cur => {
   document.body.classList.remove("front", "wide");
-  const at = location.hash || "#/";
-  el("nav").innerHTML = F.nav.map(([t, u]) => `<a href="${esc(u)}"${ext_(u)}${u === at ? ' aria-current="page"' : ""}>${esc(t)}</a>`).join("");
+  const at = location.hash || "#/", p = at.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const here = u => u === at || (u === "#/archive/people" && isPeople(p)) || (u === "#/archive/timeline" && isTimeline(p)) || (u === "#/archive" && /^#\/archive\/\d+/.test(at));
+  el("nav").innerHTML = F.nav.map(([t, u]) => `<a href="${esc(u)}"${ext_(u)}${here(u) ? ' aria-current="page"' : ""}>${esc(t)}</a>`).join("");
 };
 el("brand").textContent = F.brand;
 el("foot").innerHTML = `<div class="f-foot"><div>${F.footer.text.map(p => `<p>${esc(p)}</p>`).join("")}<p>${esc(AR.credit)}</p></div><ul>${F.footer.links.map(l => `<li>${a_(l)}</li>`).join("")}</ul></div>`;

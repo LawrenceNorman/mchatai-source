@@ -1117,11 +1117,14 @@ def copy_archive(src, out, problems):
     # the Quarter Century Club of 1917 and the long list, for the archive's partner to see)
     lists = [x for x in meta.get("lists") or [] if isinstance(x, dict) and x.get("id") and x.get("file")]
     files += [x["file"] for x in lists]
+    # files that live in companion pages (archive.json `dataFiles`, 2026-12-20) are fetched from there, not copied
+    elsewhere = set(((meta.get("dataFiles") or {}).get("where") or {}))
     for name in ["archive.json"] + files:
         if not os.path.isfile(os.path.join(src, name)):
             problems.append(f"--archive {src}: {name} is missing")
             continue
-        shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
+        if name not in elsewhere:
+            shutil.copyfile(os.path.join(src, name), os.path.join(dst, name))
     return {"title": meta.get("title") or "Archive", "nav": bool(meta.get("nav")),
             "lists": [{"id": x["id"], "nav": x.get("nav") or x.get("title") or x["id"]} for x in lists],
             "src": "resources/archive/archive.json", "credit": meta.get("credit", ""),
@@ -1709,6 +1712,56 @@ sup.src a:hover{color:var(--accent)}
 .ar-ix h4{margin:0 0 6px;font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .ar-ix ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px;font-size:14px}
 .ar-ix li small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+/* The page reader (12-17, after dangerouspress.org): the scan on a dark stage over about three quarters of the
+   screen, the text in a panel on the right, one slim bar of buttons. Zoom and drag the scan; click a section and it
+   zooms to it and centres it; hovering outlines what a click would pick. The outlines live inside the zoomed picture,
+   so they cannot drift off the type. Pale blue marks the paragraph (blue reads best under a highlight; tint + edge). */
+main:has(>.ar-read){max-width:none;padding:0}
+body:has(.ar-read) #foot{display:none}
+.ar-read{display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100vh - var(--artop,0px));height:calc(100dvh - var(--artop,0px));font-family:var(--sans)}
+.ar-read>*{min-width:0}
+.ar-read.notext{grid-template-columns:minmax(0,1fr) 0}
+.ar-read.notext .ar-side{display:none}
+.ar-bar{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--ground);font:13.5px/1 var(--sans);color:var(--ink);overflow-x:auto;scrollbar-width:none}
+.ar-bar::-webkit-scrollbar{display:none}
+.ar-bar h1{font:600 14px/1.3 var(--sans);margin:0 8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em;flex:0 1 auto}
+.ar-bar h1 a{color:inherit;text-decoration:none}
+.ar-bar h1 a:hover{text-decoration:underline}
+.ar-bar h1 span{color:var(--muted);font-weight:400}
+.ar-bar .sp{flex:1 1 0;min-width:4px}
+.ar-bar .b{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;height:30px;min-width:30px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;white-space:nowrap;flex:none}
+.ar-bar .b:hover{background:var(--accent-soft)}
+.ar-bar .b[aria-disabled=true]{opacity:.3;pointer-events:none}
+.ar-bar .b[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.ar-bar .n{min-width:52px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.ar-bar .g{display:inline-flex;gap:4px;align-items:center;margin-left:10px;flex:none}
+.ar-stage{position:relative;overflow:hidden;background:#2b2c2f;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.ar-stage.drag{cursor:grabbing}
+.ar-stage.over{cursor:pointer}
+.ar-canvas{position:absolute;left:0;top:0;box-shadow:0 2px 18px rgba(0,0,0,.45);background:#efeae0}
+.ar-canvas.anim{transition:width .3s ease,height .3s ease,transform .3s ease}
+.ar-canvas img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.ar-hl{position:absolute;inset:0;pointer-events:none}
+.ar-hl i{position:absolute;border-radius:4px}
+.ar-hl i.hov{outline:1.5px dashed rgba(26,115,232,.5);outline-offset:-.75px}
+.ar-hl i.on{background:rgba(66,133,244,.08);box-shadow:0 0 0 .75px rgba(26,115,232,.32),inset 0 0 0 .75px rgba(26,115,232,.32),0 0 12px 3px rgba(66,133,244,.16)}
+.ar-hl i.on.hov{outline:none}
+.ar-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ddd;font:14px/1.5 var(--sans);text-align:center}
+.ar-msg a{color:#9cc3ff}
+.ar-side{overflow-y:auto;overscroll-behavior:contain;border-left:1px solid var(--line);background:var(--ground);padding:14px 14px 48px}
+.ar-stat{font:13px/1.45 var(--sans);color:var(--muted);margin:2px 0 12px}
+.ar-rtx,.ar-side .ar-tx{font:16.5px/1.62 var(--read,Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif);color:var(--ink)}
+.ar-rtx p{margin:0 0 4px;padding:6px 10px}
+.ar-side [data-k]{margin:0 0 4px;padding:6px 10px;border-left:3px solid transparent;border-radius:4px;cursor:pointer;scroll-margin-top:20px}
+.ar-side [data-k]:hover{background:rgba(66,133,244,.06)}
+.ar-side [data-k].on{background:rgba(66,133,244,.12);border-left-color:rgb(26,115,232)}
+.ar-solo [data-k]{border-left:3px solid transparent}
+.ar-solo{max-width:44rem;margin-top:16px}
+.ar-names{margin-top:22px}.ar-names summary{cursor:pointer;font:600 14px/1.4 var(--sans);color:var(--muted)}.ar-names .ar-ix{margin-top:12px}
+.ar-side .refs{font-size:13px}
+.ar-side .ar-ph{display:none}
+.ar-mode{margin-top:18px}
+@media (max-width:820px){.ar-read{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.1fr) minmax(0,1fr)}.ar-read.notext{grid-template-rows:auto minmax(0,1fr) 0}.ar-side{border-left:0;border-top:1px solid var(--line)}.ar-bar .wide{display:none}.ar-side .ar-ph{display:block}.ar-bar h1{min-width:4em}.ar-bar .g{margin-left:4px}}
 .ar-hits{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
 .ar-hits li{max-width:46rem}
 .ar-hits .src{font-size:13.5px;color:var(--muted)}
@@ -2340,13 +2393,21 @@ function places(only, focus){
 // ── the archive (--archive): a partner archive's transcribed pages, fetched when opened ──
 let ARC = null, ARN = null;
 const ARI = {};
-const arGet = f => fetch(AR.src.replace(/[^/]+$/, f)).then(r => r.ok ? r.json() : Promise.reject(r.status));
-const arLoad = () => ARC ? Promise.resolve(ARC) : arGet("archive.json").then(j => (ARC = j));
+// dataFiles (archive.json): {"base": "/u/<owner>/", "where": {file: companion slug}}: data past one deploy's 16 MB lives in
+// companion hosted pages on the same site, at <base><slug>/resources/archive/<file> (Griot's Archive, 2026-12-20).
+const arWhere = f => { const D = ARC && ARC.dataFiles, s = D && D.where && D.where[f];
+  return s && /^[a-z0-9-]+$/.test(s) && /^\/u\/[A-Za-z0-9_-]+\/$/.test(D.base) ? D.base + s + "/resources/archive/" + f : AR.src.replace(/[^/]+$/, f); };
+const arGet = f => fetch(arWhere(f)).then(r => r.ok ? r.json() : Promise.reject(r.status));
+// One fetch per file even when two draws ask at once (a front look draws twice at load: 12-21, every file came twice);
+// a failed fetch is forgotten, so the next ask tries again.
+const AROnce = {};
+const arOnce = (k, make) => AROnce[k] || (AROnce[k] = make().catch(e => { delete AROnce[k]; throw e; }));
+const arLoad = () => ARC ? Promise.resolve(ARC) : arOnce("archive", () => arGet("archive.json").then(j => (ARC = j)));
 // A large issue, and the list of names, come in parts (a hosted file is at most 2 MB).
 const arIssue = id => ARI[id] ? Promise.resolve(ARI[id])
-  : Promise.all((ARC.issues[id].files || [ARC.issues[id].file]).map(arGet)).then(fs => (ARI[id] = {slug: fs[0].slug, pages: fs.flatMap(f => f.pages)}));
+  : arOnce("issue" + id, () => Promise.all((ARC.issues[id].files || [ARC.issues[id].file]).map(arGet)).then(fs => (ARI[id] = {slug: fs[0].slug, pages: fs.flatMap(f => f.pages)})));
 const arNames = () => ARN ? Promise.resolve(ARN)
-  : ARC.nameFiles ? Promise.all(ARC.nameFiles.map(arGet)).then(fs => (ARN = fs.flat())) : Promise.resolve(ARN = ARC.names || []);
+  : ARC.nameFiles ? arOnce("names", () => Promise.all(ARC.nameFiles.map(arGet)).then(fs => (ARN = fs.flat()))) : Promise.resolve(ARN = ARC.names || []);
 const arIssues = () => ARC.issues.filter(Boolean);
 const arTier = a => ARC.tiers.find(t => a >= t[0]) || ARC.tiers[ARC.tiers.length - 1];
 const arBadge = a => `<span class="conf ${arTier(a)[2]}">${a.toFixed(a === 100 ? 0 : 1)}%</span>`;
@@ -2359,17 +2420,29 @@ const arName = i => { const x = ARC.issues[i], y = /\d{4}/.exec(x.date || ""); r
 const arCite = (i, s, l) => `<a href="#/archive/${i}/${s}">${esc(arName(i))}, ${esc(l)}</a>`;
 const arNote = () => ARC.contentNote ? `<p class="refs">${esc(ARC.contentNote)}</p>` : "";
 const arLabel = (i, s) => ((ARC.issues[i].pages.find(p => p.s === s) || {}).l) || `Sheet ${s}`;
+// Two ways to read a page (2026-12-17). The reader, the default: the scan beside clean text, the paragraph being read
+// outlined on the scan. The editor view (?editor in the address): how far the two readings agree and the spots to check.
+const arEd = () => /[?&]editor\b/.test(location.search);
+// pageImages (about.json): {"base": "/u/<owner>/", "where": {issue id: [[first sheet, last sheet, companion slug]]}}
+const arImg = (id, s) => { const P = ARC.pageImages, r = P && P.where && (P.where[id] || []).find(([a, b]) => s >= a && s <= b); return r ? P.base + r[2] + "/resources/pg/" + id + "-" + s + ".json" : null; };
+const arMode = () => `<p class="refs ar-mode">${arEd()
+  ? `Editor view: how far the two readings agree, and the spots to check. <a href="${esc(location.pathname + location.hash)}" data-mode="reader">Reader view</a>`
+  : `<a href="${esc(location.pathname + "?editor" + location.hash)}" data-mode="editor">Editor view</a>`}</p>`;
+const arClean = p => p.t.split(/\n{2,}/).map((par, k) => `<p data-k="${k}">${arStyle(esc(par)).replace(/\n/g, "<br>")}</p>`).join("");
 const arHi = (text, re) => { const m = re.exec(text); return m ? esc(text.slice(0, m.index)) + `<b>${esc(m[0])}</b>` + esc(text.slice(m.index + m[0].length)) : esc(text); };
 
+// Only the latest call draws: a front look re-runs route() at load (12-17: the reader was drawn twice, 0.7 s apart,
+// wiping a reader's first click and zoom), and quick page turns would otherwise land out of order.
+let arTurn = 0;
 function archive(parts){
   const list = (AR.lists || []).find(l => l.id === parts[0]);
   nav(list ? "list:" + list.id : "archive");
-  const want = location.hash;
+  const want = location.hash, turn = ++arTurn;
   arLoad().then(() => list ? arList(list.id) : parts[0] === "search" ? arSearch(decodeURIComponent(parts.slice(1).join("/")))
                     : /^\d+$/.test(parts[0] || "") && /^\d+$/.test(parts[1] || "") ? arPage(+parts[0], +parts[1])
                     : arHome())
-    .then(h => { if (location.hash !== want) return; el("view").innerHTML = h; arWire(); document.title = ARSOLO ? ARC.title : `${ARC.title} · ${B.title}`; })
-    .catch(() => { if (location.hash === want) el("view").innerHTML = `<p>The archive could not be loaded. <a href="#/archive">Try again</a>.</p>`; });
+    .then(h => { if (location.hash !== want || turn !== arTurn) return; el("view").innerHTML = h; arWire(); document.title = ARSOLO ? ARC.title : `${ARC.title} · ${B.title}`; })
+    .catch(() => { if (location.hash === want && turn === arTurn) el("view").innerHTML = `<p>The archive could not be loaded. <a href="#/archive">Try again</a>.</p>`; });
   return `<p class="lede-s">Opening the archive…</p>`;
 }
 function arHead(kicker, title){
@@ -2385,16 +2458,16 @@ function arHome(){
   h += `<h2 class="sec">Publications</h2>`;
   (ARC.shown || arIssues().map(i => i.id)).map(id => ARC.issues[id]).forEach(i => {
     h += `<section class="ar-issue"><h3>${esc(i.title)}</h3>
-      <p class="when">${esc(i.date)} · ${i.pages.length} pages · ${arBadge(i.mean)} of words confirmed by both readings</p>
+      <p class="when">${esc(i.date)} · ${i.pages.length} pages${arEd() ? ` · ${arBadge(i.mean)} of words confirmed by both readings` : ""}</p>
       ${i.note ? `<p>${esc(i.note)}</p>` : ""}
-      <ol class="ar-pages" aria-label="Pages">${i.pages.map(p => `<li><a class="${arTier(p.a)[2]}" href="#/archive/${i.id}/${p.s}" title="${esc(p.l)}: ${p.a}%">${esc(arShort(p.l))}</a></li>`).join("")}</ol>
+      <ol class="ar-pages" aria-label="Pages">${i.pages.map(p => `<li><a ${arEd() ? `class="${arTier(p.a)[2]}" ` : ""}href="#/archive/${i.id}/${p.s}" title="${esc(p.l)}${arEd() ? `: ${p.a}%` : ""}">${esc(arShort(p.l))}</a></li>`).join("")}</ol>
       <p class="refs"><a href="${esc(i.hub)}" target="_blank" rel="noopener">${esc(i.hubLabel || "This item in the Griot's Archive")} ↗</a></p></section>`;
   });
-  h += `<div class="ar-legend">${ARC.tiers.map(t => `<span><span class="conf ${t[2]}">${t[0] ? t[0] + "%+" : "below"}</span> ${esc(t[1])}</span>`).join("")}</div>`;
+  if (arEd()) h += `<div class="ar-legend">${ARC.tiers.map(t => `<span><span class="conf ${t[2]}">${t[0] ? t[0] + "%+" : "below"}</span> ${esc(t[1])}</span>`).join("")}</div>`;
   if (people.length) h += `<h2 class="sec">Named most often</h2><ul class="ar-chips">${people.map(n => `<li><a href="#/archive/search/${encodeURIComponent(n.n)}">${esc(n.n)}<small>${n.c}</small></a></li>`).join("")}</ul>`;
   h += `<h2 class="sec">How this was made</h2>` + (ARC.method || []).map(p => `<p class="lede-s">${esc(p)}</p>`).join("");
   if (ARC.credit) h += `<p class="refs" style="margin-top:14px">${ARC.creditUrl ? `<a href="${esc(ARC.creditUrl)}" target="_blank" rel="noopener">${esc(ARC.credit)}</a>` : esc(ARC.credit)}</p>`;
-  return h;
+  return h + arMode();
 }
 // A list of people (archive.json `lists`): groups of rows, each a name, its quotes or one plain line, tags and links.
 function arList(id){
@@ -2433,7 +2506,15 @@ function arSearch(q){
       h += `</ul>`;
     }
     h += `<div id="arhits"><p class="lede-s">Searching the pages…</p></div>`;
-    Promise.all(arIssues().map(i => arIssue(i.id))).then(() => {
+    const all = arIssues();
+    let got = 0;
+    Promise.all(all.map(i => arIssue(i.id).then(() => { got++;
+      const box = el("arhits"), p = box && box.querySelector(".lede-s");
+      if (p && location.hash === want && got < all.length) p.textContent = `Searching the pages… ${got} of ${all.length} publications`; })))
+      // Wait for the results page to be drawn: with every page already loaded (a second search), the hits were ready
+      // before it was, found no place to go, and "Searching the pages…" stayed for good (12-21, "Dusanne").
+      .then(() => new Promise(r => setTimeout(r)))
+      .then(() => {
       const hits = [];
       (ARC.shown || arIssues().map(i => i.id)).map(id => ARC.issues[id]).forEach(i => ARI[i.id].pages.forEach(p => {
         const m = re.exec(p.t); if (!m) return;
@@ -2472,7 +2553,7 @@ function arText(p){
     at = e;
   });
   out += esc(p.t.slice(at));
-  return out.split(/\n{2,}/).map(par => `<p>${arStyle(par).replace(/\n/g, "<br>")}</p>`).join("");
+  return out.split(/\n{2,}/).map((par, k) => `<p data-k="${k}">${arStyle(par).replace(/\n/g, "<br>")}</p>`).join("");
 }
 function arPage(id, s){
   const i = ARC.issues[id];
@@ -2484,17 +2565,227 @@ function arPage(id, s){
     const IX = [["p", "People"], ["o", "Organizations"], ["l", "Places"], ["a", "Addresses"]];
     const side = IX.filter(([c]) => (p.ix[c] || []).length).map(([c, label]) => `<h4>${label}</h4><ul>${p.ix[c].map(([n, ctx]) =>
       `<li><a href="#/archive/search/${encodeURIComponent(n)}">${esc(n)}</a>${ctx && c === "p" ? `<small>${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(arPlain(ctx)))}</small>` : ""}</li>`).join("")}</ul>`).join("");
-    let h = arHead(`<a href="#/archive">${esc(ARC.title)}</a> · ${esc(arName(id))}`, p.l)
-      + `<p class="lede-s">${arBadge(p.a)} ${esc(t[1])}. The second reading confirms ${p.a}% of this page's ${p.w} words.${p.fl.length ? ` ${p.fl.length} highlighted ${p.fl.length === 1 ? "spot" : "spots"} to check: tap one to see the other reading.` : ""}${p.u ? ` ${p.u} ${p.u === 1 ? "word" : "words"} marked uncertain in brackets.` : ""}</p>`
-      + `<p class="refs"><a href="${esc(p.scan)}" target="_blank" rel="noopener">See the scan ↗</a> · <a href="${esc(i.hub)}" target="_blank" rel="noopener">${esc(i.hubLabel || "This item in the Griot's Archive")} ↗</a></p>`
-      + `<div class="ar-cols"><div class="ar-tx">${arText(p)}</div><aside class="ar-ix">${side || `<p class="src">No names on this page.</p>`}</aside></div>`;
-    h += arNote();
-    if ((p.so || []).length) h += `<details style="margin-top:14px"><summary>Text only the second reading has (${p.so.length})</summary><ul>${p.so.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="src">Often a description of a picture, or the same words in another order. Worth a look against the scan.</p></details>`;
+    const ed = arEd(), img = p.bx && arImg(id, s);
+    const text = ed ? `<div class="ar-tx">${arText(p)}</div>` : `<div class="ar-rtx">${arClean(p)}</div>`;
+    const stat = `${arBadge(p.a)} ${esc(t[1])}. The second reading confirms ${p.a}% of this page's ${p.w} words.${p.fl.length ? ` ${p.fl.length} highlighted ${p.fl.length === 1 ? "spot" : "spots"} to check: tap one to see the other reading.` : ""}${p.u ? ` ${p.u} ${p.u === 1 ? "word" : "words"} marked uncertain in brackets.` : ""}`;
+    const second = ed && (p.so || []).length ? `<details style="margin-top:14px"><summary>Text only the second reading has (${p.so.length})</summary><ul>${p.so.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="src">Often a description of a picture, or the same words in another order. Worth a look against the scan.</p></details>` : "";
+    if (img){
+      const go = q => q ? `href="#/archive/${id}/${q.s}"` : `aria-disabled="true"`;
+      const mode = ed ? location.pathname + location.hash : location.pathname + "?editor" + location.hash;
+      const links = `<a href="${esc(p.scan)}" target="_blank" rel="noopener">See the scan ↗</a> · <a href="${esc(p.h || i.hub)}" target="_blank" rel="noopener">${esc(i.hubLabel || "This item in the Griot's Archive")} ↗</a>`;
+      return `<div class="ar-read${localStorage.getItem("ar-notext") ? " notext" : ""}" id="arread" data-id="${id}" data-s="${s}" data-img="${esc(img)}">`
+        + `<div class="ar-bar"><h1><a href="#/archive" title="All of ${esc(ARC.title)}">${esc(arName(id))}</a> <span>· ${esc(p.l)}</span></h1>`
+        + `<a class="b" ${go(prev)} title="Previous page (←)" aria-label="Previous page" id="arprev">‹</a><span class="n">${k + 1} / ${f.pages.length}</span><a class="b" ${go(next)} title="Next page (→)" aria-label="Next page" id="arnext">›</a>`
+        + `<span class="sp"></span><span class="g"><button type="button" class="b" id="arzout" title="Zoom out (−)" aria-label="Zoom out">−</button><span class="n" id="arzv">100%</span><button type="button" class="b" id="arzin" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="b" id="arfit" title="See the whole page (0)">Fit</button></span>`
+        + `<span class="g wide"><a class="b" href="${esc(p.scan)}" target="_blank" rel="noopener" title="The scan itself">Scan ↗</a><a class="b" href="${esc(p.h || i.hub)}" target="_blank" rel="noopener" title="${esc(i.hubLabel || "This item in the Griot's Archive")}">Archive ↗</a></span>`
+        + `<span class="g"><a class="b" href="${esc(mode)}" data-mode="${ed ? "reader" : "editor"}" aria-pressed="${ed}" title="${ed ? "Back to the reader" : "The editor view: how far the two readings agree, and the spots to check"}">Editor</a><button type="button" class="b" id="artext" aria-pressed="true" title="Show or hide the text">Text</button></span></div>`
+        + `<div class="ar-stage" id="arstage" tabindex="0" aria-label="The scan of ${esc(arName(id))}, ${esc(p.l)}. Drag to move it, pinch or Ctrl-scroll to zoom, click a section to read it."><div class="ar-canvas" id="arcanvas"><img id="arpic" alt=""><div class="ar-hl" id="arhl"></div></div><p class="ar-msg" id="armsg">Loading the scan…</p></div>`
+        + `<div class="ar-side">${ed ? `<p class="ar-stat">${stat}</p>` : ""}${text}${side ? (ed ? `<div class="ar-names"><div class="ar-ix">${side}</div></div>` : `<details class="ar-names"><summary>Names on this page</summary><div class="ar-ix">${side}</div></details>`) : ""}${second}${arNote()}<p class="refs ar-ph">${links}</p></div></div>`;
+    }
+    const names = ed ? `<aside class="ar-ix">${side || `<p class="src">No names on this page.</p>`}</aside>`
+      : side ? `<details class="ar-names"><summary>Names on this page</summary><div class="ar-ix">${side}</div></details>` : "";
+    let h = arHead(`<a href="#/archive">${esc(ARC.title)}</a> · ${esc(arName(id))}`, p.l);
+    if (ed) h += `<p class="lede-s">${stat}</p>`;
+    h += `<p class="refs"><a href="${esc(p.scan)}" target="_blank" rel="noopener">See the scan ↗</a> · <a href="${esc(p.h || i.hub)}" target="_blank" rel="noopener">${esc(i.hubLabel || "This item in the Griot's Archive")} ↗</a></p>`;
+    h += ed ? `<div class="ar-cols">${text}${names}</div>` : `<div class="ar-solo">${text}${names}</div>`;
+    h += arNote() + second;
     h += `<nav class="pager" aria-label="Pages">${prev ? `<a href="#/archive/${id}/${prev.s}"><small>← Previous page</small><b>${esc(prev.l)}</b></a>` : `<a href="#/archive"><small>← Back to</small><b>${esc(ARC.title)}</b></a>`}${next ? `<a class="nx" href="#/archive/${id}/${next.s}"><small>Next page →</small><b>${esc(next.l)}</b></a>` : ""}</nav>`;
-    return h;
+    return h + arMode();
   });
 }
+// The reader: the page picture comes from the archive's companion page. S = screen pixels per pixel of the page as the
+// outlines measure it (p.iw x p.ih); tx, ty = where the page's corner sits on the stage. The canvas is resized, not
+// scaled, so the browser draws the sharp picture at each zoom.
+function arReader(rd){
+  const stage = el("arstage"), cv = el("arcanvas"), pic = el("arpic"), hl = el("arhl"), zv = el("arzv"), msg = el("armsg");
+  const side = rd.querySelector(".ar-side"), p = ARI[+rd.dataset.id].pages.find(x => x.s === +rd.dataset.s), bx = p.bx || [];
+  const IW = p.iw, IH = p.ih;
+  const paras = [...side.querySelectorAll("[data-k]")].filter(x => (bx[+x.dataset.k] || []).length);
+  const bar = document.querySelector(".top");
+  const fitTop = () => rd.style.setProperty("--artop", (bar && /sticky|fixed/.test(getComputedStyle(bar).position) ? bar.offsetHeight : 0) + "px");
+  fitTop();
+  hl.innerHTML = bx.map((rs, k) => (rs || []).map(([x, y, w, h]) => `<i data-k="${k}" style="left:${x / 10}%;top:${y / 10}%;width:${w / 10}%;height:${h / 10}%"></i>`).join("")).join("");
+  const mark = (cls, k) => { hl.querySelectorAll("i." + cls).forEach(i => i.classList.remove(cls)); if (k >= 0) hl.querySelectorAll(`i[data-k="${k}"]`).forEach(i => i.classList.add(cls)); };
+  let S = 1, tx = 0, ty = 0, fitS = 1, on = -1, hov = -1, quiet = 0;
+  const maxS = () => Math.max(fitS * 2, Math.min(fitS * 8, (pic.naturalWidth || IW * 1.5) / IW * 2.5));
+  const apply = anim => {
+    cv.classList.toggle("anim", !!anim);
+    cv.style.width = IW * S + "px"; cv.style.height = IH * S + "px";
+    cv.style.transform = `translate(${tx}px,${ty}px)`;
+    zv.textContent = Math.round(S / fitS * 100) + "%";
+  };
+  const clamp = () => {            // a page smaller than the stage sits centred; a bigger one may not leave the stage
+    const W = stage.clientWidth, H = stage.clientHeight, w = IW * S, h = IH * S, m = 40;
+    tx = w <= W ? (W - w) / 2 : Math.min(m, Math.max(W - w - m, tx));
+    ty = h <= H ? (H - h) / 2 : Math.min(m, Math.max(H - h - m, ty));
+  };
+  const measure = () => { fitS = Math.min((stage.clientWidth - 24) / IW, (stage.clientHeight - 24) / IH) || 1; };
+  const fit = anim => { measure(); S = fitS; clamp(); apply(anim); };
+  const zoomAt = (ns, cx, cy, anim) => {            // keep the point of the page under (cx, cy) where it is
+    ns = Math.min(maxS(), Math.max(fitS, ns));
+    const ix = (cx - tx) / S, iy = (cy - ty) / S;
+    S = ns; tx = cx - ix * S; ty = cy - iy * S; clamp(); apply(anim);
+  };
+  const zoomBy = f => zoomAt(S * f, stage.clientWidth / 2, stage.clientHeight / 2, true);
+  const region = k => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    (bx[k] || []).forEach(([x, y, w, h]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); });
+    return [x0 * IW / 1000, y0 * IH / 1000, x1 * IW / 1000, y1 * IH / 1000];
+  };
+  // Centre a section. From the whole-page view, first zoom to a comfortable size (the section about half the stage
+  // wide, the whole width on a phone); once zoomed, the reader's own zoom stays (as on Dangerous Press: 12-17, his
+  // 249% kept, not our 377%). A section taller than the stage shows its top.
+  const focus = k => {
+    const [x0, y0, x1, y1] = region(k), W = stage.clientWidth, H = stage.clientHeight, rw = x1 - x0, rh = y1 - y0;
+    if (S <= fitS * 1.05) S = Math.min(maxS(), fitS * (W < 600 ? 4 : 2.6), Math.max(fitS * 1.4, (W < 600 ? 0.94 : 0.52) * W / rw));
+    tx = rw * S <= 0.94 * W ? W / 2 - (x0 + rw / 2) * S : 0.03 * W - x0 * S;
+    ty = rh * S <= 0.86 * H ? H / 2 - (y0 + rh / 2) * S : 0.06 * H - y0 * S;
+    clamp(); apply(true);
+  };
+  // Bring a section into view without changing the zoom (the text is scrolling past it).
+  const reveal = k => {
+    if (S <= fitS * 1.02) return;
+    const [x0, y0, x1, y1] = region(k), W = stage.clientWidth, H = stage.clientHeight;
+    const sx0 = tx + x0 * S, sx1 = tx + x1 * S, sy0 = ty + y0 * S, sy1 = ty + y1 * S;
+    if (sx0 >= 0 && sx1 <= W && sy0 >= 0 && sy0 <= H * 0.7) return;
+    if (sx0 < 0 || sx1 > W) tx = (x1 - x0) * S <= W ? W / 2 - (x0 + x1) / 2 * S : 20 - x0 * S;
+    if (sy0 < 0 || sy0 > H * 0.7) ty = (y1 - y0) * S <= 0.86 * H ? H / 2 - (y0 + y1) / 2 * S : 0.06 * H - y0 * S;
+    clamp(); apply(true);
+  };
+  const select = (k, from) => {
+    if (k < 0) return;
+    on = k; mark("on", k);
+    side.querySelectorAll("[data-k].on").forEach(x => x.classList.remove("on"));
+    const q = side.querySelector(`[data-k="${k}"]`);
+    if (q) q.classList.add("on");
+    if (from === "scroll"){ reveal(k); return; }
+    focus(k);
+    if (from === "scan" && q){ quiet = Date.now() + 900; q.scrollIntoView({block: "nearest", behavior: "smooth"}); if (q.getBoundingClientRect().top > side.getBoundingClientRect().bottom - 60 || q.getBoundingClientRect().bottom < side.getBoundingClientRect().top + 30) q.scrollIntoView({block: "start", behavior: "smooth"}); }
+  };
+  // Which section is at a point of the page (thousandths); a near miss counts when slack is given.
+  const hit = (x, y, slack) => {
+    let best = -1, bd = 1e9, ba = 1e12;
+    bx.forEach((rs, k) => (rs || []).forEach(([a, b, w, h]) => {
+      const d = Math.hypot(Math.max(a - x, 0, x - a - w), Math.max(b - y, 0, y - b - h));
+      if (d < bd || (d === bd && w * h < ba)){ bd = d; ba = w * h; best = k; }
+    }));
+    return bd <= slack ? best : -1;
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.height * 1000]; };
+  // Drag to move, two fingers to pinch, a click (no drag) picks a section; with no mouse button down, hovering outlines it.
+  const pts = new Map();
+  let drag = null, moved = false, pinch = null;
+  stage.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.target.closest("a")) return;
+    stage.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1){ drag = {x: e.clientX, y: e.clientY, tx, ty}; moved = false; }
+    else if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, S}; drag = null; moved = true; }
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)){
+      if (e.pointerType !== "mouse") return;
+      const [x, y] = at(e), k = x >= 0 && x <= 1000 && y >= 0 && y <= 1000 ? hit(x, y, 0) : -1;
+      if (k !== hov){ hov = k; mark("hov", k); stage.classList.toggle("over", k >= 0); }
+      return;
+    }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pts.size === 2){
+      const [a, b] = [...pts.values()], r = stage.getBoundingClientRect();
+      zoomAt(pinch.S * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+      return;
+    }
+    if (drag){
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) > 5){ moved = true; stage.classList.add("drag"); if (hov >= 0){ hov = -1; mark("hov", -1); } }
+      if (moved){ tx = drag.tx + dx; ty = drag.ty + dy; clamp(); apply(); }
+    }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    stage.classList.remove("drag");
+    if (pinch){ if (pts.size < 2) pinch = null; if (pts.size === 1){ const [a] = [...pts.values()]; drag = {x: a[0], y: a[1], tx, ty}; } return; }
+    if (drag && !moved && e.type === "pointerup"){
+      const [x, y] = at(e);
+      const k = hit(x, y, 0) >= 0 ? hit(x, y, 0) : hit(x, y, 14);
+      if (k >= 0) select(k, "scan");
+    }
+    drag = null;
+  };
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", up);
+  stage.addEventListener("pointerleave", () => { if (hov >= 0){ hov = -1; mark("hov", -1); stage.classList.remove("over"); } });
+  // A trackpad pinch arrives as a wheel with Ctrl held. Otherwise the wheel moves a zoomed page, and zooms a whole one.
+  stage.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect(), big = S > fitS * 1.01;
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+    if (e.ctrlKey || e.metaKey || !big) zoomAt(S * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= dx; ty -= dy; clamp(); apply(); }
+  }, {passive: false});
+  el("arzin").addEventListener("click", () => zoomBy(1.4));
+  el("arzout").addEventListener("click", () => zoomBy(1 / 1.4));
+  el("arfit").addEventListener("click", () => fit(true));
+  const tb = el("artext");
+  tb.setAttribute("aria-pressed", !rd.classList.contains("notext"));
+  tb.addEventListener("click", () => {
+    const off = rd.classList.toggle("notext");
+    tb.setAttribute("aria-pressed", !off);
+    try { off ? localStorage.setItem("ar-notext", "1") : localStorage.removeItem("ar-notext"); } catch (e) {}
+    const was = S <= fitS * 1.02;
+    requestAnimationFrame(() => { measure(); if (was) fit(); else { clamp(); apply(); } });
+  });
+  const key = e => {
+    if (!rd.isConnected){ removeEventListener("keydown", key); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"))) return;
+    const pv = el("arprev"), nx = el("arnext");
+    if (e.key === "+" || e.key === "=") zoomBy(1.4);
+    else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.4);
+    else if (e.key === "0" || e.key === "Escape") fit(true);
+    else if (e.key === "ArrowLeft" && pv && pv.getAttribute("href")) location.hash = pv.getAttribute("href");
+    else if (e.key === "ArrowRight" && nx && nx.getAttribute("href")) location.hash = nx.getAttribute("href");
+    else return;
+    e.preventDefault();
+  };
+  addEventListener("keydown", key);
+  const onResize = () => {
+    if (!rd.isConnected){ removeEventListener("resize", onResize); return; }
+    fitTop();
+    const was = S <= fitS * 1.02;
+    requestAnimationFrame(() => { measure(); if (was) fit(); else { S = Math.max(S, fitS); clamp(); apply(); } });
+  };
+  addEventListener("resize", onResize);
+  // Clicking a paragraph zooms the scan to it; scrolling the text marks the paragraph a third of the way down.
+  // A click wins over a scroll still settling (trackpad coast, or the panel scrolled to show the paragraph).
+  paras.forEach(x => x.addEventListener("click", e => { if (!e.target.closest("mark,a")){ quiet = Date.now() + 700; select(+x.dataset.k, "text"); } }));
+  let tick = 0;
+  side.addEventListener("scroll", () => {
+    if (tick || Date.now() < quiet) return;
+    tick = requestAnimationFrame(() => {
+      tick = 0;
+      if (Date.now() < quiet) return;
+      const line = side.getBoundingClientRect().top + side.clientHeight * 0.3;
+      let best = -1;
+      for (const x of paras){ if (x.getBoundingClientRect().top <= line) best = +x.dataset.k; else break; }
+      if (best >= 0 && best !== on) select(best, "scroll");
+    });
+  }, {passive: true});
+  fit();
+  fetch(rd.dataset.img).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    pic.onload = () => { msg.remove(); };
+    pic.onerror = () => { msg.innerHTML = `The scan did not load. <a href="${esc(p.scan)}" target="_blank" rel="noopener">See it in the archive ↗</a>`; };
+    pic.src = j.src;
+  }).catch(() => { msg.innerHTML = `The scan did not load. <a href="${esc(p.scan)}" target="_blank" rel="noopener">See it in the archive ↗</a>`; });
+}
 function arWire(){
+  const rd = el("arread");
+  if (rd) arReader(rd);
+  el("view").querySelectorAll("a[data-mode]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    history.replaceState(null, "", location.pathname + (a.dataset.mode === "editor" ? "?editor" : "") + location.hash);
+    route();
+  }));
   const lf = el("arlf"), lq = el("arlq");
   if (lf) lf.addEventListener("submit", e => e.preventDefault());
   if (lq) lq.addEventListener("input", () => {
