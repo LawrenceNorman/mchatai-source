@@ -1,0 +1,680 @@
+{
+  "_doc": "Phase DV (2026-12-16). What Home's chat may DO in mChatAI's own applets on the Mac, and what it is told about it. Both of Home's chats (the plain one and the Agent) hold two steps: findAction, which says which action fits and what it takes, and doAction, which runs one. The actions are the ones described in portal/applet-verbs.json, run through the app's one door (PortalAppletRegistry.dispatch): describe an action there and Home's chat can do it, with no new step and no build. steps: the two steps' own words. note: what the model is told on every turn. near: added when the message's words fit an action; {{ACTIONS}} is the list, with what each takes. asks: how a person asks for an action, by applet.verb: an entry fits when ALL its words are in the message near each other (within 12 words), in any order. Keep them short, and only for what people really ask. askFirst: actions that cost money or minutes, or read something private: they run only when the person's own words point to them, or after they say yes. alongside: steps of the verb catalog (verbs/ios) offered with the two; only opening an applet and playing a station can be. never: actions Home's chat does not run (also refused in the app, whatever is written here: deleting, publishing, sending, and the applets that have their own card or rules: mail, calendar, assistants, coding sessions, git, AI Web). yesWords: what counts as yes to a question about an action. fillers: words that say nothing about which action is meant. nearMaximum, found: how many actions are named, or returned by a search. resultCharacters: how much of an action's answer the model reads. nudge: said once, when the model answers that it cannot do something the message's words fit, without having looked. Remove this file and Home's chat has the steps it had before.",
+  "version": 1,
+  "steps": [
+    {
+      "id": "findAction",
+      "title": "Find an action",
+      "summary": "Finds which action in mChatAI's applets does something: making or changing playlists, slide decks, lists and tasks, tables, documents, quizzes, pictures, jingles, cartoons, podcasts, book projects, tours and videos, reading what is in them, showing a web page on the screen, or opening a Mac app or folder and setting the sound. Returns the closest actions with what each takes.",
+      "whenToUse": "Use before saying something can't be done in mChatAI, and when none of the actions already listed for this message fits.",
+      "arguments": [
+        {
+          "name": "wanted",
+          "type": "string",
+          "required": true,
+          "description": "What should be done, in a few words, such as: add songs to a playlist"
+        }
+      ],
+      "capability": "apps.findAction",
+      "safetyClass": "read",
+      "example": "Which action makes a playlist?",
+      "releaseLanes": [
+        "debug",
+        "developerID"
+      ]
+    },
+    {
+      "id": "doAction",
+      "title": "Do it in mChatAI",
+      "summary": "Runs one action in an mChatAI applet and returns what it did. What it makes is shown to the person as a link, and opens beside the chat.",
+      "whenToUse": "Use when the person asks for something an action does: run it in this turn.",
+      "arguments": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "description": "The action's name exactly as listed, such as music.createPlaylist"
+        },
+        {
+          "name": "arguments",
+          "type": "string",
+          "required": false,
+          "description": "What the action takes, as one JSON object, such as {\"name\": \"Blues night\", \"tracks\": [\"Spoonful Howlin' Wolf\"]}"
+        }
+      ],
+      "capability": "apps.doAction",
+      "safetyClass": "write",
+      "example": "Make me a playlist of slow blues",
+      "releaseLanes": [
+        "debug",
+        "developerID"
+      ]
+    }
+  ],
+  "note": [
+    "## Doing things in mChatAI",
+    "",
+    "You can do things in mChatAI's own applets from here, in this turn: playlists in AI Music, decks in AI Slides, lists in AI ToDo, tables in Ledger, documents in AI Write, quizzes, pictures, jingles, cartoons, podcasts, book projects, tours. doAction runs an action; findAction finds the one that fits.",
+    "",
+    "- When the message asks you to make, add, change, play or open something in mChatAI, or to read what is in it, do it now. Do not describe how they could do it, and do not ask whether you should.",
+    "- Never say you cannot do something in mChatAI, or cannot give a link to it, before findAction came back with nothing that fits.",
+    "- Fill in what they left open yourself (which song by an artist they named, a title) and say what you picked.",
+    "- The app shows a link to what you made under your reply. Never write that address yourself.",
+    "- What one step did is done. Do not do it again with another step.",
+    "- When an action answers with an error, correct the arguments and try once more. If it fails again, say plainly what did not work.",
+    "- Say something was made, changed or played only when an action said so.",
+    "- One of their Mac apps (Xcode, Safari, Final Cut): mac.openApp opens it or brings it to the front. A folder of theirs: mac.openFolder. The sound: mac.setVolume. mChatAI's own applets open with openApplet.",
+    "- Inside their Mac apps (Notes, the Music app, Keynote): mac.act does one thing there (mac.acts lists what). Making or adding something (a new note, a slide, a song into a playlist) only puts a card in this chat: say it is ready for them to press, never that it was done. mChatAI's own applets (AI Write, AI Slides, Music) are not these apps: a playlist or a slide without the Mac app named is theirs.",
+    "- A website or a page they ask to open, bring up or see: you can show it. Look up its address when you do not have it, then run home.showPage with it. Never answer that with only a link.",
+    "- A question, an idea or a piece of writing needs no action."
+  ],
+  "near": [
+    "The closest actions for this message, found by its words alone, so use one only when it is what they want:",
+    "",
+    "{{ACTIONS}}"
+  ],
+  "nudge": "You said you cannot do this, but you did not look. You can: run the action above that fits with doAction, or look with findAction. Do it now. Only when nothing fits, say so in one sentence.",
+  "asks": {
+    "mac.openApp": [
+      "open app",
+      "launch app",
+      "start app",
+      "switch to",
+      "bring up app",
+      "open application",
+      "launch application"
+    ],
+    "mac.openFolder": [
+      "open folder",
+      "open downloads",
+      "open desktop",
+      "open documents",
+      "show downloads",
+      "show folder",
+      "open finder"
+    ],
+    "mac.setVolume": [
+      "volume up",
+      "volume down",
+      "turn volume",
+      "set volume",
+      "turn up",
+      "turn down",
+      "make louder",
+      "make quieter",
+      "mute sound",
+      "mute mac",
+      "unmute sound",
+      "sound up",
+      "sound down"
+    ],
+    "home.showPage": [
+      "open website",
+      "open web page",
+      "open webpage",
+      "open page",
+      "open site",
+      "open homepage",
+      "open link",
+      "show website",
+      "show web page",
+      "show page",
+      "show site",
+      "bring up",
+      "pull up",
+      "take me to",
+      "go to website",
+      "go to site",
+      "go to page"
+    ],
+    "music.createPlaylist": [
+      "playlist"
+    ],
+    "music.playNow": [
+      "play music",
+      "play song",
+      "play playlist",
+      "play album",
+      "play me",
+      "play some",
+      "play my"
+    ],
+    "music.pause": [
+      "pause music",
+      "pause song",
+      "pause playing",
+      "pause radio",
+      "pause podcast",
+      "pause book",
+      "pause player",
+      "stop music",
+      "stop song",
+      "stop playing",
+      "stop radio",
+      "stop podcast",
+      "music off"
+    ],
+    "music.resume": [
+      "resume music",
+      "resume song",
+      "resume playing",
+      "resume radio",
+      "resume podcast",
+      "resume book",
+      "unpause music",
+      "keep playing",
+      "continue playing",
+      "play again"
+    ],
+    "music.next": [
+      "next song",
+      "next track",
+      "skip song",
+      "skip track",
+      "skip this"
+    ],
+    "music.previous": [
+      "previous song",
+      "previous track",
+      "last song",
+      "song before"
+    ],
+    "music.nowPlaying": [
+      "what playing",
+      "what song",
+      "which song",
+      "who sings",
+      "name song"
+    ],
+    "music.listPlaylists": [
+      "what playlist",
+      "which playlist",
+      "my playlist",
+      "list my playlist"
+    ],
+    "music.getTracks": [
+      "what playlist",
+      "song in my playlist",
+      "on my playlist"
+    ],
+    "music.removeTrack": [
+      "remove playlist",
+      "take off playlist",
+      "take out playlist"
+    ],
+    "music.replaceTrack": [
+      "replace playlist",
+      "swap playlist"
+    ],
+    "aislides.compose": [
+      "deck",
+      "presentation",
+      "make slides",
+      "write slides"
+    ],
+    "aislides.listDecks": [
+      "my deck",
+      "which deck",
+      "what deck"
+    ],
+    "aislides.exportPptx": [
+      "deck powerpoint",
+      "slides powerpoint",
+      "pptx"
+    ],
+    "aislides.exportPdf": [
+      "deck pdf",
+      "slides pdf",
+      "presentation pdf"
+    ],
+    "todo.createProject": [
+      "new to do list",
+      "create to do list",
+      "create todo list",
+      "new todo list",
+      "start a list",
+      "create a list called"
+    ],
+    "todo.addTask": [
+      "add list",
+      "add to do",
+      "add todo",
+      "add task",
+      "new task"
+    ],
+    "todo.setTaskStatus": [
+      "mark done",
+      "mark as done",
+      "check off",
+      "task done",
+      "finished task"
+    ],
+    "todo.listTasks": [
+      "to do list",
+      "todo list",
+      "my tasks",
+      "what is on my list",
+      "shopping list"
+    ],
+    "ledger.createCollection": [
+      "new table ledger",
+      "table in ledger",
+      "new ledger"
+    ],
+    "ledger.appendRows": [
+      "add row",
+      "add ledger",
+      "log in ledger",
+      "log this"
+    ],
+    "ledger.getRows": [
+      "my table",
+      "in ledger",
+      "my ledger"
+    ],
+    "ledger.listCollections": [
+      "what table",
+      "which table",
+      "my tables"
+    ],
+    "dreamsnap.generatePhoto": [
+      "make picture",
+      "make image",
+      "create image",
+      "create picture",
+      "generate image",
+      "generate picture",
+      "draw me",
+      "picture of",
+      "make photo"
+    ],
+    "podcastcreator.create": [
+      "make podcast",
+      "into podcast",
+      "create podcast",
+      "audiocast"
+    ],
+    "quiznect.createquiz": [
+      "make quiz",
+      "quiz me",
+      "create quiz",
+      "quiz on",
+      "quiz about",
+      "quiz from"
+    ],
+    "quiznect.listquizzes": [
+      "my quiz",
+      "which quiz",
+      "what quiz"
+    ],
+    "aiwrite.createDoc": [
+      "save document",
+      "in ai write",
+      "make document",
+      "new document",
+      "write it up"
+    ],
+    "aiwrite.search": [
+      "my document",
+      "find document",
+      "did i write",
+      "my notes on",
+      "what did i write"
+    ],
+    "storymaker.createProject": [
+      "new book",
+      "start book",
+      "new story project",
+      "book project"
+    ],
+    "storymaker.getOutline": [
+      "book outline",
+      "story outline",
+      "my outline"
+    ],
+    "storymaker.listProjects": [
+      "my books",
+      "which book",
+      "my book project"
+    ],
+    "aividgen.createFilm": [
+      "cartoon",
+      "animated film",
+      "toon"
+    ],
+    "loopstar.jingle": [
+      "jingle",
+      "theme tune"
+    ],
+    "mapguide.importTour": [
+      "walking tour",
+      "make tour",
+      "tour of",
+      "driving tour"
+    ],
+    "mapguide.discoverPlaces": [
+      "sights near",
+      "landmarks near",
+      "sights around",
+      "walking tour"
+    ],
+    "mapguide.listTours": [
+      "my tour",
+      "which tour",
+      "what tour"
+    ],
+    "weather.marine": [
+      "waves",
+      "surf",
+      "marine",
+      "swell",
+      "sea state"
+    ],
+    "files.search": [
+      "find file",
+      "find pdf",
+      "find my file",
+      "on my mac",
+      "my downloads"
+    ],
+    "contacts.search": [
+      "phone number",
+      "email address for",
+      "contact for",
+      "address for"
+    ],
+    "ainews.listArticles": [
+      "ai news",
+      "my news feeds"
+    ],
+    "aividrecorder.shotlist": [
+      "shot list",
+      "make video",
+      "create video"
+    ],
+    "handsfree.buildGuide": [
+      "hands free guide",
+      "make guide"
+    ],
+    "audiolibrary.listTracks": [
+      "ai audio",
+      "my recordings"
+    ],
+    "setup.openSection": [
+      "api key",
+      "open setup",
+      "setup section"
+    ],
+    "mac.act": [
+      "in keynote",
+      "keynote slide",
+      "keynote deck",
+      "keynote presentation",
+      "next slide",
+      "previous slide",
+      "slide back",
+      "start slideshow",
+      "play slideshow",
+      "stop slideshow",
+      "end slideshow",
+      "music app",
+      "in music app",
+      "apple music app",
+      "notes app",
+      "in notes",
+      "apple notes",
+      "new note",
+      "make note",
+      "show note",
+      "open note",
+      "note called"
+    ],
+    "mac.acts": [
+      "what can you do in",
+      "control my apps",
+      "control app"
+    ],
+    "webtools.propose": [
+      "potluck",
+      "sign up sheet",
+      "signup sheet",
+      "who brings what",
+      "who is bringing what",
+      "volunteer shifts",
+      "volunteer sign up",
+      "snack schedule",
+      "snack sign up",
+      "carpool",
+      "meal train",
+      "bake sale",
+      "class party",
+      "help me move",
+      "moving day help",
+      "poll friends",
+      "poll group",
+      "make poll",
+      "when where poll",
+      "vote on time",
+      "vote on place",
+      "pick time for",
+      "pick place for",
+      "make invite",
+      "send invite",
+      "invite page",
+      "rsvp page",
+      "split bill",
+      "split costs",
+      "split expenses",
+      "split trip",
+      "shortlist",
+      "short list",
+      "trip page",
+      "share my trip",
+      "share trip plan",
+      "share itinerary",
+      "put trip on page",
+      "travel page"
+    ],
+    "webtools.kinds": [
+      "what should people bring",
+      "what to bring",
+      "how many dishes",
+      "how many volunteers",
+      "how many shifts"
+    ],
+    "webtools.status": [
+      "who signed up",
+      "how many signed up",
+      "who is coming",
+      "how many coming",
+      "how many rsvp",
+      "who voted",
+      "poll results",
+      "who owes",
+      "who pays who",
+      "slots open",
+      "slots left",
+      "spots left"
+    ],
+    "webtools.mine": [
+      "my polls",
+      "my invites",
+      "my sign up sheets",
+      "my signup sheets",
+      "my split groups",
+      "my shortlists",
+      "my web tools",
+      "my pages on mchatai"
+    ],
+    "webtools.meetLink": [
+      "my booking link",
+      "my booking page",
+      "my meet link",
+      "my meet page",
+      "booking link"
+    ],
+    "webtools.meetUpcoming": [
+      "my bookings",
+      "who booked",
+      "upcoming bookings",
+      "booked with me",
+      "meetings booked"
+    ],
+    "podcastlistener.getPicks": [
+      "podcast picks",
+      "picks episode",
+      "picks today"
+    ],
+    "podcastlistener.setPicksRule": [
+      "picks never",
+      "picks less",
+      "picks first",
+      "picks skip",
+      "picks drop",
+      "never play show",
+      "less of show"
+    ],
+    "podcastlistener.removePicksRule": [
+      "picks remove rule",
+      "picks undo rule",
+      "picks clear rule"
+    ]
+  },
+  "askFirst": [
+    "home.showPage",
+    "dreamsnap.generatePhoto",
+    "aividgen.createFilm",
+    "aividgen.composeMusic",
+    "aividgen.render",
+    "scriptcreator.render",
+    "podcastcreator.create",
+    "aislides.compose",
+    "ledger.ask",
+    "handsfree.ask",
+    "mapguide.recommend",
+    "aividrecorder.narrate",
+    "aividrecorder.shotlist",
+    "aividrecorder.autoedit",
+    "aividrecorder.export",
+    "loopstar.craftChords",
+    "loopstar.craftMelody",
+    "loopstar.jingle",
+    "music.playNow",
+    "files.*",
+    "contacts.*",
+    "handsfree.listSessions",
+    "handsfree.getTranscript",
+    "mac.act",
+    "webtools.meetUpcoming"
+  ],
+  "alongside": [
+    "openApplet",
+    "playRadio"
+  ],
+  "never": [
+    "music.play",
+    "aividrecorder.record",
+    "storymaker.acceptSuggestions",
+    "storymaker.replaceChapter",
+    "storymaker.setOutline",
+    "storymaker.applyBiblePack",
+    "handsfree.setAboutMe"
+  ],
+  "yesWords": [
+    "yes",
+    "yep",
+    "yeah",
+    "ok",
+    "okay",
+    "sure",
+    "please",
+    "go",
+    "do"
+  ],
+  "fillers": [
+    "a",
+    "an",
+    "the",
+    "my",
+    "me",
+    "i",
+    "you",
+    "your",
+    "it",
+    "its",
+    "is",
+    "are",
+    "was",
+    "be",
+    "to",
+    "of",
+    "in",
+    "on",
+    "at",
+    "for",
+    "from",
+    "by",
+    "with",
+    "and",
+    "or",
+    "that",
+    "this",
+    "these",
+    "those",
+    "then",
+    "them",
+    "they",
+    "what",
+    "which",
+    "how",
+    "do",
+    "does",
+    "did",
+    "can",
+    "could",
+    "would",
+    "should",
+    "will",
+    "please",
+    "some",
+    "any",
+    "one",
+    "all",
+    "get",
+    "give",
+    "make",
+    "let",
+    "want",
+    "need",
+    "like",
+    "just",
+    "back",
+    "here",
+    "there",
+    "up",
+    "out",
+    "about",
+    "into",
+    "as",
+    "if",
+    "so",
+    "not",
+    "no",
+    "when",
+    "who",
+    "our",
+    "mchatai",
+    "app",
+    "applet",
+    "use",
+    "also",
+    "more",
+    "only",
+    "have",
+    "has",
+    "had"
+  ],
+  "nearMaximum": 3,
+  "found": 5,
+  "resultCharacters": 12000
+}
