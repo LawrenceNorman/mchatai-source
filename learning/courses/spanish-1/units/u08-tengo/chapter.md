@@ -216,8 +216,8 @@ Pero hay un problema.
 —Sara. Habitación doce.  
 *“Sara. Room twelve.”*
 
-—Aquí tiene. Yo también tengo una llave de la doce.  
-*“Here you go. I have a key to number twelve too.”*
+—Aquí tiene. Yo también tengo una llave de la habitación doce.  
+*“Here you go. I have a key to room twelve too.”*
 
 —¡Gracias! Usted es muy amable.  
 *“Thank you! You are very kind.”*

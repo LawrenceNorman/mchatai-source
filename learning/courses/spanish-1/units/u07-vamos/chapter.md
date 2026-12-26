@@ -173,8 +173,8 @@ This story is told, not spoken. Sara makes a plan on her own, on a Monday. Liste
 Es lunes. Sara está libre en la tarde.  
 *It's Monday. Sara is free in the afternoon.*
 
-Hace un plan: va a visitar un museo.  
-*She makes a plan: she is going to visit a museum.*
+¿Su plan? Va a visitar un museo.  
+*Her plan? She is going to visit a museum.*
 
 Va a pie. El museo está cerca.  
 *She goes on foot. The museum is nearby.*

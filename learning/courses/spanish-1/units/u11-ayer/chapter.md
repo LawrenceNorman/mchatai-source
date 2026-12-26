@@ -39,7 +39,7 @@ Sara has the words for everything she did. What she is missing is a tense. Every
 *A small pyramid. It's a souvenir of Mexico. Her birthday is in August.*
 
 **Doña Carmen:** ¡Qué amable! ¿Y la comida?  
-*How kind! And lunch?*
+*How kind! And the food?*
 
 **Sara:** Comí tacos en el mercado. ¡Muy ricos! Y tomé un jugo de naranja.  
 *I ate tacos at the market. Delicious! And I had an orange juice.*

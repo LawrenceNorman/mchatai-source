@@ -18,7 +18,7 @@ To follow her, and to answer when she asks about your own family, you need two t
 *He's very tall.*
 
 **Doña Carmen:** Sí. Tomás es serio, pero es muy divertido.  
-*Yes. He's serious, but he's very funny.*
+*Yes. Tomás is serious, but he's very funny.*
 
 **Sara:** ¿Y ella? ¿Quién es?  
 *And her? Who is she?*

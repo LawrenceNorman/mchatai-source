@@ -57,5 +57,47 @@ class BlindReaderSceneTests(unittest.TestCase):
         self.assertIn(line["es"], [es for _, _, es, _ in problems])
 
 
+class ReaderRetryTests(unittest.TestCase):
+    """_ask's retries, with a stand-in for the HTTP call: no model is called."""
+
+    def ask(self, replies, retries):
+        """Run _ask against scripted replies (an exception, or the reader's JSON text); return (answer, request bodies)."""
+        import contextlib
+        import io
+        import json
+        from unittest import mock
+        sent = []
+
+        def urlopen(request, timeout=None):
+            sent.append(json.loads(request.data))
+            reply = replies[len(sent) - 1]
+            if isinstance(reply, Exception):
+                raise reply
+            return contextlib.closing(io.BytesIO(json.dumps({"message": {"content": reply}}).encode()))
+
+        reader = {**check_spanish.CONFIG["blindReader"], "retries": retries}
+        reader.pop("think", None)
+        with mock.patch.dict(check_spanish.CONFIG, {"blindReader": reader}), \
+                mock.patch.object(check_spanish.urllib.request, "urlopen", urlopen):
+            return check_spanish._ask("a question", {}), sent
+
+    def test_a_retry_changes_what_the_config_says_and_a_verdict_without_thinking_says_so(self):
+        retries = [{"options": {"temperature": 0.3}}, {"think": False}]
+        answer, sent = self.ask([TimeoutError("timed out"), "", '{"verdict": "ok"}'], retries)
+        self.assertEqual(answer, {"verdict": "ok", "think": False})
+        self.assertNotIn("think", sent[0])                       # the first try is the configured reader
+        self.assertEqual(sent[1]["options"]["temperature"], 0.3)
+        self.assertNotIn("think", sent[1])
+        self.assertIs(sent[2]["think"], False)
+        self.assertEqual(sent[2]["options"], sent[0]["options"])
+
+    def test_a_first_try_answer_carries_no_mark_and_three_silences_say_why(self):
+        answer, sent = self.ask(['{"verdict": "ok"}'], [{"think": False}, {"think": False}])
+        self.assertEqual((answer, len(sent)), ({"verdict": "ok"}, 1))
+        with self.assertRaises(check_spanish.ReaderSilent) as silent:
+            self.ask([TimeoutError("timed out"), "", TimeoutError("timed out")], [{}, {}])
+        self.assertEqual(str(silent.exception), "timed out, no usable answer, timed out")
+
+
 if __name__ == "__main__":
     unittest.main()

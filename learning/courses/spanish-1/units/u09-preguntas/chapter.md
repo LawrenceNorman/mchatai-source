@@ -204,8 +204,8 @@ Doña Carmen tiene preguntas.
 —No sé. Veinte, tal vez.  
 *“I don't know. Twenty, maybe.”*
 
-—¿Y cómo es?  
-*“And what is she like?”*
+—¿Y cómo es Sofía?  
+*“And what is Sofía like?”*
 
 —Es muy simpática. Y muy divertida.  
 *“She's very nice. And a lot of fun.”*

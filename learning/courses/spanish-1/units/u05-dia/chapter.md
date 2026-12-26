@@ -41,8 +41,8 @@ Until now she has got by with *soy*, *estoy* and *quiero*. To say "I work", "you
 **Sara:** ¿Y a qué hora comes?  
 *And what time do you eat?*
 
-**Diego:** Como a las tres. A veces como en casa, con mi abuela.  
-*I eat at three. Sometimes I eat at home, with my grandmother.*
+**Diego:** A las tres. A veces como en casa, con mi abuela.  
+*At three. Sometimes I eat at home, with my grandmother.*
 
 **Sara:** ¿Y nunca descansas?  
 *And you never rest?*

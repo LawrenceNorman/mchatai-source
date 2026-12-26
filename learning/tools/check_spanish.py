@@ -181,19 +181,30 @@ class Knowledge:
 
 def _ask(prompt, schema):
     reader = CONFIG["blindReader"]
-    body = json.dumps({"model": reader["model"], "stream": False, "format": schema, "options": reader["options"],
-                       **({"think": reader["think"]} if "think" in reader else {}),
-                       "messages": [{"role": "user", "content": prompt}]}).encode()
-    request = urllib.request.Request(f"{reader['base']}/api/chat", data=body,
-                                     headers={"Content-Type": "application/json"})
     # A thinking model sometimes runs on until the timeout, or answers with nothing: ask again, twice.
-    for attempt in range(3):
+    # At temperature 0 the same question runs on the same way every time (seven lines of units 0, 3 and 4
+    # stayed unread through two runs, 2026-12-26), so each retry changes what the config's `retries` says:
+    # other options, or thinking off. The first try is always the configured reader.
+    tries = [{}] + reader.get("retries", [{}, {}])
+    silences = []
+    for change in tries:
+        think = change["think"] if "think" in change else reader.get("think")
+        body = json.dumps({"model": reader["model"], "stream": False, "format": schema,
+                           "options": {**reader["options"], **change.get("options", {})},
+                           **({"think": think} if think is not None else {}),
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        request = urllib.request.Request(f"{reader['base']}/api/chat", data=body,
+                                         headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(request, timeout=reader["timeoutSeconds"]) as response:
-                return json.loads(json.loads(response.read())["message"]["content"])
-        except (TimeoutError, OSError, ValueError, KeyError):
-            if attempt == 2:
-                raise ReaderSilent()
+                answer = json.loads(json.loads(response.read())["message"]["content"])
+            if "think" in change:
+                answer["think"] = change["think"]       # a verdict given without thinking says so
+            return answer
+        except (TimeoutError, OSError, ValueError, KeyError) as error:
+            # Say which: a reader that thinks past the time limit needs a different cure than one that answers with nothing.
+            silences.append("timed out" if "timed out" in str(error) else "no usable answer")
+    raise ReaderSilent(", ".join(silences))
 
 
 class ReaderSilent(Exception):
@@ -221,6 +232,7 @@ class BlindReader:
         self.scene_tag = hashlib.sha1((reader["model"] + think + self.in_scene + self.meaning).encode()).hexdigest()[:12]
         self.cache = json.loads(READER_CACHE.read_text()) if READER_CACHE.exists() else {}
         self.calls = 0
+        self.unthought = 0      # lines whose verdict came from a retry with thinking off
 
     def judge(self, es, en=None, before=()):
         """(passed, the reader's answer). Cached by model, prompts and line.
@@ -247,9 +259,12 @@ class BlindReader:
                     match = _ask(self.meaning.replace("{{a}}", en).replace("{{b}}", answer["translation"]), MEANING_SCHEMA)
                     self.calls += 1
                     answer["same"], answer["why"] = match["same"], match["why"]
-            except ReaderSilent:
+                    if "think" in match:
+                        answer["think"] = match["think"]
+            except ReaderSilent as silent:
                 # Not cached: the next run asks again. The line counts as not passed until it is read.
-                return False, {"verdict": "unread", "problem": "the reader gave no answer in three tries; run the check again"}
+                return False, {"verdict": "unread",
+                               "problem": f"the reader gave no answer in three tries ({silent}); run the check again"}
             # Another run may have saved verdicts since this one started: keep theirs too.
             if READER_CACHE.exists():
                 self.cache = {**json.loads(READER_CACHE.read_text()), **self.cache}
@@ -257,11 +272,13 @@ class BlindReader:
             READER_CACHE.parent.mkdir(exist_ok=True)
             READER_CACHE.write_text(json.dumps(self.cache, ensure_ascii=False, indent=1))
         answer = self.cache[key]
+        self.unthought += answer.get("think") is False
         return answer["verdict"] == "ok" and answer.get("same", True), answer
 
     @staticmethod
     def describe(answer):
         scene = ", even with the lines before it" if answer.get("inScene") else ""
+        scene += " (answered without thinking)" if answer.get("think") is False else ""
         if answer["verdict"] != "ok":
             return f"the reader says {answer['verdict']}{scene}: {answer['problem']}"
         return f"the reader understood something else{scene}: \"{answer['translation']}\" ({answer.get('why', '')})"
@@ -362,7 +379,8 @@ def run_course(args):
         for where, es, message, why in kept:
             print(f"  accepted · {where} · {es}\n      {message}\n      accepted: {why}")
     if reader:
-        print(f"\nblind reader: {CONFIG['blindReader']['model']} ({reader.calls} new calls, the rest cached)")
+        unthought = f" · {reader.unthought} verdicts given without thinking" if reader.unthought else ""
+        print(f"\nblind reader: {CONFIG['blindReader']['model']} ({reader.calls} new calls, the rest cached){unthought}")
     print(f"{len(units)} units · {total} problems")
     sys.exit(1 if total else 0)
 
