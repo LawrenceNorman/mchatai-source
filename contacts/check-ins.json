@@ -1,0 +1,7 @@
+{
+  "_doc": "Check-in rhythm per person (mChatAI+ Features/AIContacts/CheckInRhythm.swift, plan G2b). For each person with a rhythm, the app runs mailQuery once per email address, newest message only, to learn when they last wrote or were written to. Only the date and whether they sent it are kept: never a subject or a body.",
+  "_whyMailQuery": "Gmail's own search grammar, kept here so the app never learns it (see MultiAccountInboxService.search). {email} is one of the person's addresses. Spam and trash are left out by Gmail itself.",
+  "mailQuery": "from:{email} OR to:{email} OR cc:{email}",
+  "_whyMostSearches": "One refresh asks mail at most this many times, so a long list of rhythms cannot keep the mail service busy. People past the limit keep their last known dates until the next refresh.",
+  "mostSearches": 40
+}
