@@ -8,6 +8,7 @@
     uv run learning/tools/build_unit.py spanish-1 u02-cafe                # chapter, quiz, persona
     uv run learning/tools/build_unit.py spanish-1 u02-cafe --blind        # also: the blind answer check
     uv run learning/tools/build_unit.py spanish-1 u02-cafe --audio ~/mystuff/mchatai-library/spanish-1-u02-es-en
+    uv run learning/tools/build_unit.py spanish-1 book --audio ~/mystuff/mchatai-library/spanish-1-es-en   # all units
 
 Writes into learning/courses/<course>/units/<unit>/ (made files: never edit them, edit the course file):
   chapter.md                 the chapter in its boxes, with the week's day cards at the end
@@ -97,7 +98,7 @@ def chapter_markdown(course, unit):
     for line in story["sentences"]:
         out += [f"{line['es']}  ", f"*{line['en']}*{gloss_note(line)}", ""]
     mission = unit["mission"]
-    out += ["## Speak", "", f"Out loud, with a tutor playing {mission['role'].split(',')[0].lower()}: {mission['setting']} "
+    out += ["## Speak", "", f"Out loud, with a tutor. The tutor plays: {mission['role']}. {mission['setting']} "
             "Get all of these said:", ""]
     out += [f"- {line}" for line in mission.get("mustSay", [])]
     out += ["", "## Your week", "", "| Day | New | Review | Say |", "|---|---|---|---|"]
@@ -106,9 +107,13 @@ def chapter_markdown(course, unit):
         new = day.get("new") or {}
         what = {"listen": "Listen to the {part}", "read": "Read {part}", "quiz": "The unit quiz",
                 "chat": "Free talk with the tutor"}.get(new.get("kind"), "—")
-        what = what.format(part={"dialogue": "scene", "story": "story", "howItWorks": "How it works"}.get(new.get("part"), ""))
-        if new.get("note"):
-            what += f". {new['note']}"
+        what = what.format(part={"dialogue": "scene", "story": "story", "howItWorks": "How it works",
+                                 "inTheWild": "Where you'll hear this"}.get(new.get("part"), ""))
+        note = new.get("note", "")
+        if note.startswith(what):           # "Free talk with the tutor about your own day": the note says it all
+            what = note
+        elif note:
+            what += f". {note}"
         say = " / ".join(day.get("say", []))
         if day.get("mission"):
             say = (say + " · " if say else "") + {"first": "Speak: first try", "noHints": "Speak again, no hints"}[day["mission"]]
@@ -144,6 +149,11 @@ def quiz_set(course, unit):
         for word in pool[:count] if kind == "phrase" else pool[::max(1, len(pool) // count)][:count]:
             key = first_meaning(word["en"])
             meanings = [first_meaning(w["en"]) for w in pool]
+            if len(set(meanings)) < 4:      # a unit with one or two of this kind: wrong answers from the same
+                meanings += [first_meaning(w["en"]) for u in course["units"] if u["order"] < n   # kind in earlier
+                             for w in u["words"] if w["kind"] == word["kind"]]                   # units,
+            if len(set(meanings)) < 4:
+                meanings += [first_meaning(w["en"]) for w in words]                              # then any word
             add(f"meaning-{kind}", f"What does *{word['es']}* mean?", key, pick(meanings, key, 3, word["es"]),
                 word["es"], word["es"], explanation=f"*{word['es']}*: {word['en']}.")
     # How to say it: English to Spanish, the say-it lines.
@@ -197,11 +207,16 @@ def quiz_problems(course, unit, qset, knowledge, reader=None):
             for number, message in knowledge.problems(text, unit["order"]):
                 problems.append(f"{qid}: check {number}: {message}")
         if reader:
-            answer = check_spanish._ask(
-                "A beginner's quiz question about Spanish. Pick the one correct option, copied exactly.\n\n"
-                f"Question: {q['question']}\nOptions:\n" + "\n".join(f"- {o}" for o in opts)
-                + '\n\nAnswer with JSON only: {"answer": "<the option>"}',
-                {"type": "object", "required": ["answer"], "properties": {"answer": {"type": "string", "enum": opts}}})
+            try:
+                answer = check_spanish._ask(
+                    "A beginner's quiz question about Spanish. Pick the one correct option, copied exactly.\n\n"
+                    f"Question: {q['question']}\nOptions:\n" + "\n".join(f"- {o}" for o in opts)
+                    + '\n\nAnswer with JSON only: {"answer": "<the option>"}',
+                    {"type": "object", "required": ["answer"], "properties": {"answer": {"type": "string", "enum": opts}}})
+            except check_spanish.ReaderSilent:
+                # One silent question must not stop the unit (u00, 2026-12-25): report it and go on.
+                problems.append(f"{qid}: the blind reader gave no answer in three tries; run --blind again")
+                continue
             if answer["answer"] != q["correctAnswer"]:
                 problems.append(f"{qid}: the blind reader chose '{answer['answer']}', not the key '{q['correctAnswer']}'")
             else:
@@ -231,7 +246,15 @@ def persona(course, unit):
 
 # ── the audio: inputs for the Library's audiobook builder ─────────────────────
 
-NUMBERS = {"es": ["", "uno", "dos"], "en": ["", "one", "two"]}
+_ES = ("uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete "
+       "dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete "
+       "veintiocho veintinueve treinta").split()
+_EN = ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+       "eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven "
+       "twenty-eight twenty-nine thirty").split()
+# How a part's number is spoken, to thirty-nine: a unit's audio has two parts, the whole book three a unit.
+NUMBERS = {"es": [""] + _ES + [f"treinta y {word}" for word in _ES[:9]],
+           "en": [""] + _EN + [f"thirty-{word}" for word in _EN[:9]]}
 
 # The Library's cover maker (mchatai_macOS/scripts/library/make_cover.py) and its openly licensed fonts,
 # found beside this repo. The palette is the course's: terracotta and marigold.
@@ -240,30 +263,43 @@ COVER = {"background": "#7a2e1f", "backgroundLift": "#9c4a2f", "ink": "#f6ecd9",
          "ornament": "sunburst"}
 
 
-def audio_source(course, unit, out):
+def audio_source(course, units, out):
+    """The audiobook builder's inputs. One unit: its dialogue and its story. Several: the book, three parts a unit."""
     src = out / "source"
     src.mkdir(parents=True, exist_ok=True)
-    rows, rid = [], 1
-    chapters = [{"number": 1, "es": f"Diálogo. {unit['title']['es']}", "en": f"Dialogue. {unit['title']['en']}", "start": 1}]
-    for line in unit["dialogue"]:
-        rows.append({"id": rid, "spanish": line["es"], "english": line["en"], "speaker": line["speaker"], "paragraphEnd": True})
-        rid += 1
-    story = unit["story"]
-    chapters.append({"number": 2, "es": story["title"]["es"], "en": story["title"]["en"], "start": rid})
-    for line in story["sentences"]:
-        rows.append({"id": rid, "spanish": line["es"].lstrip("—"), "english": line["en"].strip("“”"),
-                     "paragraphEnd": True})
-        rid += 1
+    book = len(units) > 1
+    unit = units[0]
+    rows, chapters = [], []
+
+    def part(es, en, lines, spoken=False):
+        chapters.append({"number": len(chapters) + 1, "es": es, "en": en, "start": len(rows) + 1})
+        for line in lines:
+            row = {"id": len(rows) + 1, "spanish": line["es"].lstrip("—"), "english": line["en"].strip("“”")}
+            if spoken:
+                row = {"id": len(rows) + 1, "spanish": line["es"], "english": line["en"], "speaker": line["speaker"]}
+            rows.append({**row, "paragraphEnd": True})
+
+    for u in units:
+        n, story = u["order"], u["story"]
+        if book:
+            part(f"Unidad {n}, {u['title']['es']}: diálogo", f"Unit {n}, {u['title']['en']}: dialogue", u["dialogue"], True)
+            part(f"Unidad {n}: para decir en voz alta", f"Unit {n}: say it out loud", u["sayIt"])
+            part(f"Unidad {n}, cuento: {story['title']['es']}", f"Unit {n}, story: {story['title']['en']}", story["sentences"])
+        else:
+            part(f"Diálogo. {u['title']['es']}", f"Dialogue. {u['title']['en']}", u["dialogue"], True)
+            part(story["title"]["es"], story["title"]["en"], story["sentences"])
     (src / "translations.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
     title = {"es": f"{course['title']}, unidad {unit['order']}: {unit['title']['es']}",
              "en": f"{course['title']}, unit {unit['order']}: {unit['title']['en']}"}
+    if book:
+        title = {"es": f"{course['title']}, libro 1", "en": f"{course['title']}. {course['subtitle']}"}
     item_id = out.name
     voices = {"es": {"provider": "apple", "voice": "Paulina"},
               "en": {"provider": "ollama", "model": "phonon:latest", "voice": "Easton"}}
-    for person in course["story"]["people"]:
-        voice = (unit.get("audio") or {}).get(person["id"])
-        if voice:
-            voices[f"es:{person['id']}"] = voice
+    # A voice for any speaker of the dialogue: the cast, and a passer-by or a waiter who has no name.
+    for u in units:
+        for who, voice in (u.get("audio") or {}).items():
+            voices[f"es:{who}"] = voice
     config = {
         "id": item_id, "title": title, "subtitle": "Spanish–English course audio", "author": "Seven Hills Studio",
         "languages": ["es", "en"], "pattern": ["es", "en", "es"], "gapSeconds": 0.6,
@@ -284,8 +320,9 @@ def audio_source(course, unit, out):
         "audio": {"headSeconds": 0.75, "headingGapSeconds": 0.6, "afterHeadingSeconds": 1.2, "tailSeconds": 2.5,
                   "targetRmsDb": -20.0, "limitDb": -3.5, "rmsRangeDb": [-24.0, -14.0], "maxTrackMinutes": 30},
         "sample": {"maxSeconds": 120}, "qa": {"transcribeModel": "local"},
-        "cover": {**COVER, "eyebrow": f"{course['title'].upper()} · UNIT {unit['order']}",
-                  "title": [unit["title"]["es"]], "subtitle": unit["title"]["en"],
+        "cover": {**COVER, "eyebrow": f"{course['title'].upper()} · " + ("BOOK 1" if book else f"UNIT {unit['order']}"),
+                  "title": ["Un mes en", "México"] if book else [unit["title"]["es"]],
+                  "subtitle": "A first month in Mexico City" if book else unit["title"]["en"],
                   "footer": ["SPANISH · ENGLISH", f"COURSE AUDIO · LEVEL {course.get('level', 'A1')}"],
                   "fonts": {k: str(FONTS / f"LibreBaskerville-{v}.ttf")
                             for k, v in (("regular", "Regular"), ("bold", "Bold"), ("italic", "Italic"))}},
@@ -307,6 +344,12 @@ def main():
     shape = check_course.check(course)
     if shape:
         sys.exit("Fix the course file first:\n  " + "\n  ".join(shape))
+    if args.unit == "book":             # the whole book's audio inputs: every written unit, three parts each
+        if not args.audio:
+            sys.exit("book: give --audio DIR")
+        written = [u for u in course["units"] if u["status"] != "outline"]
+        print(f"audio inputs: {audio_source(course, written, pathlib.Path(args.audio).expanduser())} ({len(written)} units)")
+        return
     unit = next((u for u in course["units"] if u["id"] == args.unit), None)
     if unit is None or unit["status"] == "outline":
         sys.exit(f"{args.unit}: no such unit, or it is still an outline")
@@ -322,7 +365,7 @@ def main():
     print(f"{out.relative_to(ROOT)}: chapter.md ({len((out / 'chapter.md').read_text().split())} words), "
           f"quiz.json ({len(qset['questions'])} questions), touchlanguage-persona.json")
     if args.audio:
-        config = audio_source(course, unit, pathlib.Path(args.audio).expanduser())
+        config = audio_source(course, [unit], pathlib.Path(args.audio).expanduser())
         print(f"audio inputs: {config}")
     for problem in problems:
         print("PROBLEM  " + problem)

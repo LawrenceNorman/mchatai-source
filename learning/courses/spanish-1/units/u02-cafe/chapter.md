@@ -178,7 +178,7 @@ The next morning Diego comes too. Listen for what don Luis remembers.
 
 ## Speak
 
-Out loud, with a tutor playing don luis: At the counter of the café on the corner, in the morning. Sara orders a coffee the way she likes it and a glass of water, takes the coffee to go, asks for the bill and pays. Get all of these said:
+Out loud, with a tutor. The tutor plays: Don Luis, the café owner. At the counter of the café on the corner, in the morning. Sara orders a coffee the way she likes it and a glass of water, takes the coffee to go, asks for the bill and pays. Get all of these said:
 
 - Quiero un café, por favor.
 - ¿Me da un vaso de agua?
@@ -195,7 +195,7 @@ Out loud, with a tutor playing don luis: At the counter of the café on the corn
 | 3 | The unit quiz | — | Speak: first try |
 | 4 | Listen to the story. Listen, then read it. | Cards due today | Para llevar, por favor. |
 | 5 | Listen to the scene. Spanish only. | What you keep missing | Speak again, no hints |
-| 6 | Free talk with the tutor. Free talk with the tutor about cafés and what you drink. | Cards due today | — |
+| 6 | Free talk with the tutor about cafés and what you drink. | Cards due today | — |
 | 7 | — | The unit check | Quiero un café, por favor. / ¿Me da un vaso de agua? / Con leche y sin azúcar. / Para llevar, por favor. / La cuenta, por favor. ¿Cuánto es? · Say all five from memory. Unit 3 opens. |
 
 You can now order, ask the price, and pay. Next week Sara meets the family in the photographs on doña Carmen's wall, and describing words learn to match the person they describe.

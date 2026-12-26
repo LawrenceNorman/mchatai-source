@@ -42,6 +42,10 @@ CONFIG = json.loads((ROOT / "learning/local-checks.json").read_text())
 READER_CACHE = pathlib.Path(__file__).resolve().parent / ".cache" / "blind-reader.json"
 CLITICS = ("nos", "los", "las", "les", "me", "te", "se", "lo", "la", "le")
 CONTRACTIONS = {"al": ("a", "el"), "del": ("de", "el")}
+# 21 to 29 are veinte, y and a number written as one word: taught once veinte and the number are.
+CONTRACTIONS.update({"veinti" + ending: ("veinte", "y", number) for ending, number in (
+    ("uno", "uno"), ("dós", "dos"), ("trés", "tres"), ("cuatro", "cuatro"), ("cinco", "cinco"),
+    ("séis", "seis"), ("siete", "siete"), ("ocho", "ocho"), ("nueve", "nueve"))})
 ITALICS = re.compile(r"(?<![*\w])\*([^*\n]+)\*(?![*\w])")
 ALWAYS = -1   # known before unit 0: names, places, a line's own gloss
 INTERJECTIONS = {"ah", "oh", "ay", "eh", "uy"}   # sounds, not words to teach
@@ -49,6 +53,12 @@ INTERJECTIONS = {"ah", "oh", "ay", "eh", "uy"}   # sounds, not words to teach
 
 def tokens(text):
     return [word.lower() for word in sw.words(text)]
+
+
+def expand(words):
+    """al → a el, del → de el, so "enfrente del banco" is the taught "enfrente de" plus el banco.
+    veinticinco → veinte y cinco the same way."""
+    return [part for word in words for part in CONTRACTIONS.get(word, (word,))]
 
 
 class Knowledge:
@@ -117,11 +127,12 @@ class Knowledge:
 
     def problems(self, text, n, gloss=()):
         """(check number, message) for each word of `text` a learner at unit n has not been taught."""
-        words = tokens(text)
+        words = expand(tokens(text))
         covered = [False] * len(words)
         phrases = dict(self.phrases)
         for item in gloss:
             phrases.setdefault(tuple(tokens(item["es"])), ALWAYS)
+        phrases = {tuple(expand(phrase)): first for phrase, first in phrases.items()}
         for phrase, first in sorted(phrases.items(), key=lambda item: -len(item[0])):
             if first > n:
                 continue
@@ -175,8 +186,18 @@ def _ask(prompt, schema):
                        "messages": [{"role": "user", "content": prompt}]}).encode()
     request = urllib.request.Request(f"{reader['base']}/api/chat", data=body,
                                      headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=reader["timeoutSeconds"]) as response:
-        return json.loads(json.loads(response.read())["message"]["content"])
+    # A thinking model sometimes runs on until the timeout, or answers with nothing: ask again, twice.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=reader["timeoutSeconds"]) as response:
+                return json.loads(json.loads(response.read())["message"]["content"])
+        except (TimeoutError, OSError, ValueError, KeyError):
+            if attempt == 2:
+                raise ReaderSilent()
+
+
+class ReaderSilent(Exception):
+    """The blind reader gave no usable answer in three tries."""
 
 
 READER_SCHEMA = {"type": "object", "required": ["translation", "verdict", "problem"], "properties": {
@@ -193,21 +214,45 @@ class BlindReader:
             sys.exit("learning/local-checks.json: the blind reader must not be the writer's model family")
         self.prompt = (ROOT / reader["prompt"]).read_text()
         self.meaning = (ROOT / reader["meaningPrompt"]).read_text()
+        self.in_scene = (ROOT / reader["contextPrompt"]).read_text()
         think = f"|think={reader['think']}" if "think" in reader else ""     # unset = the model's default
         self.tag = hashlib.sha1((reader["model"] + think + self.prompt + self.meaning).encode()).hexdigest()[:12]
+        # The second look has its own tag, so changing its prompt leaves the single-line verdicts cached.
+        self.scene_tag = hashlib.sha1((reader["model"] + think + self.in_scene + self.meaning).encode()).hexdigest()[:12]
         self.cache = json.loads(READER_CACHE.read_text()) if READER_CACHE.exists() else {}
         self.calls = 0
 
-    def judge(self, es, en=None):
-        """(passed, the reader's answer). Cached by model, prompts and line."""
-        key = hashlib.sha1(f"{self.tag}|{es}|{en or ''}".encode()).hexdigest()
+    def judge(self, es, en=None, before=()):
+        """(passed, the reader's answer). Cached by model, prompts and line.
+        A line of a scene the reader understood differently alone gets a second look with the lines before it
+        (`before`), as a listener hears it: Spanish drops "she", "you" and "it", and the scene says who is meant.
+        Only a meaning dispute gets it; a line the reader calls wrong or stiff alone stays a problem."""
+        passed, answer = self._judge(self.tag, self.prompt.replace("{{line}}", es), es, en)
+        if passed or not before or answer["verdict"] != "ok":
+            return passed, answer
+        scene = "\n".join(before)
+        second_passed, second = self._judge(self.scene_tag, self.in_scene.replace("{{before}}", scene).replace(
+            "{{line}}", es), es, en, scene)
+        if second["verdict"] == "unread":
+            return False, second
+        return second_passed, {**second, "inScene": True}
+
+    def _judge(self, tag, prompt, es, en, scene=""):
+        key = hashlib.sha1(f"{tag}|{scene + '|' if scene else ''}{es}|{en or ''}".encode()).hexdigest()
         if key not in self.cache:
-            answer = _ask(self.prompt.replace("{{line}}", es), READER_SCHEMA)
-            self.calls += 1
-            if en and answer["verdict"] == "ok":
-                match = _ask(self.meaning.replace("{{a}}", en).replace("{{b}}", answer["translation"]), MEANING_SCHEMA)
+            try:
+                answer = _ask(prompt, READER_SCHEMA)
                 self.calls += 1
-                answer["same"], answer["why"] = match["same"], match["why"]
+                if en and answer["verdict"] == "ok":
+                    match = _ask(self.meaning.replace("{{a}}", en).replace("{{b}}", answer["translation"]), MEANING_SCHEMA)
+                    self.calls += 1
+                    answer["same"], answer["why"] = match["same"], match["why"]
+            except ReaderSilent:
+                # Not cached: the next run asks again. The line counts as not passed until it is read.
+                return False, {"verdict": "unread", "problem": "the reader gave no answer in three tries; run the check again"}
+            # Another run may have saved verdicts since this one started: keep theirs too.
+            if READER_CACHE.exists():
+                self.cache = {**json.loads(READER_CACHE.read_text()), **self.cache}
             self.cache[key] = answer
             READER_CACHE.parent.mkdir(exist_ok=True)
             READER_CACHE.write_text(json.dumps(self.cache, ensure_ascii=False, indent=1))
@@ -216,57 +261,81 @@ class BlindReader:
 
     @staticmethod
     def describe(answer):
+        scene = ", even with the lines before it" if answer.get("inScene") else ""
         if answer["verdict"] != "ok":
-            return f"the reader says {answer['verdict']}: {answer['problem']}"
-        return f"the reader understood something else: \"{answer['translation']}\" ({answer.get('why', '')})"
+            return f"the reader says {answer['verdict']}{scene}: {answer['problem']}"
+        return f"the reader understood something else{scene}: \"{answer['translation']}\" ({answer.get('why', '')})"
+
+
+def accepted_lines(course_id):
+    """(Spanish, English) → why, for disputes a person looked at and accepted: courses/<id>/reader-accepted.json.
+    Keyed by the exact line, so a line edited after it was accepted is judged again."""
+    path = ROOT / "learning/courses" / course_id / "reader-accepted.json"
+    if not path.exists():
+        return {}
+    return {(row["es"], row.get("en")): row["why"] for row in json.loads(path.read_text())["accepted"]}
 
 
 # ── what a unit says ──────────────────────────────────────────────────────────
 
+SCENE_LINES = 3      # how many lines before a dialogue or story line the reader's second look sees
+
+
 def unit_lines(unit):
-    """(where, Spanish, English or None, gloss, whole line?) for everything a unit prints or speaks in Spanish.
+    """(where, Spanish, English or None, gloss, whole line?, the scene's lines before it) for everything a unit
+    prints or speaks in Spanish. Only dialogue and story lines have a scene; the rest stand alone.
     Italic Spanish inside the chapter's English prose is checked word by word (checks 1 and 2), not read."""
     lines = []
-    for index, line in enumerate(unit.get("dialogue", [])):
-        lines.append((f"dialogue {index + 1}", line["es"], line["en"], line.get("gloss", []), True))
+    dialogue = unit.get("dialogue", [])
+    said = [f"{line['speaker']}: {line['es']}" if line.get("speaker") else line["es"] for line in dialogue]
+    for index, line in enumerate(dialogue):
+        lines.append((f"dialogue {index + 1}", line["es"], line["en"], line.get("gloss", []), True,
+                      said[max(0, index - SCENE_LINES):index]))
     for index, line in enumerate(unit.get("sayIt", [])):
-        lines.append((f"say it {index + 1}", line["es"], line["en"], line.get("gloss", []), True))
+        lines.append((f"say it {index + 1}", line["es"], line["en"], line.get("gloss", []), True, []))
     story = unit.get("story")
     if story:
-        lines.append(("story title", story["title"]["es"], story["title"]["en"], [], True))
+        lines.append(("story title", story["title"]["es"], story["title"]["en"], [], True, []))
+        told = [line["es"] for line in story["sentences"]]
         for index, line in enumerate(story["sentences"]):
-            lines.append((f"story {index + 1}", line["es"], line["en"], line.get("gloss", []), True))
+            lines.append((f"story {index + 1}", line["es"], line["en"], line.get("gloss", []), True,
+                          told[max(0, index - SCENE_LINES):index]))
     if unit["mission"].get("opening"):
-        lines.append(("mission opening", unit["mission"]["opening"], None, [], True))
+        lines.append(("mission opening", unit["mission"]["opening"], None, [], True, []))
     for index, line in enumerate(unit["mission"].get("fallbackLines", [])):
-        lines.append((f"mission line {index + 1}", line, None, [], True))
+        lines.append((f"mission line {index + 1}", line, None, [], True, []))
     chapter = unit.get("chapter")
     if chapter:
         gloss = chapter.get("gloss", [])
         for index, line in enumerate(chapter["examples"]):
-            lines.append((f"example {index + 1}", line["es"], line["en"], line.get("gloss", []), True))
+            lines.append((f"example {index + 1}", line["es"], line["en"], line.get("gloss", []), True, []))
         for field in ("opening", "howItWorks", "wordsIntro", "inTheWild", "storyIntro", "closing"):
             for match in ITALICS.finditer(chapter.get(field, "")):
-                lines.append((f"chapter {field}", match.group(1), None, gloss, False))
+                lines.append((f"chapter {field}", match.group(1), None, gloss, False, []))
         for index, item in enumerate(chapter["checkYourself"]):
             for part in ("question", "answer"):
                 for match in ITALICS.finditer(item[part]):
-                    lines.append((f"check yourself {index + 1}", match.group(1), None, gloss, False))
+                    lines.append((f"check yourself {index + 1}", match.group(1), None, gloss, False, []))
     return lines
 
 
-def check_unit(knowledge, reader, unit):
-    problems = []
+def check_unit(knowledge, reader, unit, accepted=None):
+    """(problems, accepted disputes). A dispute on a line in reader-accepted.json is listed, not counted."""
+    problems, kept = [], []
     seen = set()
-    for where, es, en, gloss, whole in unit_lines(unit):
+    for where, es, en, gloss, whole, before in unit_lines(unit):
         for number, message in knowledge.problems(es, unit["order"], gloss):
             problems.append((number, where, es, message))
         if reader and whole and (es, en) not in seen:
             seen.add((es, en))
-            passed, answer = reader.judge(es, en)
-            if not passed:
+            passed, answer = reader.judge(es, en, before)
+            if passed:
+                continue
+            if answer["verdict"] != "unread" and (es, en) in (accepted or {}):
+                kept.append((where, es, reader.describe(answer), accepted[(es, en)]))
+            else:
                 problems.append((3, where, es, reader.describe(answer)))
-    return problems
+    return problems, kept
 
 
 def run_course(args):
@@ -280,14 +349,18 @@ def run_course(args):
              and (args.unit is not None or u["status"] != "outline")]
     if not units:
         sys.exit(f"No unit to check: {args.unit or 'every unit is still an outline'}")
+    accepted = accepted_lines(args.course)
     total = 0
     for unit in units:
-        problems = check_unit(knowledge, reader, unit)
+        problems, kept = check_unit(knowledge, reader, unit, accepted)
         total += len(problems)
         lines = len(unit_lines(unit))
-        print(f"{unit['id']}: {lines} Spanish lines · {len(problems)} problems")
+        print(f"{unit['id']}: {lines} Spanish lines · {len(problems)} problems"
+              + (f" · {len(kept)} reader disputes accepted" if kept else ""))
         for number, where, es, message in problems:
             print(f"  check {number} · {where} · {es}\n      {message}")
+        for where, es, message, why in kept:
+            print(f"  accepted · {where} · {es}\n      {message}\n      accepted: {why}")
     if reader:
         print(f"\nblind reader: {CONFIG['blindReader']['model']} ({reader.calls} new calls, the rest cached)")
     print(f"{len(units)} units · {total} problems")

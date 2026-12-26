@@ -67,6 +67,8 @@ class CheckCourseTests(unittest.TestCase):
             unit = self.unit(course, "u03-familia")
             unit["sayIt"] = [{"es": "¿Cuánto es?", "en": "How much is it?"}]
             unit["mission"]["mustSay"] = ["cuánto es"]
+            for day in unit.get("days", []):
+                day["say"] = []     # the days say the unit's own lines, which this test has replaced
         self.assertEqual(self.broken(change), [])
 
     def test_a_unit_over_the_word_cap_is_rejected(self):
@@ -119,7 +121,12 @@ class CheckCourseTests(unittest.TestCase):
 
     def test_a_unit_marked_written_must_have_its_prose(self):
         def change(course):
-            self.unit(course, "u03-familia")["status"] = "written"
+            # Whatever the unit holds today, take its prose away: every unit is written in the end.
+            unit = self.unit(course, "u03-familia")
+            unit["status"] = "written"
+            for field in ("dialogue", "sayIt", "story", "days", "chapter"):
+                unit.pop(field, None)
+            unit["mission"] = {"role": unit["mission"]["role"], "setting": unit["mission"]["setting"]}
         self.assertRejected(self.broken(change), "marked written but has no dialogue",
                             "its mission has no mustSay lines")
 
