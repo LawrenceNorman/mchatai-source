@@ -1,5 +1,5 @@
 {
-  "_doc": "What Home's chat may look up by itself in mChatAI+ (Mac), and what it is told about our own things. Before a turn goes, the words of the message are matched on the Mac against experiences/_index.json (no model, no network); the closest few are named to the model under `own`, which points to one only when it is better than its words, and a link it leaves becomes a card. When an answer needs facts the model cannot be sure of, its lookUp step reads the live pages of ours that fit (catalog entries with live: true) first, then the web. providers: whose models get this; the others keep the old turn. verbs: steps from verbs/ios/ that may ride along, only ones the app also lists as reading. ownMinimum: the ranker's score an entry needs to be named. seconds: how long one look-up waits for pages. searchSource: the source (personas sources, by id) searched in the person's own browser session when the quick search is refused. looks: look-ups one turn may take. mailNote: what the model is told, instead of getting look-ups, in a conversation an email has been part of. Remove this file, or empty providers, and Home's chat answers as it did before 2026-12-16.",
+  "_doc": "What Home's chat may look up by itself in mChatAI+ (Mac), and what it is told about our own things. Before a turn goes, the words of the message are matched on the Mac against experiences/_index.json (no model, no network); the closest few are named to the model under `own`, which points to one only when it is better than its words, and a link it leaves becomes a card. When an answer needs facts the model cannot be sure of, its lookUp step reads the live pages of ours that fit (catalog entries with live: true) first, then the web. providers: whose models get this; the others keep the old turn. verbs: steps from verbs/ios/ that may ride along, only ones the app also lists as reading. ownMinimum: the ranker's score an entry needs to be named. seconds: how long one look-up waits for pages. openSeconds: how long one page may take when a plain request gave too little and it has to be drawn. searchSource: the source (personas sources, by id) searched in the person's own browser session when the quick search is refused. looks: look-ups one turn may take. mailNote: what the model is told, instead of getting look-ups, in a conversation an email has been part of. myApps and myAppsNote: the step that reads what the person switched on in Settings > Apps on this Mac ({{APPS}} is that list; the apps are mac-apps/packs.json); it is there only when something is on, and never in a conversation that has held an email. myAppsCharacters: more than this and only the parts that fit the question go. Remove this file, or empty providers, and Home's chat answers as it did before 2026-12-16.",
   "version": 1,
   "providers": ["Google", "OpenAI", "Anthropic"],
   "verbs": ["checkWeather"],
@@ -13,6 +13,27 @@
     "description": "Reads one web page and returns its text. Only an address the person gave or a look-up returned.",
     "argument": "The page's full address, https://…"
   },
+  "myApps": {
+    "title": "Read your apps",
+    "description": "Reads one thing the person lets you see in their other apps on this Mac (a note, a list of reminders, the pages open or bookmarked in their browser, an open document), fresh from the app. Read only.",
+    "argument": "Which one, exactly as listed"
+  },
+  "myAppsNote": [
+    "## Their other apps on this Mac",
+    "",
+    "The person switched these on for you, and you can read them now with readMyApps:",
+    "",
+    "{{APPS}}",
+    "",
+    "Use it when the message is about what one of them holds: their notes and lists, a page they have open or saved, the document in front of them. Read it before you answer; never say you cannot see it, and never ask them to paste it. Leave it alone when the message has nothing to do with it.",
+    "",
+    "For a page: read the list, find the one they mean by its title, then openPage with its address. They need not have it in front: every open page is on the list. When two or three could be meant, name them and ask which. \"This page\" is the one marked as in front. A page that needs a sign-in does not open this way: say so in one sentence, and that the camera on Home can show it to you.",
+    "",
+    "When they ask about an app that is not listed here, it is not switched on: say so in one sentence, and that they can see which apps can be switched on in Setup › Configuration › Apps on this Mac. Do not answer from a different app instead.",
+    "",
+    "Tell them only what they asked about, not the rest of the list."
+  ],
+  "myAppsCharacters": 16000,
   "note": [
     "## Looking things up",
     "",
@@ -46,5 +67,6 @@
   "results": 6,
   "pages": 2,
   "pageCharacters": 9000,
-  "seconds": 7
+  "seconds": 7,
+  "openSeconds": 20
 }

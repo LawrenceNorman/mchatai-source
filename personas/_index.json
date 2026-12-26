@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.15.1",
+ "version": "2026.12.21.1",
  "personas": [
   {
    "id": "general-assistant",
@@ -2886,6 +2886,11 @@
     "make me a document",
     "make a document"
    ],
+   "routeUnless": [
+    "playlist",
+    "playlists",
+    "mixtape"
+   ],
    "routeWords": [
     "document",
     "doc",
@@ -3537,6 +3542,67 @@
    "appIntent": false,
    "arguments": [
     {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "description": "A short name for the playlist, such as Doom Metal Essentials"
+    },
+    {
+     "name": "songs",
+     "type": "string",
+     "required": true,
+     "description": "15 to 25 songs, one a line, each as Artist - Title"
+    },
+    {
+     "name": "play",
+     "type": "string",
+     "required": false,
+     "description": "yes when they also asked to play or hear it now; otherwise no"
+    }
+   ],
+   "capability": "music.playlist",
+   "example": "Put together a doom metal playlist for me",
+   "id": "makePlaylist",
+   "inputs": [],
+   "maxPerRun": 1,
+   "network": true,
+   "outputs": [
+    "Playlist"
+   ],
+   "owedWhenAsked": true,
+   "reason": true,
+   "releaseLanes": [
+    "debug",
+    "developerID"
+   ],
+   "routePhrases": [
+    "a mix of",
+    "make me a mix",
+    "make a mix"
+   ],
+   "routeUnless": [
+    "play my",
+    "play the",
+    "shuffle my",
+    "listen to my",
+    "resume my",
+    "put on my",
+    "my playlists"
+   ],
+   "routeWords": [
+    "playlist",
+    "playlists",
+    "mixtape"
+   ],
+   "safetyClass": "write",
+   "summary": "Makes a playlist in the AI Music applet from songs you choose: each is matched in Apple Music, songs it does not have are left out, and the playlist is saved on this device. Returns a link that opens it.",
+   "title": "Make a playlist",
+   "whenToUse": "Use when the person asks for a playlist or a mix: of a genre, a mood, an era, an artist or what they have been into. Choose the songs yourself from what you know of the music; you need no search to name well-known songs. Call it once, with every song."
+  },
+  {
+   "appIntent": false,
+   "arguments": [
+    {
      "name": "topic",
      "type": "string",
      "required": true,
@@ -3725,7 +3791,7 @@
    "safetyClass": "read",
    "summary": "Plays music with Apple Music, through the AI Music applet: songs by an artist, a song or an album the person names, or their own library.",
    "title": "Play music",
-   "whenToUse": "Use when the person asks to play or listen to music, an artist, a song, an album or their own library."
+   "whenToUse": "Use when the person asks to play or listen to music, an artist, a song, an album, one of their playlists or their own library; not to make a new playlist."
   },
   {
    "appIntent": false,
