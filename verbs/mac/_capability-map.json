@@ -86,15 +86,21 @@
     },
     "app.open": {
       "applet": null,
-      "missing": "Opens an applet through the Mac's own navigation (AM.5), not a verb."
+      "native": true,
+      "missing": "2026-12-16 (Phase DV): runs in the app (AgentMacSteps.openApplet): beside Home's chat when the applet has a pane, else full screen. Builds before that refuse it."
     },
     "weather.forecast": {
-      "applet": null,
-      "missing": "WeatherKitService.fetchWeather has no verb (AM.7)."
+      "applet": "weather",
+      "verb": "forecast",
+      "args": {
+        "place": "place"
+      },
+      "_note": "2026-12-16 (Phase DV): AI Weather's forecast (Open-Meteo). Until now Check the weather always failed on the Mac."
     },
     "radio.play": {
       "applet": null,
-      "missing": "AIRadioPlayerService.play(station:) has no verb (AM.7)."
+      "native": true,
+      "missing": "2026-12-16 (Phase DV): runs in the app (AgentMacSteps.playRadio). Builds before that refuse it."
     },
     "podcast.createEpisode": {
       "applet": "audiocast",
@@ -120,12 +126,28 @@
       "_note": "QZ.5 (2026-12-10): Quiznect's createquiz; with text (the page beside the chat, passed as its handle) the questions come from it, and on Home the quiz opens beside the chat. Was missing since AM.7."
     },
     "music.play": {
-      "applet": null,
-      "missing": "no music verb (AM.7)."
+      "applet": "music",
+      "verb": "playnow",
+      "args": {
+        "what": "query"
+      },
+      "_note": "2026-12-16 (Phase DV): offered since AM.5 and always failed. One of the person's playlists by name first, then Apple Music."
+    },
+    "music.playlist": {
+      "applet": "music",
+      "verb": "createplaylist",
+      "args": {
+        "songs": "tracks"
+      },
+      "_note": "2026-12-21: the Mac's createplaylist takes `tracks` as one song a line, which is what the iOS `songs` holds."
     },
     "contacts.lookup": {
-      "applet": null,
-      "missing": "no contacts verb (AM.7)."
+      "applet": "contacts",
+      "verb": "search",
+      "args": {
+        "name": "query"
+      },
+      "_note": "2026-12-16 (Phase DV): Apple Contacts and every connected Google account, read only."
     },
     "health.today": {
       "applet": null,

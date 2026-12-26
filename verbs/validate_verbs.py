@@ -129,6 +129,11 @@ def verb_problems(verb, caps_by_id, noun_ids):
     if list_words is not None and (not verb.get('routeOnList') or not isinstance(list_words, list)
                                    or not all(isinstance(w, str) and re.fullmatch(r'[a-z]+', w) for w in list_words)):
         found.append(f'{where}: routeOnListWords needs routeOnList and a list of lowercase words')
+    # 2026-12-21: words or phrases that keep the router from offering the verb (the app compares whole words, lowercase).
+    unless = verb.get('routeUnless')
+    if unless is not None and (not isinstance(unless, list) or not unless
+                               or not all(isinstance(w, str) and re.fullmatch(r'[a-z0-9]+( [a-z0-9]+)*', w) for w in unless)):
+        found.append(f'{where}: routeUnless must be a non-empty list of lowercase words or phrases')
     if 'maxPerRun' in verb and (not isinstance(verb['maxPerRun'], int) or verb['maxPerRun'] < 1):
         found.append(f'{where}: maxPerRun must be a whole number of at least 1')
     for flag in ('routeOnAddress', 'routeOnSite', 'routeOnList', 'routeAlone', 'owedWhenAsked', 'routeOnSourceName', 'routeOnAppletName', 'routeNeedsNamedSource', 'asksOnItsOwnCard'):

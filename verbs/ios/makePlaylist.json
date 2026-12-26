@@ -1,0 +1,62 @@
+{
+  "id": "makePlaylist",
+  "title": "Make a playlist",
+  "summary": "Makes a playlist in the AI Music applet from songs you choose: each is matched in Apple Music, songs it does not have are left out, and the playlist is saved on this device. Returns a link that opens it.",
+  "whenToUse": "Use when the person asks for a playlist or a mix: of a genre, a mood, an era, an artist or what they have been into. Choose the songs yourself from what you know of the music; you need no search to name well-known songs. Call it once, with every song.",
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "A short name for the playlist, such as Doom Metal Essentials"
+    },
+    {
+      "name": "songs",
+      "type": "string",
+      "required": true,
+      "description": "15 to 25 songs, one a line, each as Artist - Title"
+    },
+    {
+      "name": "play",
+      "type": "string",
+      "required": false,
+      "description": "yes when they also asked to play or hear it now; otherwise no"
+    }
+  ],
+  "reason": true,
+  "inputs": [],
+  "outputs": [
+    "Playlist"
+  ],
+  "capability": "music.playlist",
+  "safetyClass": "write",
+  "network": true,
+  "example": "Put together a doom metal playlist for me",
+  "releaseLanes": [
+    "debug",
+    "developerID"
+  ],
+  "appIntent": false,
+  "routeWords": [
+    "playlist",
+    "playlists",
+    "mixtape"
+  ],
+  "routePhrases": [
+    "a mix of",
+    "make me a mix",
+    "make a mix"
+  ],
+  "routeUnless": [
+    "play my",
+    "play the",
+    "shuffle my",
+    "listen to my",
+    "resume my",
+    "put on my",
+    "my playlists"
+  ],
+  "owedWhenAsked": true,
+  "maxPerRun": 1,
+  "_why": "2026-12-21: on his iPhone the Agent, asked \"Put together a doom metal music playlist for me\", had Play music, Create a document and Search to pick from; Gemini searched DuckDuckGo eight times for song titles and made nothing. `routeUnless` keeps \"play my workout playlist\" with Play music; `maxPerRun` keeps one ask one playlist."
+}
