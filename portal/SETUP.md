@@ -161,14 +161,26 @@ re-reads what's on disk without fetching.
 
 ## Mac App Store users
 
-The App Store version can't take commands from the terminal, so the steps
-above need the version from mchatai.com. Its actions are in the **Shortcuts**
-app (search for mChatAI). To run one from Terminal, first make a shortcut with
-it in the Shortcuts app, then run it by that shortcut's name:
-`shortcuts run "<your shortcut's name>"`.
+The App Store version can't take commands from the terminal, so Steps 1 and 2
+need the version from mchatai.com. The MCP tools work on both, from version
+1.09: mChatAI+ serves them itself.
 
-With the MCP tools added, `mchatai_show` still works on the App Store version:
-it opens applets and items in the app.
+1. In mChatAI+, open **Settings → AI Tools (MCP)** and turn on
+   **Let AI tools on this Mac use mChatAI+**.
+2. Press **Copy** and paste the line into Terminal once. It looks like this:
+
+```bash
+claude mcp add --transport http mchatai http://127.0.0.1:17880/mcp --header "Authorization: Bearer <your token>"
+```
+
+Any other MCP client that speaks HTTP uses the same address and header. Only
+programs on this Mac can connect, and only with the token. **New token** in
+the same place cuts off every client set up with the old one. Publishing,
+sending and deleting stay in the app on every version.
+
+Its actions are also in the **Shortcuts** app (search for mChatAI). To run one
+from Terminal, first make a shortcut with it in the Shortcuts app, then run it
+by that shortcut's name: `shortcuts run "<your shortcut's name>"`.
 
 ---
 
