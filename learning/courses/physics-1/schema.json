@@ -1,0 +1,646 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course.physics/1",
+ "title": "Learning Physics: course.json",
+ "description": "The one file every format of the physics course is made from (tools/build.py). Every number in a chapter is worked by tools/qty.py from constants, vars and calc, with units; prose names a value as {{name}}, {{name|n}} (number only), {{name|u}}, {{name|sym}} or {{name|line}}.",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "title",
+  "constants",
+  "history",
+  "units"
+ ],
+ "properties": {
+  "_comment": {
+   "type": "string"
+  },
+  "schema": {
+   "const": "mchatai.course.physics/1"
+  },
+  "id": {
+   "const": "physics-1"
+  },
+  "title": {
+   "type": "string"
+  },
+  "book": {
+   "type": "integer"
+  },
+  "subtitle": {
+   "type": "string"
+  },
+  "storymakerTitle": {
+   "type": "string"
+  },
+  "level": {
+   "type": "string"
+  },
+  "reader": {
+   "type": "string"
+  },
+  "later": {
+   "type": "array",
+   "description": "The books after this one, a line each",
+   "items": {
+    "type": "object",
+    "required": [
+     "book",
+     "title",
+     "line"
+    ],
+    "properties": {
+     "book": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "line": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "constants": {
+   "type": "object",
+   "description": "The one table of physical constants, each with its source",
+   "additionalProperties": {
+    "description": "A measured or chosen number with its unit, as written ('15.0 cm', '9.81 m/s^2', '3.0e4 kg'), or an object.",
+    "oneOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "object",
+      "required": [
+       "v"
+      ],
+      "properties": {
+       "v": {
+        "type": "string"
+       },
+       "sym": {
+        "type": "string",
+        "description": "The symbol printed in working lines"
+       },
+       "sig": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "exact": {
+        "type": "boolean",
+        "description": "A counted or defined number: no figures rule"
+       },
+       "name": {
+        "type": "string"
+       },
+       "source": {
+        "type": "object",
+        "required": [
+         "title",
+         "url"
+        ],
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "history": {
+   "type": "object",
+   "required": [
+    "collection",
+    "volumes"
+   ],
+   "properties": {
+    "collection": {
+     "type": "string"
+    },
+    "volumes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "key",
+       "title",
+       "id"
+      ]
+     }
+    }
+   }
+  },
+  "notation": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "Symbol → the unit that introduces it; no earlier unit may print it"
+  },
+  "unitSymbols": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "Unit symbol → the unit that introduces it"
+  },
+  "units": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "order",
+     "status",
+     "title",
+     "canDo",
+     "assumes",
+     "ideas",
+     "vars",
+     "calc",
+     "predict",
+     "body",
+     "yourTurn",
+     "today",
+     "readAround",
+     "quiz",
+     "days",
+     "next"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^u\\d\\d-[a-z0-9-]+$"
+     },
+     "order": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "written"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "canDo": {
+      "type": "string",
+      "description": "Ends 'After this unit you can …'"
+     },
+     "assumes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      },
+      "description": "The maths the unit uses, in plain words (the math course's ids are not shared yet)"
+     },
+     "terms": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Words this unit teaches; an earlier unit may not use them"
+     },
+     "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "kind",
+        "title",
+        "canDo",
+        "quote"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+        },
+        "kind": {
+         "enum": [
+          "procedure",
+          "concept",
+          "fact"
+         ]
+        },
+        "title": {
+         "type": "string"
+        },
+        "canDo": {
+         "type": "string"
+        },
+        "needs": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "quote": {
+         "type": "string",
+         "description": "A sentence of the chapter that teaches it"
+        }
+       }
+      }
+     },
+     "vars": {
+      "type": "object",
+      "additionalProperties": {
+       "description": "A measured or chosen number with its unit, as written ('15.0 cm', '9.81 m/s^2', '3.0e4 kg'), or an object.",
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "required": [
+          "v"
+         ],
+         "properties": {
+          "v": {
+           "type": "string"
+          },
+          "sym": {
+           "type": "string",
+           "description": "The symbol printed in working lines"
+          },
+          "sig": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "exact": {
+           "type": "boolean",
+           "description": "A counted or defined number: no figures rule"
+          },
+          "name": {
+           "type": "string"
+          },
+          "source": {
+           "type": "object",
+           "required": [
+            "title",
+            "url"
+           ],
+           "properties": {
+            "title": {
+             "type": "string"
+            },
+            "url": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "calc": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "let",
+        "be",
+        "unit",
+        "sig"
+       ],
+       "properties": {
+        "let": {
+         "type": "string"
+        },
+        "sym": {
+         "type": "string"
+        },
+        "be": {
+         "type": "string",
+         "description": "An expression of constants, vars and earlier calcs: + - * / **, sqrt, sin, cos, tan, asin, acos, atan, abs, pi"
+        },
+        "unit": {
+         "type": "string",
+         "description": "The unit the answer must come out in ('' for a pure number)"
+        },
+        "sig": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "guard": {
+         "type": "boolean",
+         "description": "Allow one figure more than the least precise input"
+        },
+        "exact": {
+         "type": "boolean"
+        },
+        "symbolic": {
+         "type": "boolean",
+         "description": "false prints no symbolic step"
+        }
+       }
+      }
+     },
+     "predict": {
+      "type": "object",
+      "required": [
+       "ask",
+       "options",
+       "key",
+       "wrong",
+       "why",
+       "quote",
+       "concept"
+      ],
+      "properties": {
+       "ask": {
+        "type": "string"
+       },
+       "options": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "string"
+        }
+       },
+       "key": {
+        "type": "string"
+       },
+       "wrong": {
+        "type": "object",
+        "required": [
+         "option",
+         "idea"
+        ],
+        "properties": {
+         "option": {
+          "type": "string"
+         },
+         "idea": {
+          "type": "string",
+          "description": "The named wrong idea"
+         }
+        }
+       },
+       "why": {
+        "type": "string"
+       },
+       "quote": {
+        "type": "string"
+       },
+       "concept": {
+        "type": "string"
+       }
+      }
+     },
+     "body": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "description": "One block: h, h3, p, calc (a name or a list), list, steps, table {head, rows}, figure, worked, or predict (where the prediction goes)"
+      }
+     },
+     "worked": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "title",
+        "lines"
+       ]
+      }
+     },
+     "figures": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "kind",
+        "caption"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "plot",
+          "fbd",
+          "vectors",
+          "lever",
+          "circle",
+          "tank",
+          "pendulum"
+         ]
+        },
+        "caption": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "yourTurn": {
+      "type": "object",
+      "required": [
+       "intro",
+       "guided",
+       "problems"
+      ]
+     },
+     "today": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "readAround": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "volume",
+        "position",
+        "quote"
+       ],
+       "properties": {
+        "volume": {
+         "type": "string",
+         "description": "A key of history.volumes; never 'heat', which has no chapters"
+        },
+        "position": {
+         "type": "integer"
+        },
+        "chapter": {
+         "type": "string",
+         "description": "The chapter's title, checked against the position"
+        },
+        "about": {
+         "type": "string"
+        },
+        "quote": {
+         "type": "string",
+         "description": "A sentence quoted from that chapter, checked word for word"
+        },
+        "ideas": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+         }
+        }
+       }
+      }
+     },
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "volume",
+        "position",
+        "quote"
+       ],
+       "properties": {
+        "volume": {
+         "type": "string",
+         "description": "A key of history.volumes; never 'heat', which has no chapters"
+        },
+        "position": {
+         "type": "integer"
+        },
+        "chapter": {
+         "type": "string",
+         "description": "The chapter's title, checked against the position"
+        },
+        "about": {
+         "type": "string"
+        },
+        "quote": {
+         "type": "string",
+         "description": "A sentence quoted from that chapter, checked word for word"
+        },
+        "ideas": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+         }
+        }
+       }
+      },
+      "description": "Sentences of his history the chapter repeats"
+     },
+     "quiz": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "kind",
+        "concept"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "procedure",
+          "concept"
+         ]
+        },
+        "concept": {
+         "type": "string"
+        },
+        "ask": {
+         "type": "string"
+        },
+        "key": {
+         "type": "string",
+         "description": "procedure: a calc name; concept: the right option"
+        },
+        "slips": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "object",
+          "required": [
+           "be",
+           "why"
+          ]
+         }
+        },
+        "options": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "wrong": {
+         "type": "object",
+         "required": [
+          "option",
+          "idea"
+         ]
+        },
+        "why": {
+         "type": "string"
+        },
+        "quote": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "days": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+       "type": "object",
+       "required": [
+        "day",
+        "new",
+        "review",
+        "do"
+       ]
+      }
+     },
+     "articles": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "title",
+        "url",
+        "ideas"
+       ]
+      }
+     },
+     "plain": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Numbers the chapter may print that no calc made, each with why"
+     },
+     "next": {
+      "type": "string"
+     },
+     "hear": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "The listening edition (tools/audiobook.py): a symbol, or a calc or var name, as a listener hears it in a worked line, e.g. \"Fₙ\": \"the normal force\". A calc name wins over its symbol."
+     }
+    }
+   }
+  }
+ }
+}
