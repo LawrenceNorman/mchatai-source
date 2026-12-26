@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.materials/1",
+  "title": "A Learning Guide's materials list",
+  "description": "Everything that exists on a subject, tagged to the ideas it teaches, practises or tests (plan §6.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "guide",
+    "materials"
+  ],
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mchatai.materials/1"
+    },
+    "guide": {
+      "type": "string"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "where",
+          "covers",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "book",
+              "audio",
+              "quiz",
+              "game",
+              "tutor",
+              "podcast",
+              "article",
+              "song"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "What a button that opens it says."
+          },
+          "where": {
+            "type": "string",
+            "description": "source:<path in mchatai-source> · library:<Library item id>?chapter=<number> · tutor:<persona id> · https://… (a link; an article or a song is never copied in)."
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Idea ids on this guide's map."
+          },
+          "role": {
+            "enum": [
+              "teaches",
+              "practises",
+              "tests"
+            ]
+          },
+          "level": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "x": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

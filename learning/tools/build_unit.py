@@ -35,6 +35,8 @@ import check_spanish
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GENDER_NOTE = re.compile(r"\b(Feminine|Masculine|feminine|masculine)\b")
+ARTICLE_IDEA = re.compile(r"\bun or una\b")      # the unit whose idea teaches un and una
+QUIZ_CACHE = check_spanish.READER_CACHE.with_name("blind-quiz.json")
 
 
 def first_meaning(text):
@@ -64,6 +66,31 @@ def speaker_name(course, speaker):
 
 def gloss_note(line):
     return "".join(f" (*{g['es']}*: {g['en']})" for g in line.get("gloss", []))
+
+
+REVIEW_NAMES = {"due": "Cards due today", "missing": "What you keep missing", "unitCheck": "The unit check", None: "—"}
+MISSION_NAMES = {"first": "Speak: first try", "noHints": "Speak again, no hints"}
+
+
+def week_words(day):
+    """One day card in words: what is new, what is reviewed, what is said. The chapter's "Your week" table and
+    the daily program (make_guide.py) both print these, so a card says what the book says."""
+    new = day.get("new") or {}
+    what = {"listen": "Listen to the {part}", "read": "Read {part}", "quiz": "The unit quiz",
+            "chat": "Free talk with the tutor"}.get(new.get("kind"), "—")
+    what = what.format(part={"dialogue": "scene", "story": "story", "howItWorks": "How it works",
+                             "inTheWild": "Where you'll hear this"}.get(new.get("part"), ""))
+    note = new.get("note", "")
+    if note.startswith(what):           # "Free talk with the tutor about your own day": the note says it all
+        what = note
+    elif note:
+        what += f". {note}"
+    say = " / ".join(day.get("say", []))
+    if day.get("mission"):
+        say = (say + " · " if say else "") + MISSION_NAMES[day["mission"]]
+    if day.get("note"):
+        say = (say + " · " if say else "") + day["note"]
+    return what, REVIEW_NAMES.get(day.get("review"), day.get("review")), say or "—"
 
 
 def chapter_markdown(course, unit):
@@ -102,24 +129,9 @@ def chapter_markdown(course, unit):
             "Get all of these said:", ""]
     out += [f"- {line}" for line in mission.get("mustSay", [])]
     out += ["", "## Your week", "", "| Day | New | Review | Say |", "|---|---|---|---|"]
-    review_names = {"due": "Cards due today", "missing": "What you keep missing", "unitCheck": "The unit check", None: "—"}
     for day in unit["days"]:
-        new = day.get("new") or {}
-        what = {"listen": "Listen to the {part}", "read": "Read {part}", "quiz": "The unit quiz",
-                "chat": "Free talk with the tutor"}.get(new.get("kind"), "—")
-        what = what.format(part={"dialogue": "scene", "story": "story", "howItWorks": "How it works",
-                                 "inTheWild": "Where you'll hear this"}.get(new.get("part"), ""))
-        note = new.get("note", "")
-        if note.startswith(what):           # "Free talk with the tutor about your own day": the note says it all
-            what = note
-        elif note:
-            what += f". {note}"
-        say = " / ".join(day.get("say", []))
-        if day.get("mission"):
-            say = (say + " · " if say else "") + {"first": "Speak: first try", "noHints": "Speak again, no hints"}[day["mission"]]
-        if day.get("note"):
-            say = (say + " · " if say else "") + day["note"]
-        out.append(f"| {day['day']} | {what} | {review_names.get(day.get('review'), day.get('review'))} | {say or '—'} |")
+        what, review, say = week_words(day)
+        out.append(f"| {day['day']} | {what} | {review} | {say} |")
     if ch.get("closing"):
         out += ["", ch["closing"]]
     return "\n".join(out) + "\n"
@@ -161,16 +173,24 @@ def quiz_set(course, unit):
     for line in lines[:3]:
         add("say", f"How do you say \"{line['en']}\"?", line["es"], pick([l["es"] for l in lines], line["es"], 3, line["en"]),
             line["es"], line["es"], level="understand")
-    # The idea: un or una, el or la. Only nouns that follow the -o / -a pattern and carry no gender note.
+    # The idea: un or una, el or la. Asked from the unit that teaches it on, never before: a quiz does not
+    # test what a later unit teaches (units 0 and 1 did until 2026-12-26). Only nouns that follow the
+    # -o / -a pattern, carry no gender note, and are counted in the sense the unit teaches ("count": false
+    # keeps a noun out: "a music", "a Spanish").
+    teaches = [u["order"] for u in course["units"] if ARTICLE_IDEA.search(u.get("idea", ""))]
     regular = [w for w in by_kind.get("noun", []) if not GENDER_NOTE.search(w.get("note", "")) and w.get("count", True)
                and check_course.printed(w["es"]).split()[0] in ("el", "la") and len(w["es"].split()) == 2]
+    if not teaches or n < min(teaches):
+        regular = []
     for word in regular[1::max(1, len(regular) // 3)][:3]:
         article, noun = word["es"].split()
         key = f"{'un' if article == 'el' else 'una'} {noun}"
         wrong = [f"{'una' if article == 'el' else 'un'} {noun}", f"el {noun}", f"la {noun}"]
-        add("article", f"Which one means \"a {first_meaning(word['en'])}\"?", key, wrong, word["es"],
+        meaning = first_meaning(word["en"])
+        a = "an" if meaning[:1].lower() in "aeiou" else "a"
+        add("article", f"Which one means \"{a} {meaning}\"?", key, wrong, word["es"],
             "un / una, el / la", level="apply",
-            explanation=f"It is *{word['es']}*, so \"a {first_meaning(word['en'])}\" is *{key}*.")
+            explanation=f"It is *{word['es']}*, so \"{a} {meaning}\" is *{key}*.")
     # The scene: what a line of the dialogue means.
     asked = [line for line in unit["dialogue"] if "?" in line["es"]]
     for line in asked[:3]:
@@ -186,6 +206,26 @@ def quiz_set(course, unit):
 
 ITALIC = re.compile(r"\*([^*]+)\*")
 POINTS_AT_TEXT = re.compile(r"\b(the (text|passage|chapter|story|dialogue)|above|below)\b", re.I)
+
+
+def blind_answer(q):
+    """The blind reader's pick for one question. Kept by what was asked (model, thinking, question, options),
+    so a unit that is built again asks only the questions that changed. A silent reader is not kept."""
+    reader = check_spanish.CONFIG["blindReader"]
+    prompt = ("A beginner's quiz question about Spanish. Pick the one correct option, copied exactly.\n\n"
+              f"Question: {q['question']}\nOptions:\n" + "\n".join(f"- {o}" for o in q["options"])
+              + '\n\nAnswer with JSON only: {"answer": "<the option>"}')
+    key = hashlib.sha1(json.dumps([reader["model"], reader.get("think"), prompt], ensure_ascii=False).encode()).hexdigest()
+    kept = json.loads(QUIZ_CACHE.read_text()) if QUIZ_CACHE.exists() else {}
+    if key not in kept:
+        answer = check_spanish._ask(prompt, {"type": "object", "required": ["answer"],
+                                             "properties": {"answer": {"type": "string", "enum": q["options"]}}})
+        kept = {**(json.loads(QUIZ_CACHE.read_text()) if QUIZ_CACHE.exists() else {}), key: answer}
+        QUIZ_CACHE.parent.mkdir(exist_ok=True)
+        scratch = QUIZ_CACHE.with_suffix(".tmp")
+        scratch.write_text(json.dumps(kept, ensure_ascii=False, indent=1))
+        scratch.replace(QUIZ_CACHE)
+    return kept[key]
 
 
 def quiz_problems(course, unit, qset, knowledge, reader=None):
@@ -208,11 +248,7 @@ def quiz_problems(course, unit, qset, knowledge, reader=None):
                 problems.append(f"{qid}: check {number}: {message}")
         if reader:
             try:
-                answer = check_spanish._ask(
-                    "A beginner's quiz question about Spanish. Pick the one correct option, copied exactly.\n\n"
-                    f"Question: {q['question']}\nOptions:\n" + "\n".join(f"- {o}" for o in opts)
-                    + '\n\nAnswer with JSON only: {"answer": "<the option>"}',
-                    {"type": "object", "required": ["answer"], "properties": {"answer": {"type": "string", "enum": opts}}})
+                answer = blind_answer(q)
             except check_spanish.ReaderSilent:
                 # One silent question must not stop the unit (u00, 2026-12-25): report it and go on.
                 problems.append(f"{qid}: the blind reader gave no answer in three tries; run --blind again")

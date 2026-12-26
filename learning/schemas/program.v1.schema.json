@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.program/1",
+  "title": "A Learning Guide's daily program",
+  "description": "The units in the book's order, each with seven day cards (plan §6.3). web-api builds the day's card from this and the learner's record, with no model (docs/EDUCATION_CLOUD_SERVICES.md).",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "course",
+    "title",
+    "units"
+  ],
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mchatai.program/1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "course": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "level": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "title",
+          "canDo",
+          "days"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "canDo": {
+            "type": "string"
+          },
+          "idea": {
+            "type": "string",
+            "description": "The unit's main idea on the map."
+          },
+          "quizSet": {
+            "type": "string",
+            "description": "The unit's quiz set id. Its questions are named <quizSet>/<question id> in the map, and a record of them is kept under that set id."
+          },
+          "days": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "type": "object",
+              "required": [
+                "day",
+                "new",
+                "review",
+                "do"
+              ],
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "new": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "What the card says, in the book's own words."
+                    },
+                    "material": {
+                      "type": "string",
+                      "description": "The material this part opens: an id in materials.json."
+                    }
+                  }
+                },
+                "review": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "What the card says, in the book's own words."
+                    },
+                    "material": {
+                      "type": "string",
+                      "description": "The material this part opens: an id in materials.json."
+                    },
+                    "mode": {
+                      "enum": [
+                        "due",
+                        "missing",
+                        "unitCheck"
+                      ],
+                      "description": "due: what the record says is due. missing: what he has missed most. unitCheck: the unit's questions with no help."
+                    }
+                  }
+                },
+                "do": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "What the card says, in the book's own words."
+                    },
+                    "material": {
+                      "type": "string",
+                      "description": "The material this part opens: an id in materials.json."
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "mission": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
