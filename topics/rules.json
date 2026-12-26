@@ -1,0 +1,63 @@
+{
+  "_doc": "How mChatAI+ builds Home's Topics from labels already on file (Phase TP, mchatai_macOS/docs/TOPICS_AND_GOALS_PLAN.md §7). Read by Topics/TopicContent.swift; every key is optional and a missing one keeps the app's default. Nothing here names a person's own folders or topics: those come from their data, and their corrections are kept on their Mac.",
+  "version": 1,
+
+  "minFolderDocs": 2,
+  "_whyMinFolderDocs": "A folder with one document is usually a stray. It still joins a topic when an assistant has its name.",
+  "recentDays": 60,
+  "_whyRecentDays": "Coverage is measured over what was touched in this window; an assistant with no session in it starts quiet.",
+  "quietDays": 30,
+
+  "ignoreFolders": ["Superseded", "Archive", "Trash"],
+  "_whyIgnoreFolders": "Folders that hold what was replaced. Their documents are neither a topic nor unsorted.",
+
+  "testTitlePatterns": [
+    "\\bfixture\\b",
+    "\\bprobe \\(delete\\)",
+    "^(tell me a |a )?joke\\b",
+    "^joke about\\b",
+    "^hello\\W*$",
+    "^what time is it\\b",
+    "^create a file named hello\\.txt",
+    "^build-session-test",
+    "^lw proof\\b",
+    "^return exactly this data\\b"
+  ],
+  "_whyTestTitlePatterns": "Case-insensitive regular expressions for things made to test the app. They are left out of topics and of the numbers.",
+
+  "generalAssistants": ["personal", "coordinator", "morning-brief", "companion"],
+  "_whyGeneralAssistants": "Assistants that work across everything. Their sessions and routines are 'everyday', not a topic of their own.",
+  "generalPurposes": ["personal-assistant"],
+
+  "stripTitlePrefixes": ["AI Automation: ", "AI Web: ", "Workbench: "],
+  "_whyStripTitlePrefixes": "An app's name in front of a routine's title says where it runs, not what it is about.",
+
+  "genericFirstWords": ["daily", "weekly", "monthly", "my", "the", "a", "an", "new", "personal", "session", "swift", "good", "what", "how", "give", "make", "please", "find", "send", "build", "tell", "help", "interactive", "untitled", "test"],
+  "_whyGenericFirstWords": "Words that start many unrelated names, so sharing one says nothing about a shared subject.",
+
+  "genericNames": ["work", "reading", "news", "notes", "ideas", "misc", "other", "inbox", "drafts", "personal", "general", "chat"],
+  "_whyGenericNames": "A topic with one of these names is never matched inside another title: 'how does this work' is not about Work.",
+
+  "assistantAreas": {
+    "job-search": "career",
+    "job-applications": "career",
+    "grants": "work",
+    "marketing": "work",
+    "news": "learning",
+    "history-writer": "creative",
+    "pivotal-history": "creative",
+    "litrpg": "creative",
+    "music": "creative",
+    "live-music": "local",
+    "workout": "health",
+    "travel": "travel",
+    "clients": "work"
+  },
+  "_whyAssistantAreas": "The catalog's own assistants, placed once. An assistant made on a person's Mac is placed by the words in its name and description.",
+
+  "nameWeight": 3,
+  "blurbWeight": 1,
+
+  "_whyFallbackArea": "A topic no assistant mapping or hint word places goes here instead of 'no area': a folder named for a person's own venture rarely carries a generic word. His own area picks (topics.json on his Mac) still come first.",
+  "fallbackArea": "projects"
+}
