@@ -1,0 +1,400 @@
+{
+  "_about": "Sign-up sheet kinds for mchatai.com/signup (12-21, Phase WA). Agents in mChatAI+ and mChatAI iOS read this to fill a sheet from a few words ('a potluck for 24 on Saturday'): the `webtools kinds` verb sizes the slots for a head count. A slot has a fixed `need`, or `per` (one place per that many people) with `min` and `max`. `timed` kinds take a date and times per slot (any kind given a date puts it on every slot, so the page says when); `shifts` splits the event's hours into shifts of `shiftMinutes`. `words` are what people say; `notePrompt` is the question under each name; `tips` are for the agent, never posted. `kind` is what the server stores (potluck, volunteer, snacks, carpool, other). Limits the server holds: 100 slots, label 80 characters, need 1-99.",
+  "version": 1,
+  "kinds": {
+    "potluck": {
+      "name": "Potluck",
+      "kind": "potluck",
+      "words": [
+        "potluck",
+        "bring a dish",
+        "who brings what",
+        "everyone brings",
+        "pot luck",
+        "covered dish",
+        "bring something"
+      ],
+      "title": "Potluck on Saturday",
+      "notePrompt": "What are you bringing?",
+      "slots": [
+        {
+          "label": "Main dish",
+          "per": 8,
+          "min": 2,
+          "max": 12
+        },
+        {
+          "label": "Side",
+          "per": 8,
+          "min": 2,
+          "max": 12
+        },
+        {
+          "label": "Salad",
+          "per": 12,
+          "min": 1,
+          "max": 6
+        },
+        {
+          "label": "Bread or rolls",
+          "per": 20,
+          "min": 1,
+          "max": 4,
+          "from": 12
+        },
+        {
+          "label": "Dessert",
+          "per": 10,
+          "min": 1,
+          "max": 8
+        },
+        {
+          "label": "Drinks",
+          "per": 12,
+          "min": 1,
+          "max": 6
+        },
+        {
+          "label": "Plates, cups and napkins",
+          "need": 1,
+          "from": 10
+        },
+        {
+          "label": "Ice",
+          "per": 25,
+          "min": 1,
+          "max": 3,
+          "from": 15
+        }
+      ],
+      "tips": [
+        "Ask if anyone eats vegetarian, vegan or gluten-free; if so, make one Main dish slot say so ('Vegetarian main').",
+        "For a hot day or a park, add Ice early; for a home with dishes, drop Plates.",
+        "A dish feeds about 8 to 10 people, so the counts above already allow seconds."
+      ]
+    },
+    "volunteer": {
+      "name": "Volunteer shifts",
+      "kind": "volunteer",
+      "words": [
+        "volunteers",
+        "volunteer shifts",
+        "shifts",
+        "helpers",
+        "need hands",
+        "staff the table",
+        "sign up to help"
+      ],
+      "title": "Book fair volunteers",
+      "timed": true,
+      "shifts": {
+        "shiftMinutes": 120,
+        "setupMinutes": 60,
+        "cleanupMinutes": 60
+      },
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Setup",
+          "per": 20,
+          "min": 2,
+          "max": 8,
+          "at": "setup"
+        },
+        {
+          "label": "Front table",
+          "per": 50,
+          "min": 2,
+          "max": 6,
+          "at": "shift"
+        },
+        {
+          "label": "Cleanup",
+          "per": 20,
+          "min": 2,
+          "max": 8,
+          "at": "cleanup"
+        }
+      ],
+      "tips": [
+        "Ask for the event's hours; the shifts follow them, with setup an hour before and cleanup an hour after.",
+        "Rename 'Front table' to the real jobs (Cash box, Kids' corner, Parking) and keep one slot per job per shift."
+      ]
+    },
+    "snacks": {
+      "name": "Snack schedule",
+      "kind": "snacks",
+      "words": [
+        "snack schedule",
+        "team snacks",
+        "snack sign up",
+        "snack list",
+        "bring snacks",
+        "game day snacks"
+      ],
+      "title": "Team snacks",
+      "timed": true,
+      "everyDays": 7,
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Snacks",
+          "need": 1
+        }
+      ],
+      "tips": [
+        "One slot per game or practice date. Ask for the first date and how many weeks; the dates repeat every 7 days unless they say otherwise.",
+        "Ask about allergies (nuts) and put the rule in the sheet's note, not in each slot."
+      ]
+    },
+    "carpool": {
+      "name": "Carpool",
+      "kind": "carpool",
+      "words": [
+        "carpool",
+        "rides",
+        "ride share",
+        "seats in a car",
+        "who's driving",
+        "drivers",
+        "car pool"
+      ],
+      "title": "Carpool to the tournament",
+      "allowAdd": true,
+      "notePrompt": "Where can they pick you up?",
+      "slots": [
+        {
+          "label": "",
+          "need": 3
+        }
+      ],
+      "tips": [
+        "One slot per car, named for the driver ('Dana's car'), need = free seats. Leave adding slots on, so more drivers can add their cars.",
+        "For a round trip, make two sheets or two slots per car ('There', 'Back')."
+      ]
+    },
+    "mealtrain": {
+      "name": "Meal train",
+      "kind": "other",
+      "words": [
+        "meal train",
+        "bring meals",
+        "meals for",
+        "new baby",
+        "after surgery",
+        "take a meal",
+        "meal schedule"
+      ],
+      "title": "Meals for the Garcias",
+      "timed": true,
+      "everyDays": 1,
+      "notePrompt": "What are you bringing?",
+      "slots": [
+        {
+          "label": "Dinner",
+          "need": 1
+        }
+      ],
+      "tips": [
+        "One slot a day for one to three weeks; ask how many days and whether every day or every other day.",
+        "Put drop-off time, allergies and how many people eat in the sheet's note. Turn on hiding names only if the family asked."
+      ]
+    },
+    "bakesale": {
+      "name": "Bake sale",
+      "kind": "other",
+      "words": [
+        "bake sale",
+        "bake-sale",
+        "baked goods",
+        "bake something"
+      ],
+      "title": "Spring bake sale",
+      "notePrompt": "What are you baking?",
+      "slots": [
+        {
+          "label": "Cookies (2 dozen)",
+          "per": 25,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "label": "Brownies or bars",
+          "per": 30,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "label": "Cupcakes or muffins",
+          "per": 30,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "label": "Something gluten-free",
+          "need": 1
+        },
+        {
+          "label": "Run the table",
+          "per": 60,
+          "min": 2,
+          "max": 6
+        }
+      ],
+      "tips": [
+        "Here the head count is the number of buyers they expect, not the bakers."
+      ]
+    },
+    "classparty": {
+      "name": "Class party",
+      "kind": "other",
+      "words": [
+        "class party",
+        "classroom party",
+        "holiday party at school",
+        "end of year party",
+        "room parent"
+      ],
+      "title": "Winter class party",
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Healthy snack",
+          "per": 12,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "label": "Treat",
+          "per": 12,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "label": "Drinks",
+          "per": 15,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "label": "Plates, cups and napkins",
+          "need": 1
+        },
+        {
+          "label": "Craft supplies",
+          "need": 1
+        },
+        {
+          "label": "Help in the room",
+          "per": 8,
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "tips": [
+        "Schools often ban homemade food and nuts; ask, and say it in the note."
+      ]
+    },
+    "moving": {
+      "name": "Moving day",
+      "kind": "volunteer",
+      "words": [
+        "moving day",
+        "help me move",
+        "help us move",
+        "moving help",
+        "move house"
+      ],
+      "title": "Help us move",
+      "timed": true,
+      "shifts": {
+        "shiftMinutes": 180
+      },
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Carry boxes",
+          "need": 4,
+          "at": "shift"
+        },
+        {
+          "label": "Truck or van",
+          "need": 1
+        },
+        {
+          "label": "Lunch for the crew",
+          "need": 1
+        }
+      ],
+      "tips": [
+        "Ask for the start time and how long; one Carry boxes slot per three-hour shift."
+      ]
+    },
+    "trip": {
+      "name": "Group trip",
+      "kind": "other",
+      "words": [
+        "group trip",
+        "who joins which day",
+        "trip days",
+        "who's coming which day",
+        "join us for"
+      ],
+      "title": "Mexico trip: who joins which day",
+      "timed": true,
+      "everyDays": 1,
+      "allowAdd": true,
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Day",
+          "need": 8
+        }
+      ],
+      "tips": [
+        "One slot per day of the trip, labelled with that day's plan ('Day 2: Tulum ruins'), need = the people who can come along.",
+        "Who brings what on a trip is a second sheet (potluck or gear), not more slots here."
+      ]
+    },
+    "cleanup": {
+      "name": "Cleanup day",
+      "kind": "volunteer",
+      "words": [
+        "cleanup day",
+        "clean-up",
+        "work party",
+        "park cleanup",
+        "beach cleanup",
+        "garden day"
+      ],
+      "title": "Park cleanup",
+      "timed": true,
+      "shifts": {
+        "shiftMinutes": 120
+      },
+      "notePrompt": "Note (optional)",
+      "slots": [
+        {
+          "label": "Pick up litter",
+          "per": 1,
+          "min": 4,
+          "max": 30,
+          "at": "shift"
+        },
+        {
+          "label": "Bring tools (rakes, gloves, bags)",
+          "per": 10,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "label": "Water and snacks",
+          "need": 1
+        }
+      ],
+      "tips": [
+        "Here the head count is the helpers they hope for."
+      ]
+    }
+  }
+}
