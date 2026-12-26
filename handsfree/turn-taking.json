@@ -1,0 +1,46 @@
+{
+  "_doc": "When a spoken ask in mChatAI+'s title-bar Hands Free (Mac, Phase HT) is taken as said. After the last new word, the control waits soundsDoneSeconds if the words sound finished, or unfinishedSeconds if they lead on: the last word is in unfinishedEndings (\"and\", \"um\", \"the\", \"play\"), or the whole ask is in unfinishedWhole (\"can you\", \"hmm\"). A question mark or exclamation mark from the speech engine closes an ask whatever its last word. Then the words show with Sending and Undo for graceSeconds while the mic stays open: more words carry on the same ask. Words are lower case, straight apostrophes, per language (the Mac's language code). A language with no entry waits soundsDoneSeconds after any words. Keep out of unfinishedEndings words that often end a whole ask (it, me, please, music, now). judge (per language, optional): at a pause of judgeAfterSeconds the Mac's own model (Apple's on-device one; free, the words stay on the Mac) is asked once whether the words are a whole ask. It is given judge.instructions and the words, and must answer with judge.ready or judge.wait as its first word; anything else, no model, or no answer within judgeTimeoutSeconds, and the word lists decide alone. The model never makes an ask go sooner than soundsDoneSeconds: when the lists say finished and it says wait, the wait is unfinishedSeconds; when the last word leads on but it says ready (\"Who is Early Moods signed to\"), the wait is unsureSeconds. Keep the instructions' examples different from the asks they are tested with (mchatai_macOS docs/research/handsfree_top_bar/judge/). endTalk (per language): with Keep talking on (12-21: the mic opens again talkAgainSeconds after each answer), any of these said ALONE ends it and is not sent; \"stop the music\" is not \"stop\". Lower case, straight apostrophes, no punctuation. Plan: mchatai_macOS docs/HANDSFREE_TOP_BAR_PLAN.md.",
+  "version": 3,
+  "soundsDoneSeconds": 1.2,
+  "unfinishedSeconds": 5,
+  "graceSeconds": 1.5,
+  "unsureSeconds": 2.5,
+  "judgeAfterSeconds": 0.5,
+  "judgeTimeoutSeconds": 2,
+  "talkAgainSeconds": 0.8,
+  "languages": {
+    "en": {
+      "unfinishedEndings": ["and", "but", "or", "so", "then", "because", "cause", "if", "when", "while", "until", "unless", "though", "although", "plus", "also", "um", "uh", "er", "erm", "uhm", "hmm", "like", "well", "the", "a", "an", "my", "your", "our", "their", "his", "her", "its", "this", "that", "these", "those", "some", "any", "every", "each", "another", "to", "for", "with", "of", "in", "on", "at", "about", "from", "into", "onto", "by", "near", "before", "after", "around", "between", "without", "than", "play", "open", "show", "find", "tell", "send", "add", "put", "make", "give", "get", "start", "search", "look", "check", "read", "set", "remind", "call", "email", "text", "write", "create", "turn", "go", "what", "which", "who", "whose", "where", "how", "is", "are", "was", "were", "am", "be", "can", "could", "would", "should", "will", "do", "does", "did", "have", "has", "i", "i'm", "we", "let's"],
+      "unfinishedWhole": ["hey", "hi", "ok", "okay", "so", "well", "um", "uh", "hmm", "hm", "alright", "all right", "right", "wait", "hold on", "actually", "let me think", "let me see", "let's see", "can you", "could you", "would you", "will you", "can i", "could i", "please", "i want", "i want to", "i'd like", "i'd like to", "i need", "i need to", "i wanna", "what about", "how about", "tell me", "show me", "remind me", "give me", "let me", "find me"],
+      "judge": {
+        "instructions": [
+          "You are given the words a person has said so far to a voice assistant, from speech recognition. Answer with one word.",
+          "",
+          "ready: they have said a whole question, request or reply. Nothing is missing from the sentence.",
+          "wait: they are still in the middle of saying it.",
+          "",
+          "Rules:",
+          "- Judge only whether the sentence is finished, never whether it can be done or whether a name or \"that\" is known to you.",
+          "- A sentence ending in a word like \"and\", \"the\", \"for\", \"with\", \"to\", \"of\", \"on\", \"but\", \"then\", \"that\" or a comma is not finished.",
+          "- A lead-in with no request yet (\"so\", \"okay so\", \"let me think\", \"I was wondering\") is not finished.",
+          "- Punctuation and capitals may be wrong. A full stop does not mean finished.",
+          "",
+          "Examples:",
+          "\"Set a timer for ten minutes\" ready",
+          "\"Set a timer for\" wait",
+          "\"What's on my calendar today\" ready",
+          "\"What's on my\" wait",
+          "\"Send that to Maria\" ready",
+          "\"Send that to Maria and tell her\" wait",
+          "\"Make it shorter\" ready",
+          "\"I'd like you to\" wait",
+          "\"No thanks\" ready",
+          "\"Well, the thing is\" wait"
+        ],
+        "ready": "ready",
+        "wait": "wait"
+      },
+      "endTalk": ["that's all", "that is all", "that's it", "that'll be all", "stop", "stop listening", "stop talking", "never mind", "nevermind", "goodbye", "bye", "bye bye", "i'm done", "i am done", "all done", "we're done", "no thanks", "no thank you", "nothing else", "nothing", "thank you that's all", "thanks that's all", "thanks", "thank you", "ok thanks", "okay thanks", "cancel"]
+    }
+  }
+}
