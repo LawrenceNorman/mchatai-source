@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.course.music/1",
+  "title": "Learning Music: course.json",
+  "description": "The one file every format of the music course is made from (tools/build_music.py). Prose may hold templates, {{name args}}, which theory.py fills in: scales, intervals, chords, numerals and Song Book notes are never typed by hand. A template alone in its paragraph draws a picture (staff, keyboard, chord boxes, tab, rhythm grid, chart, table).",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "readAround",
+    "units"
+  ],
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mchatai.course.music/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^music-[0-9]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "level": {
+      "type": "string"
+    },
+    "instruments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "readAround": {
+      "description": "His book that 'Read around this' links to.",
+      "type": "object",
+      "required": [
+        "book",
+        "library",
+        "chapters"
+      ],
+      "properties": {
+        "book": {
+          "type": "string"
+        },
+        "library": {
+          "type": "string",
+          "description": "Library item id"
+        },
+        "storymaker": {
+          "type": "string"
+        },
+        "chapters": {
+          "type": "string",
+          "description": "path of the chapter JSON files, from the platform root"
+        }
+      }
+    },
+    "books": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "book",
+          "title",
+          "scope"
+        ],
+        "properties": {
+          "book": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rights": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "after": {
+      "type": "string",
+      "description": "the course id of the book this one follows; its ideas are assumed"
+    }
+  },
+  "$defs": {
+    "prose": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "idea": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "canDo",
+        "needs",
+        "quote"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[0-9]{2}\\.[a-z0-9-]+$"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "procedure",
+            "concept",
+            "story",
+            "skill"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "canDo": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quote": {
+          "type": "string",
+          "description": "a sentence of the unit's own chapter that teaches it"
+        }
+      }
+    },
+    "playPart": {
+      "type": "object",
+      "required": [
+        "what",
+        "key",
+        "tempo",
+        "steps",
+        "right"
+      ],
+      "properties": {
+        "what": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "tempo": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "start and target, beats a minute"
+        },
+        "song": {
+          "type": "string",
+          "description": "LoopStar Song Book id"
+        },
+        "steps": {
+          "$ref": "#/$defs/prose"
+        },
+        "right": {
+          "type": "string",
+          "description": "what right sounds like, so he can check himself"
+        },
+        "x": {
+          "type": "object",
+          "properties": {
+            "lesson": {
+              "type": "object",
+              "description": "what a later LoopStar lesson would need: song, section, bars, tempo, show, check"
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "concept",
+        "quote"
+      ],
+      "description": "Either computed (gen + args, made by build_music.generated) or written (q, options, key, why; a concept question also names its common wrong idea in wrong).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[0-9]{2}-q[0-9]+$"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "procedure",
+            "concept",
+            "story",
+            "skill"
+          ]
+        },
+        "concept": {
+          "type": "string"
+        },
+        "gen": {
+          "enum": [
+            "degree",
+            "signature",
+            "size",
+            "iname",
+            "chord",
+            "roman",
+            "secs",
+            "beats",
+            "fret",
+            "fills",
+            "relminor",
+            "scale",
+            "twofive",
+            "function",
+            "circle",
+            "common",
+            "lead",
+            "bass",
+            "position",
+            "secondary",
+            "borrowed",
+            "chain",
+            "lift",
+            "mediant",
+            "tone",
+            "tritonesub",
+            "pivot",
+            "parent",
+            "charnote",
+            "related",
+            "rootfive",
+            "approach",
+            "walkbar",
+            "blue",
+            "sequence",
+            "guide",
+            "guidemove",
+            "onbeats",
+            "chordscale",
+            "avoid",
+            "keyscale"
+          ]
+        },
+        "args": {
+          "type": "object"
+        },
+        "q": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "key": {
+          "type": "string"
+        },
+        "wrong": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "required": [
+        "id",
+        "caption",
+        "instrument",
+        "tempo",
+        "make"
+      ],
+      "description": "A sound example, written as a Play Through Time spec (rendered later with fluidsynth); make says how theory.py makes its notes.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "instrument": {
+          "enum": [
+            "upright-piano",
+            "spanish-guitar",
+            "electric-guitar",
+            "finger-bass"
+          ]
+        },
+        "tempo": {
+          "type": "number"
+        },
+        "swing": {
+          "type": "boolean"
+        },
+        "make": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "pulse",
+                "rhythm",
+                "scale",
+                "notes",
+                "intervals",
+                "chords",
+                "progression",
+                "shuffle",
+                "song",
+                "lead",
+                "shell",
+                "voiced",
+                "arpeggio",
+                "inversions",
+                "walk",
+                "line"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "required": [
+        "id",
+        "order",
+        "title",
+        "runningExample",
+        "canDo",
+        "terms",
+        "ideas",
+        "problem",
+        "idea",
+        "worked",
+        "yourTurn",
+        "playIt",
+        "today",
+        "readAround",
+        "check",
+        "days",
+        "sounds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[0-9]{2}-[a-z0-9-]+$"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "runningExample": {
+          "type": "string"
+        },
+        "canDo": {
+          "$ref": "#/$defs/prose"
+        },
+        "assumes": {
+          "$ref": "#/$defs/prose",
+          "description": "what the unit takes from outside the book"
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "taught here; no earlier unit may use them"
+        },
+        "ideas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idea"
+          }
+        },
+        "problem": {
+          "$ref": "#/$defs/prose"
+        },
+        "idea": {
+          "$ref": "#/$defs/prose"
+        },
+        "worked": {
+          "$ref": "#/$defs/prose"
+        },
+        "yourTurn": {
+          "type": "object",
+          "required": [
+            "lead",
+            "problems"
+          ],
+          "properties": {
+            "lead": {
+              "$ref": "#/$defs/prose"
+            },
+            "problems": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "q",
+                  "a"
+                ],
+                "properties": {
+                  "q": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "playIt": {
+          "type": "object",
+          "required": [
+            "guitar",
+            "piano"
+          ],
+          "properties": {
+            "lead": {
+              "$ref": "#/$defs/prose"
+            },
+            "guitar": {
+              "$ref": "#/$defs/playPart"
+            },
+            "piano": {
+              "$ref": "#/$defs/playPart"
+            }
+          }
+        },
+        "today": {
+          "$ref": "#/$defs/prose"
+        },
+        "readAround": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "chapter",
+              "title",
+              "quote",
+              "text"
+            ],
+            "properties": {
+              "chapter": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string",
+                "description": "a sentence in that chapter of his book, verbatim"
+              },
+              "ideas": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "text": {
+                "$ref": "#/$defs/prose"
+              }
+            }
+          }
+        },
+        "check": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "days": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "required": [
+              "day",
+              "new",
+              "review",
+              "do"
+            ]
+          }
+        },
+        "sounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sound"
+          }
+        },
+        "articles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "ideas"
+            ],
+            "description": "Wikipedia articles, linked by title, never copied"
+          }
+        }
+      }
+    }
+  }
+}
