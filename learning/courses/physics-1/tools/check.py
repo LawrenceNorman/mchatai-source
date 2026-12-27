@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pint==0.24.4", "simplemma==2.0.0"]
 # ///
-"""The checks of Learning Physics (physics-1), every unit, every run. No model unless --blind.
+"""The checks of Learning Physics, every unit, every run: Book 1 unless --book 2 or 3. No model unless --blind.
 
     uv run learning/courses/physics-1/tools/check.py                    # every written unit
     uv run learning/courses/physics-1/tools/check.py --unit u03-falling
@@ -17,6 +17,7 @@ What it checks (LEARNING_BOOKS_SESSION_BRIEF.md §5; LEARN_PHYSICS_BOOK.md):
     that explains it (`notation`). An idea `needs` only ideas of its own or an earlier unit, with no loops.
  3. Story. Every "Read around this" quote is found, word for word, in the text of his chapter (read through the
     tunnel into tools/.cache/history/; fill it with storymaker.py fetch). Nothing links to a volume with no chapters.
+    A unit whose story none of his volumes tells says so in `noHistory`, and points at Wikipedia articles instead.
  4. Concept. Every concept question names its common wrong idea as one of its options. --blind: the local blind
     reader (learning/local-checks.json, another model family, free) answers each concept question without the
     key; a disagreement is a dispute, fixed in the course file or accepted in reader-accepted.json with a reason.
@@ -41,7 +42,7 @@ import qty    # noqa: E402
 LEARNING = build.LEARNING
 HISTORY_CACHE = HERE / ".cache" / "history"
 SHARED_CACHE = LEARNING / "tools" / ".cache"
-BLIND_CACHE = SHARED_CACHE / "blind-physics-1.json"
+BLIND_CACHE = SHARED_CACHE / f"blind-{build.COURSE_ID}.json"
 LOCK = SHARED_CACHE / "reader.lock"
 ACCEPTED = build.COURSE_DIR / "reader-accepted.json"
 
@@ -105,6 +106,8 @@ def audit_numbers(text, calc, unit, made=None):
             continue
         if float(x).is_integer() and 0 <= abs(x) <= 20:
             continue
+        if float(x).is_integer() and re.search(r"[Uu]nits? (?:\d+(?:, | to | and ))*$", body[max(0, m.start() - 24):m.start()]):
+            continue      # a unit's number ("unit 21"): Books 2 and 3 count on from Book 1
         if is_power_of_ten(abs(x)):
             continue
         if any(abs(x - k) <= 1e-9 * max(1.0, abs(k)) for k in known):
@@ -167,7 +170,10 @@ def check_unit(course, unit, made, calc, later_terms, notation, unit_index):
         if htext is None or norm(fact["quote"]) not in norm(htext):
             problems.append(f"{uid}: fact not found in {fact['volume']} chapter {fact['position']}: {fact['quote'][:70]}")
     if not unit.get("readAround"):
-        problems.append(f"{uid}: no Read around this")
+        if not unit.get("noHistory"):
+            problems.append(f"{uid}: no Read around this (link his history, or say in noHistory why none of it fits)")
+        elif not any(a.get("about") for a in unit.get("articles", [])):
+            problems.append(f"{uid}: no history fits, so Read around this needs an article with an 'about'")
 
     # 4 and 5. the quiz
     ideas = {i["id"] for i in unit["ideas"]}
@@ -190,6 +196,10 @@ def check_unit(course, unit, made, calc, later_terms, notation, unit_index):
             problems.append(f"{qid}: a computed question needs three slips that give three different wrong answers")
     if not unit.get("predict"):
         problems.append(f"{uid}: no prediction")
+    else:
+        ask, first_working = qty.fill(unit["predict"]["ask"], calc, uid), text.find("\n> ")
+        if first_working != -1 and text.find(ask) > first_working:
+            problems.append(f"{uid}: a worked line comes before the prediction; predict first")
 
     # days
     days = made["days"]
@@ -222,6 +232,10 @@ def check_unit(course, unit, made, calc, later_terms, notation, unit_index):
             problems.append(f"{uid}: figure {fid} is drawn but never placed")
         elif fid not in made["svgs"]:
             problems.append(f"{uid}: figure {fid} could not be drawn")
+    placed = {b.get("worked") for b in unit["body"]}
+    for wid in unit.get("worked", {}):
+        if wid not in placed:
+            problems.append(f"{uid}: worked example {wid} is written but never placed")
     if not unit.get("assumes"):
         problems.append(f"{uid}: 'assumes' is empty: say what it needs from maths, in plain words")
     words = teaching_words(text)
@@ -236,7 +250,10 @@ def check_course_wide(course):
         if not c.get("source", {}).get("title") or not c["source"].get("url"):
             problems.append(f"constant {name}: needs a source with a title and a url")
     seen = {}
-    order = {u["id"]: u["order"] for u in course["units"]}
+    order = {u["id"]: u["order"] for u in course.get("earlierUnits", []) + course["units"]}
+    for u in course.get("earlierUnits", []):          # an earlier book's ideas are on the map already
+        for idea in u.get("ideas", []):
+            seen[idea["id"]] = (u["order"], [])
     for u in course["units"]:
         for idea in u.get("ideas", []):
             if idea["id"] in seen:
@@ -340,10 +357,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--unit")
     parser.add_argument("--blind", action="store_true")
+    parser.add_argument("--book", type=int, default=build.BOOK)
     args = parser.parse_args()
     course = build.load_course()
     written = [u for u in course["units"] if u.get("status") != "outline"]
-    unit_index = {u["id"]: u["order"] for u in course["units"]}
+    unit_index = {u["id"]: u["order"] for u in course.get("earlierUnits", []) + course["units"]}
     terms = [(t, u["order"], u["id"]) for u in written for t in u.get("terms", [])]
     problems = check_course_wide(course)
     made_all, total_words, counts = {}, 0, {"calcs": 0, "questions": 0, "computed": 0, "figures": 0}

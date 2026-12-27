@@ -3,10 +3,15 @@
 # requires-python = ">=3.10"
 # dependencies = ["pint==0.24.4"]
 # ///
-"""Build Learning Physics (physics-1) from its one course file.
+"""Build Learning Physics from its course files: Book 1 (physics-1) unless --book 2 or --book 3.
 
     uv run learning/courses/physics-1/tools/build.py                 # every unit, the map and the materials
     uv run learning/courses/physics-1/tools/build.py --unit u03-falling
+    uv run learning/courses/physics-1/tools/build.py --book 2        # Book 2 (learning/courses/physics-2)
+
+The three books are one series. A later book `follows` the earlier ones: it shares their constants table, their
+history volumes, notation and unit symbols, and its units go on numbering from theirs (Book 2 starts at Unit 14),
+so an idea in Book 2 may need one from Book 1. The tools live here, in physics-1/tools, for all three.
 
 Writes, never by hand:
   courses/physics-1/units/<unit>/chapter.md    the chapter (StoryMaker gets the same text)
@@ -23,6 +28,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -32,16 +38,72 @@ import figures   # noqa: E402
 import qty       # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
-COURSE_DIR = HERE.parent
-LEARNING = COURSE_DIR.parents[1]
+LEARNING = HERE.parents[2]
+SERIES = ["physics-1", "physics-2", "physics-3"]
+
+
+def chosen_book():
+    """The book the tools work on: --book N (read here, before any argparse, so every tool and every module it
+    imports agree), else PHYSICS_BOOK, else 1."""
+    book = os.environ.get("PHYSICS_BOOK", "1")
+    for i, a in enumerate(sys.argv):
+        if a == "--book" and i + 1 < len(sys.argv):
+            book = sys.argv[i + 1]
+        elif a.startswith("--book="):
+            book = a.split("=", 1)[1]
+    return int(book)
+
+
+BOOK = chosen_book()
+COURSE_ID = f"physics-{BOOK}"
+COURSE_DIR = LEARNING / "courses" / COURSE_ID
 COURSE_FILE = COURSE_DIR / "course.json"
 GUIDE_DIR = LEARNING / "guides" / "physics"
-STAMP = "<!-- Made from learning/courses/physics-1/course.json by courses/physics-1/tools/build.py. Do not edit. -->"
+def stamp(course):
+    return f"<!-- Made from learning/courses/{course['id']}/course.json by courses/physics-1/tools/build.py. Do not edit. -->"
+
+
+STAMP = stamp({"id": COURSE_ID})
 LETTERS = "ABCD"
 
 
-def load_course():
-    return json.loads(COURSE_FILE.read_text())
+def course_dir(course):
+    return LEARNING / "courses" / course["id"]
+
+
+def raw_course(course_id):
+    return json.loads((LEARNING / "courses" / course_id / "course.json").read_text())
+
+
+def load_course(course_id=None):
+    """A book's course file, with what it inherits from the books it `follows`: the one constants table, the
+    history volumes, the notation and unit symbols, and the earlier units (`earlierUnits`), for `needs` and
+    for the order of what is taught. A constant may not be defined twice in the series."""
+    course = raw_course(course_id or COURSE_ID)
+    earlier = [raw_course(c) for c in course.get("follows", [])]
+    if not earlier:
+        return course
+    constants, notation, unit_symbols, units = {}, {}, {}, []
+    for e in earlier:
+        constants.update(e["constants"])
+        notation.update(e.get("notation", {}))
+        unit_symbols.update(e.get("unitSymbols", {}))
+        units += [u for u in e["units"] if u.get("status") == "written"]
+    twice = set(constants) & set(course.get("constants", {}))
+    if twice:
+        raise SystemExit(f"{course['id']}: {sorted(twice)} already in an earlier book's constants table")
+    course = dict(course)
+    course["constants"] = {**constants, **course.get("constants", {})}
+    course["notation"] = {**notation, **course.get("notation", {})}
+    course["unitSymbols"] = {**unit_symbols, **course.get("unitSymbols", {})}
+    course.setdefault("history", earlier[0]["history"])
+    course["earlierUnits"] = units
+    return course
+
+
+def series():
+    """Every physics book that has a course file, loaded."""
+    return [load_course(c) for c in SERIES if (LEARNING / "courses" / c / "course.json").exists()]
 
 
 def unit_calc(course, unit):
@@ -122,15 +184,15 @@ def quiz_set(course, unit, questions, chapter_text):
         qs.append({
             "id": q["id"], "type": "mc", "question": q["ask"], "options": q["options"],
             "correctAnswer": q["key"], "explanation": explanation.strip(),
-            "tags": ["physics-1", unit["id"], tag], "topic": unit["title"], "difficulty": q["difficulty"],
+            "tags": [course["id"], unit["id"], tag], "topic": unit["title"], "difficulty": q["difficulty"],
             "concept": q["concept"], "level": "apply" if q["kind"] == "procedure" else "understand",
             "source": {"chapter": unit["order"], "quote": quote},
             "validation": {"checks": ["derived_from_course"] + (["computed_by_code"] if q["kind"] == "procedure" else []),
                            "writer": "learning/courses/physics-1/tools/build.py", "date": today},
         })
     body = json.dumps(qs, ensure_ascii=False, sort_keys=True)
-    return {"schema": "quiz-set.v2", "id": f"physics-1-{unit['id']}",
-            "title": f"{course['title']} · {unit['title']}", "work": "physics-1", "chapter": unit["order"],
+    return {"schema": "quiz-set.v2", "id": f"{course['id']}-{unit['id']}",
+            "title": f"{course['title']} · {unit['title']}", "work": course["id"], "chapter": unit["order"],
             "unlocksAfter": unit["order"], "grounding": "source", "createdAt": today,
             "contentHash": hashlib.sha1(body.encode()).hexdigest()[:16], "questions": qs}
 
@@ -194,7 +256,7 @@ def block_md(block, unit, calc, course, figure_url):
 def chapter(course, unit, calc, questions, figure_url=lambda fid: f"figures/{fid}.svg"):
     where = unit["id"]
     f = lambda s: qty.fill(s, calc, where)
-    parts = [STAMP, f"# Unit {unit['order']} · {unit['title']}", f"*After this unit you can {f(unit['canDo'])}*"]
+    parts = [stamp(course), f"# Unit {unit['order']} · {unit['title']}", f"*After this unit you can {f(unit['canDo'])}*"]
     parts.append("**From maths you'll use:** " + "; ".join(f(a) for a in unit["assumes"]) + ".")
     for block in unit["body"]:
         parts.append(block_md(block, unit, calc, course, figure_url))
@@ -215,6 +277,12 @@ def chapter(course, unit, calc, questions, figure_url=lambda fid: f"figures/{fid
         v = volume_of(course, r["volume"])
         parts.append(f"**[{v['title']}]({app_link(v['id'])})**, chapter {r['position']}, *{r['chapter']}*. "
                      f"{f(r['about'])} It says: “{r['quote']}”")
+    if not unit["readAround"] and unit.get("noHistory"):
+        # his history volumes don't tell this story: say so, and point at the encyclopedia instead
+        parts.append(f(unit["noHistory"]))
+        for a in unit.get("articles", []):
+            if a.get("about"):
+                parts.append(f"**[{a['title']}]({a['url']})**, on Wikipedia. {f(a['about'])}")
     parts.append("## Check yourself")
     parts.append("Answer these with the chapter closed. The answers are at the end.")
     qlines = []
@@ -266,7 +334,7 @@ def build_unit(course, unit, write=True):
             svgs[fid] = svg
     quiz = quiz_set(course, unit, questions, text)
     days = days_json(unit, calc)
-    out = COURSE_DIR / "units" / unit["id"]
+    out = course_dir(course) / "units" / unit["id"]
     if write:
         (out / "figures").mkdir(parents=True, exist_ok=True)
         (out / "chapter.md").write_text(text)
@@ -284,57 +352,66 @@ def chapter_for_storymaker(course, unit):
     """The chapter as StoryMaker gets it: no build stamp, and each figure as a file URL on this Mac."""
     calc = unit_calc(course, unit)
     questions = quiz_questions(course, unit, calc)
-    base = COURSE_DIR / "units" / unit["id"] / "figures"
+    base = course_dir(course) / "units" / unit["id"] / "figures"
     text = chapter(course, unit, calc, questions, figure_url=lambda fid: (base / f"{fid}.svg").resolve().as_uri())
-    return text.replace(STAMP + "\n\n", "")
+    return text.replace(stamp(course) + "\n\n", "")
 
 
 # ── the map and the materials ────────────────────────────────────────────────
 
-def guide(course, made):
+def guide(books):
+    """The one map of physics ideas, over every book written so far. books: [(course, made)]."""
     ideas = []
-    for unit in course["units"]:
-        if unit.get("status") == "outline":
-            continue
-        qset = made[unit["id"]]["quiz"]
-        for idea in unit["ideas"]:
-            taught = [{"book": "physics-1", "chapter": f"Unit {unit['order']} · {unit['title']}", "quote": idea["quote"]}]
-            for r in unit["readAround"]:
-                if idea["id"] in r.get("ideas", []):
-                    taught.append({"book": volume_of(course, r["volume"])["title"], "chapter": r["chapter"],
-                                   "quote": r["quote"]})
-            checks = [f"{qset['id']}/{q['id']}" for q in qset["questions"] if q["concept"] == idea["id"]]
-            ideas.append({"id": idea["id"], "kind": idea["kind"], "title": idea["title"], "canDo": idea["canDo"],
-                          "needs": idea.get("needs", []), "taughtIn": taught, "checks": checks})
-    return {"schema": "mchatai.guide/1", "id": "physics", "course": "physics-1",
-            "title": f"{course['title']}, Book {course['book']}: {course['subtitle']}", "ideas": ideas}
+    for course, made in books:
+        for unit in course["units"]:
+            if unit.get("status") == "outline" or unit["id"] not in made:
+                continue
+            qset = made[unit["id"]]["quiz"]
+            for idea in unit["ideas"]:
+                taught = [{"book": course["id"], "chapter": f"Unit {unit['order']} · {unit['title']}", "quote": idea["quote"]}]
+                for r in unit["readAround"]:
+                    if idea["id"] in r.get("ideas", []):
+                        taught.append({"book": volume_of(course, r["volume"])["title"], "chapter": r["chapter"],
+                                       "quote": r["quote"]})
+                checks = [f"{qset['id']}/{q['id']}" for q in qset["questions"] if q["concept"] == idea["id"]]
+                ideas.append({"id": idea["id"], "kind": idea["kind"], "title": idea["title"], "canDo": idea["canDo"],
+                              "needs": idea.get("needs", []), "taughtIn": taught, "checks": checks})
+    first = books[0][0]
+    out = {"schema": "mchatai.guide/1", "id": "physics", "course": first["id"],
+           "title": f"{first['title']}, Book {first['book']}: {first['subtitle']}", "ideas": ideas}
+    if len(books) > 1:
+        out["title"] = f"{first['title']}, Books 1 to {len(books)}"
+        out["x"] = {"courses": [c["id"] for c, _ in books]}
+    return out
 
 
-def materials(course, made):
+def materials(books):
     rows = []
-    for unit in course["units"]:
-        if unit.get("status") == "outline":
-            continue
-        covers = [i["id"] for i in unit["ideas"]]
-        words = len(made[unit["id"]]["chapter"].split())
-        rows.append({"id": f"physics-1-{unit['id']}-chapter", "kind": "book",
-                     "where": f"StoryMaker: {course['title']}, Unit {unit['order']} · {unit['title']}",
-                     "covers": covers, "role": "teaches", "level": course["level"], "minutes": round(words / 200)})
-        rows.append({"id": f"physics-1-{unit['id']}-quiz", "kind": "quiz",
-                     "where": f"learning/courses/physics-1/units/{unit['id']}/quiz.json",
-                     "covers": covers, "role": "tests", "level": course["level"],
-                     "minutes": len(made[unit["id"]]["quiz"]["questions"])})
-        for r in unit["readAround"]:
-            v = volume_of(course, r["volume"])
-            rows.append({"id": f"history-{v['key']}-{r['position']}", "kind": "book",
-                         "where": f"StoryMaker: {v['title']}, chapter {r['position']}, {r['chapter']}",
-                         "covers": r.get("ideas", covers), "role": "teaches", "level": "history", "minutes": r.get("minutes", 8)})
-        for a in unit.get("articles", []):
-            rows.append({"id": "wikipedia-" + re.sub(r"[^a-z0-9]+", "-", a["title"].lower()).strip("-"),
-                         "kind": "article", "where": a["url"], "covers": a["ideas"], "role": "teaches",
-                         "level": a.get("level", "reference"), "minutes": a.get("minutes", 10)})
-    for m in course.get("materials", []):
-        rows.append(m)
+    for course, made in books:
+        cid = course["id"]
+        for unit in course["units"]:
+            if unit.get("status") == "outline" or unit["id"] not in made:
+                continue
+            covers = [i["id"] for i in unit["ideas"]]
+            words = len(made[unit["id"]]["chapter"].split())
+            rows.append({"id": f"{cid}-{unit['id']}-chapter", "kind": "book",
+                         "where": f"StoryMaker: {course['title']}, Unit {unit['order']} · {unit['title']}",
+                         "covers": covers, "role": "teaches", "level": course["level"], "minutes": round(words / 200)})
+            rows.append({"id": f"{cid}-{unit['id']}-quiz", "kind": "quiz",
+                         "where": f"learning/courses/{cid}/units/{unit['id']}/quiz.json",
+                         "covers": covers, "role": "tests", "level": course["level"],
+                         "minutes": len(made[unit["id"]]["quiz"]["questions"])})
+            for r in unit["readAround"]:
+                v = volume_of(course, r["volume"])
+                rows.append({"id": f"history-{v['key']}-{r['position']}", "kind": "book",
+                             "where": f"StoryMaker: {v['title']}, chapter {r['position']}, {r['chapter']}",
+                             "covers": r.get("ideas", covers), "role": "teaches", "level": "history", "minutes": r.get("minutes", 8)})
+            for a in unit.get("articles", []):
+                rows.append({"id": "wikipedia-" + re.sub(r"[^a-z0-9]+", "-", a["title"].lower()).strip("-"),
+                             "kind": "article", "where": a["url"], "covers": a["ideas"], "role": "teaches",
+                             "level": a.get("level", "reference"), "minutes": a.get("minutes", 10)})
+        for m in course.get("materials", []):
+            rows.append(m)
     seen, unique = set(), []
     for r in rows:   # a history chapter read for two units is one material covering both
         if r["id"] in seen:
@@ -350,6 +427,7 @@ def materials(course, made):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--unit", help="one unit id")
+    parser.add_argument("--book", type=int, default=BOOK, help="1, 2 or 3 (read before argparse; see chosen_book)")
     args = parser.parse_args()
     course = load_course()
     problems = []
@@ -365,9 +443,17 @@ def main():
             print(f"{unit['id']}: {words} words, {len(result['quiz']['questions'])} questions, "
                   f"{len(result['svgs'])} figures, {len(calc.problems)} build problems")
     if not args.unit:
+        books = []
+        for other in series():
+            if other["id"] == course["id"]:
+                books.append((course, made))
+                continue
+            done = {u["id"]: build_unit(other, u, write=False)[0] for u in other["units"] if u.get("status") == "written"}
+            if done:
+                books.append((other, done))
         GUIDE_DIR.mkdir(parents=True, exist_ok=True)
-        (GUIDE_DIR / "guide.json").write_text(json.dumps(guide(course, made), ensure_ascii=False, indent=1) + "\n")
-        (GUIDE_DIR / "materials.json").write_text(json.dumps(materials(course, made), ensure_ascii=False, indent=1) + "\n")
+        (GUIDE_DIR / "guide.json").write_text(json.dumps(guide(books), ensure_ascii=False, indent=1) + "\n")
+        (GUIDE_DIR / "materials.json").write_text(json.dumps(materials(books), ensure_ascii=False, indent=1) + "\n")
     for p in problems:
         print("  problem:", p)
     sys.exit(1 if problems else 0)

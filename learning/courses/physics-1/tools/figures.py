@@ -2,13 +2,24 @@
 disagree with the text. A figure spec lives in course.json under the unit's `figures`; its `kind` is one of:
 
   plot      axes with units; `series` (y as an expression of the axis variable, or a parametric path),
-            `marks` (labelled points), `spans` (a labelled length along an axis), `shade` under a series
+            `marks` (labelled points; `joinMarks` joins them with a dashed line), `spans` (a labelled length along an axis), `shade` under a series
   fbd       a free-body diagram: a box, and one arrow per force, its length in proportion to its size
   vectors   one vector and its two components, as a right triangle
   lever     a beam on a pivot, with loads at their distances
   circle    a body going round a circle (or an orbit): the velocity along it, the pull toward the centre
   tank      water in a tank, a depth marker, and a floating block
   pendulum  a pivot, a string at an angle, a bob
+  slab      a wall or window: hot on one side, cold on the other, the heat flowing through its thickness
+  circuit   a battery and its resistors, in a single loop, in series, or side by side in parallel
+  wire      a straight wire seen end-on, the magnetic field in rings round it, and a compass needle
+  coil      a coil of wire joined to a meter, and a bar magnet pushed into it
+  rays      light meeting a flat surface: the normal, the ray in, and the ray reflected and/or bent
+  lens      a converging lens: an object, two rays from its top, and the image where they cross
+  spectrum  the bands of light by wavelength, on a scale where each step is ten times longer
+  levels    an atom's energy levels as rungs, and the jumps between them that give out light
+  lightclock  light bouncing between two mirrors, at rest and seen moving: the slanted path of relativity
+  orbitwave a wave wrapped round an orbit: a whole number of wavelengths joins up, any other number doesn't
+  chain     a chain reaction: each split frees neutrons that split the next nuclei, doubling each generation
 
 Labels may hold {{name}} placeholders; they are filled from the same Calc. A white card sits under every
 drawing so it reads in light and dark mode. Output is small, plain SVG that StoryMaker's Read view and any
@@ -156,6 +167,10 @@ def plot(spec, ctx):
             dx, anchor = (-12, "end") if rising else (12, "start")
             parts.append(text(sx(lx) + dx + s.get("labelDx", 0), sy(ly) - 12 + s.get("labelDy", 0),
                               ctx.label(s["label"]), 14, anchor, colour, "bold"))
+    if spec.get("joinMarks"):
+        joined_pts = sorted((ctx.num(m["x"], xu), ctx.num(m["y"], yu)) for m in spec.get("marks", []))
+        path = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in joined_pts)
+        parts.append(f'<polyline points="{path}" fill="none" stroke="{MUTED}" stroke-width="2" stroke-dasharray="6 5"/>')
     for m in spec.get("marks", []):
         x, y = ctx.num(m["x"], xu), ctx.num(m["y"], yu)
         parts.append(f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="5" fill="{INK}"/>')
@@ -195,7 +210,7 @@ def fbd(spec, ctx):
     for i, (f, s) in enumerate(zip(forces, sizes)):
         colour = f.get("colour") or COLOURS[i % len(COLOURS)]
         ang = math.radians(ctx.num(f["angle"], "deg") if isinstance(f["angle"], str) else f["angle"])
-        length = 40 + 105 * (s / biggest) if "size" in f else 80
+        length = 40 + spec.get("reach", 105) * (s / biggest) if "size" in f else 80
         ux, uy = math.cos(ang), -math.sin(ang)
         # start at the box edge in that direction
         edge = min(bw / 2 / max(abs(ux), 1e-6), bh / 2 / max(abs(uy), 1e-6))
@@ -326,8 +341,341 @@ def pendulum(spec, ctx):
     return card(parts, ctx.label(spec.get("title")))
 
 
+def slab(spec, ctx):
+    L, R, T, B = 250, 390, 60, H - 50
+    parts = [f'<rect x="0" y="40" width="{L}" height="{B - 40}" fill="#fee2e2"/>',
+             f'<rect x="{R}" y="40" width="{W - R}" height="{B - 40}" fill="#dbeafe"/>',
+             f'<rect x="{L}" y="40" width="{R - L}" height="{B - 40}" fill="#e5e7eb" stroke="{INK}" stroke-width="2"/>',
+             text(L / 2, 80, ctx.label(spec["hot"]), 16, colour=COLOURS[1], weight="bold"),
+             text((R + W) / 2, 80, ctx.label(spec["cold"]), 16, colour=COLOURS[0], weight="bold"),
+             text((L + R) / 2, 80, ctx.label(spec.get("material", "")), 14, colour=INK)]
+    for k in range(3):
+        y = 150 + 50 * k
+        parts.append(arrow(L - 120, y, R + 120, y, COLOURS[3], 5))
+    parts.append(text((L + R) / 2, 292, ctx.label(spec.get("flow", "")), 15, colour=COLOURS[3], weight="bold"))
+    parts.append(arrow((L + R) / 2, B - 8, L, B - 8, MUTED, 2))
+    parts.append(arrow((L + R) / 2, B - 8, R, B - 8, MUTED, 2))
+    parts.append(text((L + R) / 2, B + 22, ctx.label(spec.get("thickness", "")), 14, colour=MUTED))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def resistor(x1, y1, x2, y2, label, colour=INK, side=-1):
+    """A box resistor on a straight wire from (x1, y1) to (x2, y2), its label beside it."""
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    horizontal = abs(y2 - y1) < 1
+    w, h = (64, 22) if horizontal else (22, 64)
+    parts = [line(x1, y1, x2, y2, INK, 2),
+             f'<rect x="{mx - w / 2:.1f}" y="{my - h / 2:.1f}" width="{w}" height="{h}" fill="#ffffff" stroke="{colour}" stroke-width="2.5"/>']
+    if horizontal:
+        parts.append(text(mx, my + (side * 24 if side < 0 else 36), label, 14, colour=colour, weight="bold"))
+    else:
+        parts.append(text(mx + 22, my + 5, label, 14, "start", colour, "bold"))
+    return "".join(parts)
+
+
+def circuit(spec, ctx):
+    layout = spec.get("layout", "series")
+    loads = spec.get("parts", [])
+    L, R, T, B = 110, W - 90, 80, H - 70
+    parts = []
+    # the battery, on the left side: a long line (+) over a short one (−)
+    by = (T + B) / 2
+    parts.append(line(L, T, L, by - 12, INK, 2))
+    parts.append(line(L, by + 12, L, B, INK, 2))
+    parts.append(line(L - 22, by - 12, L + 22, by - 12, INK, 3))
+    parts.append(line(L - 11, by + 12, L + 11, by + 12, INK, 5))
+    parts.append(text(L - 30, by - 8, "+", 18, "end", INK, "bold"))
+    parts.append(text(L - 30, by + 32, "−", 18, "end", INK, "bold"))
+    parts.append(text(L + 30, by + 5, ctx.label(spec.get("battery", "")), 14, "start", COLOURS[1], "bold"))
+    if layout == "parallel" and loads:
+        # rails along the top and bottom; one branch per load, standing between them
+        parts.append(line(L, T, R, T, INK, 2))
+        parts.append(line(L, B, R, B, INK, 2))
+        n = len(loads)
+        xs = [L + 200 + (R - L - 200) * (k / max(n - 1, 1)) for k in range(n)] if n > 1 else [R]   # the last branch closes the loop
+        for k, (x, load) in enumerate(zip(xs, loads)):
+            parts.append(resistor(x, T, x, B, ctx.label(load["label"]), COLOURS[k % len(COLOURS)]))
+            if load.get("current"):
+                parts.append(arrow(x - 16, T + 30, x - 16, T + 70, COLOURS[2], 2))
+                parts.append(text(x - 22, T + 56, ctx.label(load["current"]), 13, "end", COLOURS[2]))
+    else:
+        parts.append(line(L, B, R, B, INK, 2))
+        parts.append(line(R, T, R, B, INK, 2) if len(loads) != 3 else "")
+        n = max(len(loads), 1)
+        if len(loads) == 3:   # two along the top, one down the right side
+            parts.append(resistor(L, T, (L + R) / 2, T, ctx.label(loads[0]["label"]), COLOURS[0]))
+            parts.append(resistor((L + R) / 2, T, R, T, ctx.label(loads[1]["label"]), COLOURS[1]))
+            parts.append(resistor(R, T, R, B, ctx.label(loads[2]["label"]), COLOURS[2]))
+        else:
+            edges = [L + (R - L) * k / n for k in range(n + 1)]
+            for k, load in enumerate(loads):
+                parts.append(resistor(edges[k], T, edges[k + 1], T, ctx.label(load["label"]), COLOURS[k % len(COLOURS)]))
+    if spec.get("current"):
+        # conventional current leaves the + end (top) and comes back along the bottom wire to the − end
+        parts.append(arrow(L + 140, B, L + 40, B, COLOURS[2], 3))
+        parts.append(text(L + 90, B + 26, ctx.label(spec["current"]), 14, colour=COLOURS[2], weight="bold"))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def wire(spec, ctx):
+    cx, cy = W / 2 - 60, H / 2 + 10
+    parts = []
+    for k, r in enumerate((50, 95, 140)):
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{COLOURS[0]}" stroke-width="2" stroke-opacity="{1 - 0.25 * k:.2f}"/>')
+        # an arrowhead on each ring, at the top: anticlockwise for a current coming out of the page
+        parts.append(f'<polygon points="{cx - 8},{cy - r} {cx + 6},{cy - r - 7} {cx + 6},{cy - r + 7}" fill="{COLOURS[0]}"/>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="16" fill="#fde68a" stroke="{INK}" stroke-width="2"/>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{INK}"/>')
+    parts.append(text(cx, cy + 40, ctx.label(spec.get("current", "")), 14, colour=INK, weight="bold"))
+    # a compass needle on the right of the wire, lying along the ring (pointing up the page)
+    nx, ny = cx + 95, cy
+    parts.append(f'<polygon points="{nx},{ny - 26} {nx - 7},{ny} {nx + 7},{ny}" fill="{COLOURS[1]}"/>')
+    parts.append(f'<polygon points="{nx},{ny + 26} {nx - 7},{ny} {nx + 7},{ny}" fill="{MUTED}"/>')
+    parts.append(text(nx + 14, ny - 12, "N", 13, "start", COLOURS[1], "bold"))
+    for k, lab in enumerate(spec.get("labels", [])):
+        parts.append(text(cx + 170, 90 + 26 * k, ctx.label(lab), 14, "start", COLOURS[0] if k == 0 else INK))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def coil(spec, ctx):
+    parts = []
+    cx, cy = 400, H / 2 - 20
+    for k in range(7):
+        x = cx - 75 + 25 * k
+        parts.append(f'<ellipse cx="{x}" cy="{cy}" rx="12" ry="55" fill="none" stroke="{COLOURS[3]}" stroke-width="3"/>')
+    # leads down to a meter
+    parts.append(line(cx - 75, cy + 55, cx - 75, cy + 130, INK, 2))
+    parts.append(line(cx + 75, cy + 55, cx + 75, cy + 130, INK, 2))
+    parts.append(line(cx - 75, cy + 130, cx - 30, cy + 130, INK, 2))
+    parts.append(line(cx + 30, cy + 130, cx + 75, cy + 130, INK, 2))
+    parts.append(f'<circle cx="{cx}" cy="{cy + 130}" r="30" fill="#ffffff" stroke="{INK}" stroke-width="2"/>')
+    parts.append(arrow(cx, cy + 148, cx + 14, cy + 112, COLOURS[1], 2))
+    parts.append(text(cx, cy + 182, ctx.label(spec.get("meter", "meter")), 14, colour=INK))
+    # the magnet, moving toward the coil
+    mx, my = 120, cy
+    parts.append(f'<rect x="{mx}" y="{my - 18}" width="70" height="36" fill="{COLOURS[1]}"/>')
+    parts.append(f'<rect x="{mx + 70}" y="{my - 18}" width="70" height="36" fill="{COLOURS[0]}"/>')
+    parts.append(text(mx + 35, my + 6, "S", 16, colour="#ffffff", weight="bold"))
+    parts.append(text(mx + 105, my + 6, "N", 16, colour="#ffffff", weight="bold"))
+    parts.append(arrow(mx + 30, my - 40, mx + 130, my - 40, INK, 3))
+    parts.append(text(mx + 80, my - 52, ctx.label(spec.get("motion", "pushed in")), 14, colour=INK, weight="bold"))
+    for k, lab in enumerate(spec.get("labels", [])):
+        parts.append(text(W - 24, 60 + 24 * k, ctx.label(lab), 14, "end", INK))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def rays(spec, ctx):
+    cx, cy = W / 2, (H - 80 if spec.get("mirror") else H / 2 + 20)
+    parts = [f'<rect x="20" y="{cy}" width="{W - 40}" height="{H - cy - 20}" fill="{spec.get("lowerColour", "#dbeafe")}"/>']
+    if spec.get("mirror"):
+        parts = [line(40, cy, W - 40, cy, INK, 4)] + [line(60 + 30 * k, cy, 46 + 30 * k, cy + 14, MUTED, 1.5) for k in range(18)]
+    else:
+        parts.append(line(20, cy, W - 20, cy, INK, 2))
+    parts.append(line(cx, cy - 150, cx, cy + 150 if not spec.get("mirror") else cy, MUTED, 1.5, "6 5"))
+    parts.append(text(cx + 6, cy - 156, "normal", 13, "start", MUTED))
+    parts.append(text(34, cy - 12, ctx.label(spec.get("top", "")), 15, "start", INK, "bold"))
+    if not spec.get("mirror"):
+        parts.append(text(34, cy + 28, ctx.label(spec.get("bottom", "")), 15, "start", INK, "bold"))
+    a = math.radians(ctx.num(spec["incident"], "deg"))
+    L = 170
+    sx, sy = cx - L * math.sin(a), cy - L * math.cos(a)
+    parts.append(arrow(sx, sy, cx, cy, COLOURS[3], 4))
+    parts.append(f'<path d="M {cx} {cy - 60} A 60 60 0 0 0 {cx - 60 * math.sin(a):.1f} {cy - 60 * math.cos(a):.1f}" fill="none" stroke="{COLOURS[3]}" stroke-width="1.5"/>')
+    parts.append(text(cx - 100 * math.sin(a / 2), cy - 100 * math.cos(a / 2) + 5, ctx.label(spec.get("incidentLabel", "")), 14, "middle", COLOURS[3], "bold"))
+    if spec.get("reflected", spec.get("mirror")):
+        rx, ry = cx + L * math.sin(a), cy - L * math.cos(a)
+        parts.append(arrow(cx, cy, rx, ry, COLOURS[4], 3 if not spec.get("mirror") else 4))
+        if spec.get("reflectedLabel"):
+            parts.append(f'<path d="M {cx} {cy - 60} A 60 60 0 0 1 {cx + 60 * math.sin(a):.1f} {cy - 60 * math.cos(a):.1f}" fill="none" stroke="{COLOURS[4]}" stroke-width="1.5"/>')
+            parts.append(text(cx + 100 * math.sin(a / 2), cy - 100 * math.cos(a / 2) + 5, ctx.label(spec["reflectedLabel"]), 14, "middle", COLOURS[4], "bold"))
+    if spec.get("refracted") is not None:
+        b = math.radians(ctx.num(spec["refracted"], "deg"))
+        ex, ey = cx + L * math.sin(b), cy + L * math.cos(b)
+        parts.append(arrow(cx, cy, ex, ey, COLOURS[3], 4))
+        parts.append(f'<path d="M {cx} {cy + 60} A 60 60 0 0 0 {cx + 60 * math.sin(b):.1f} {cy + 60 * math.cos(b):.1f}" fill="none" stroke="{COLOURS[3]}" stroke-width="1.5"/>')
+        parts.append(text(cx + 100 * math.sin(b / 2), cy + 100 * math.cos(b / 2) + 5, ctx.label(spec.get("refractedLabel", "")), 14, "middle", COLOURS[3], "bold"))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def lens(spec, ctx):
+    f = ctx.num(spec["f"], "cm")
+    do = ctx.num(spec["object"], "cm")
+    di = ctx.num(spec["image"], "cm")
+    ho = 1.0
+    hi = -ho * di / do
+    reach = max(do, abs(di), 2 * f) * 1.08
+    cx, cy = W / 2, H / 2 + 10
+    scale = (W / 2 - 40) / reach
+    hs = 90 / max(1.0, abs(hi))      # the taller arrow fits in 90 pixels
+    X = lambda d: cx + d * scale
+    Y = lambda h: cy - h * hs
+    parts = [line(20, cy, W - 20, cy, MUTED, 1.5)]
+    parts.append(f'<ellipse cx="{cx}" cy="{cy}" rx="12" ry="130" fill="#dbeafe" stroke="{COLOURS[0]}" stroke-width="2"/>')
+    for d in (-f, f):
+        parts.append(f'<circle cx="{X(d):.1f}" cy="{cy}" r="4" fill="{INK}"/>')
+        parts.append(text(X(d), cy + 22, "F", 14, colour=INK, weight="bold"))
+    ox = X(-do)
+    parts.append(arrow(ox, cy, ox, Y(ho), COLOURS[2], 4))
+    parts.append(text(ox, Y(ho) - 10, ctx.label(spec.get("objectLabel", "object")), 14, colour=COLOURS[2], weight="bold"))
+    ix = X(di)
+    # ray 1: parallel to the axis, then through the far focus
+    parts.append(line(ox, Y(ho), cx, Y(ho), COLOURS[3], 2))
+    parts.append(line(cx, Y(ho), ix, Y(hi), COLOURS[3], 2))
+    # ray 2: straight through the centre
+    parts.append(line(ox, Y(ho), ix, Y(hi), COLOURS[4], 2))
+    parts.append(arrow(ix, cy, ix, Y(hi), COLOURS[1], 4))
+    parts.append(text(ix, Y(hi) + (22 if hi < 0 else -10), ctx.label(spec.get("imageLabel", "image")), 14, colour=COLOURS[1], weight="bold"))
+    if spec.get("distances"):
+        parts.append(text((ox + cx) / 2, cy - 8, ctx.label(spec["distances"][0]), 13, colour=MUTED))
+        parts.append(text((ix + cx) / 2, cy - 8, ctx.label(spec["distances"][1]), 13, colour=MUTED))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def spectrum(spec, ctx):
+    lo, hi = spec.get("from", -13), spec.get("to", 3)       # powers of ten of the wavelength in metres
+    L, R, T, B = 40, W - 40, 110, 190
+    X = lambda e: L + (e - lo) / (hi - lo) * (R - L)
+    parts = []
+    for k, band in enumerate(spec["bands"]):
+        a, b = band["from"], band["to"]
+        colour = band.get("colour") or COLOURS[k % len(COLOURS)]
+        parts.append(f'<rect x="{X(a):.1f}" y="{T}" width="{X(b) - X(a):.1f}" height="{B - T}" fill="{colour}" fill-opacity="0.25" stroke="{colour}"/>')
+        mid = (X(a) + X(b)) / 2
+        y = T - 12 if k % 2 == 0 else B + 22
+        parts.append(text(mid, y, ctx.label(band["label"]), 13, colour=INK, weight="bold"))
+    for e in range(int(math.ceil(lo)), int(math.floor(hi)) + 1, spec.get("every", 2)):
+        parts.append(line(X(e), B, X(e), B + 6, INK, 1.5))
+        parts.append(text(X(e), B + 50, "1 m" if e == 0 else f"10{str(e).translate(qty.SUP)} m", 12, colour=MUTED))
+    parts.append(text(W / 2, H - 30, ctx.label(spec.get("axis", "wavelength: each mark is a hundred times longer than the one to its left")), 13, colour=MUTED))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def levels(spec, ctx):
+    L, R, T, B = 140, W - 180, 50, H - 40
+    es = [ctx.num(l["energy"], "eV") for l in spec["levels"]]
+    lo, hi = min(es), max(max(es), 0)
+    Y = lambda e: B - (e - lo) / (hi - lo) * (B - T)
+    parts = []
+    for l, e in zip(spec["levels"], es):
+        parts.append(line(L, Y(e), R, Y(e), INK, 3))
+        parts.append(text(L - 10, Y(e) + 5, ctx.label(l["label"]), 14, "end", INK, "bold"))
+        parts.append(text(R + 10, Y(e) + 5, ctx.label(l.get("value", "")), 14, "start", MUTED))
+    for k, j in enumerate(spec.get("jumps", [])):
+        e1, e2 = ctx.num(j["from"], "eV"), ctx.num(j["to"], "eV")
+        x = L + 70 + 90 * k
+        colour = j.get("colour") or COLOURS[k % len(COLOURS)]
+        parts.append(arrow(x, Y(e1), x, Y(e2), colour, 3))
+        parts.append(text(x + 8, (Y(e1) + Y(e2)) / 2, ctx.label(j.get("label", "")), 13, "start", colour, "bold"))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def lightclock(spec, ctx):
+    """Einstein's light clock: light bouncing between two mirrors, at rest and moving sideways at `beta` (v/c).
+    Seen moving, the light takes the long slanted path, so each tick takes longer."""
+    beta = ctx.num(spec["beta"], "")
+    top, side = 70, 150
+    bot = top + side
+    parts = []
+
+    def mirrors(x, colour, width=5):
+        return [line(x - 38, top, x + 38, top, colour, width), line(x - 38, bot, x + 38, bot, colour, width)]
+
+    xr = 120
+    parts += mirrors(xr, INK)
+    parts.append(arrow(xr - 9, bot - 4, xr - 9, top + 4, COLOURS[0], 3))
+    parts.append(arrow(xr + 9, top + 4, xr + 9, bot - 4, COLOURS[0], 3))
+    parts.append(text(xr - 50, (top + bot) / 2 + 5, ctx.label(spec.get("height", "L")), 15, "end", INK, "bold"))
+    parts.append(text(xr, bot + 40, ctx.label(spec.get("restLabel", "at rest")), 14))
+    half = side * beta / math.sqrt(1 - beta ** 2)
+    x0 = 330
+    x1, x2 = x0 + half, x0 + 2 * half
+    parts += mirrors(x0, "#cbd5e1", 4) + mirrors(x2, "#cbd5e1", 4) + mirrors(x1, INK)
+    parts.append(arrow(x0, bot - 2, x1, top + 2, COLOURS[0], 3))
+    parts.append(arrow(x1, top + 2, x2, bot - 2, COLOURS[0], 3))
+    parts.append(line(x1, top, x1, bot, MUTED, 1.5, "5 4"))
+    parts.append(line(x0, bot + 14, x1, bot + 14, MUTED, 1.5))
+    parts.append(text((x0 + x1) / 2, bot + 32, ctx.label(spec.get("across", "vt/2")), 14, colour=MUTED, weight="bold"))
+    parts.append(text(x1 + 8, (top + bot) / 2 + 30, ctx.label(spec.get("height", "L")), 15, "start", INK, "bold"))
+    parts.append(text((x0 + x1) / 2 - 12, (top + bot) / 2 - 8, ctx.label(spec.get("slant", "ct/2")), 15, "end", COLOURS[0], "bold"))
+    parts.append(arrow(x0 - 10, bot + 62, x0 + 70, bot + 62, INK, 3))
+    parts.append(text(x0 + 80, bot + 67, ctx.label(spec.get("speed", "v")), 15, "start", INK, "bold"))
+    parts.append(text((x0 + x2) / 2, bot + 96, ctx.label(spec.get("movingLabel", "the same clock, moving")), 14))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def orbitwave(spec, ctx):
+    """A wave wrapped round an orbit, in two panels: a whole number of wavelengths joins up with itself, a
+    number that isn't whole doesn't. `fits` and `misfit` are the numbers of wavelengths round the circle."""
+    parts = []
+    for k, (n, label) in enumerate(((spec.get("fits", 4), spec.get("fitLabel", "fits")),
+                                     (spec.get("misfit", 4.5), spec.get("misfitLabel", "doesn't fit")))):
+        cx, cy, r, amp = 170 + 300 * k, 185, 95, 18
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{GRID}" stroke-width="2" stroke-dasharray="5 5"/>')
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="7" fill="{COLOURS[1]}"/>')
+        steps = 240
+        pts = []
+        for i in range(steps + 1):
+            th = 2 * math.pi * i / steps
+            rr = r + amp * math.sin(n * th)
+            pts.append(f"{cx + rr * math.cos(th):.1f},{cy - rr * math.sin(th):.1f}")
+        colour = COLOURS[0] if float(n).is_integer() else COLOURS[3]
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{colour}" stroke-width="3"/>')
+        parts.append(text(cx, cy + r + 52, ctx.label(label), 14, colour=INK, weight="bold"))
+    return card(parts, ctx.label(spec.get("title")))
+
+
+def chain(spec, ctx):
+    """A chain reaction, left to right: a neutron splits a heavy nucleus into two fragments and spare neutrons,
+    and each spare neutron splits another nucleus. `generations` columns (default 3), two neutrons a split;
+    `counts` labels each column; `nucleusLabel`, `fragmentLabel`, `neutronLabel` make the key."""
+    gens = int(spec.get("generations", 3))
+    nucleus, fragment, neutron = "#93c5fd", "#fdba74", INK
+    top, bottom = 62, 318
+    xs = [110 + k * (420 / max(gens - 1, 1)) for k in range(gens)]
+    parts = []
+    # key
+    key = [(nucleus, 14, ctx.label(spec.get("nucleusLabel", "heavy nucleus"))),
+           (fragment, 8, ctx.label(spec.get("fragmentLabel", "fragments"))),
+           (neutron, 4, ctx.label(spec.get("neutronLabel", "neutron")))]
+    kx = 70
+    for colour, r, label in key:
+        parts.append(f'<circle cx="{kx}" cy="28" r="{r}" fill="{colour}" stroke="{INK}" stroke-width="1"/>')
+        parts.append(text(kx + r + 8, 33, label, 14, "start"))
+        kx += r + 22 + 8 * len(label)
+    columns = []
+    for k in range(gens):
+        n = 2 ** k
+        gap = (bottom - top) / n
+        columns.append([top + gap * (i + 0.5) for i in range(n)])
+    # the first neutron
+    parts.append(f'<circle cx="34" cy="{columns[0][0]:.1f}" r="4" fill="{neutron}"/>')
+    parts.append(arrow(40, columns[0][0], xs[0] - 24, columns[0][0], neutron, 2))
+    for k, ys in enumerate(columns):
+        x = xs[k]
+        for i, y in enumerate(ys):
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="20" fill="{nucleus}" stroke="{INK}" stroke-width="1.5"/>')
+            for dy in (-13, 13):
+                parts.append(f'<circle cx="{x + 34:.1f}" cy="{y + dy:.1f}" r="10" fill="{fragment}" stroke="{INK}" stroke-width="1"/>')
+            # two spare neutrons from each split, to the next column or off the edge
+            if k + 1 < gens:
+                for j in (0, 1):
+                    ty = columns[k + 1][2 * i + j]
+                    parts.append(f'<circle cx="{x + 52:.1f}" cy="{y + (j * 2 - 1) * 4:.1f}" r="4" fill="{neutron}"/>')
+                    parts.append(arrow(x + 56, y + (j * 2 - 1) * 4, xs[k + 1] - 24, ty, neutron, 2))
+            else:
+                for j in (0, 1):
+                    parts.append(f'<circle cx="{x + 52:.1f}" cy="{y + (j * 2 - 1) * 4:.1f}" r="4" fill="{neutron}"/>')
+                    parts.append(arrow(x + 56, y + (j * 2 - 1) * 4, x + 88, y + (j * 2 - 1) * 12, neutron, 2))
+        counts = spec.get("counts", [])
+        if k < len(counts):
+            parts.append(text(x + 17, H - 22, ctx.label(counts[k]), 14, weight="bold"))
+    return card(parts, ctx.label(spec.get("title")))
+
+
 KINDS = {"plot": plot, "fbd": fbd, "vectors": vectors, "lever": lever, "circle": circle, "tank": tank,
-         "pendulum": pendulum}
+         "pendulum": pendulum, "slab": slab, "circuit": circuit, "wire": wire, "coil": coil, "rays": rays,
+         "lens": lens, "spectrum": spectrum, "levels": levels, "lightclock": lightclock, "orbitwave": orbitwave,
+         "chain": chain}
 
 
 def draw(spec, calc, where):

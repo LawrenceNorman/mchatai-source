@@ -53,6 +53,12 @@ WORDS = ("zero one two three four five six seven eight nine ten eleven twelve th
 NUMBERS = [""] + [str(n) for n in range(1, 41)]
 PARTS = [""] + WORDS[1:] + [f"twenty-{w}" for w in WORDS[1:10]]
 LETTERS = "ABCD"
+TENS = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def number_words(n):
+    """Unit numbers run to 39 across the three books."""
+    return WORDS[n] if n <= 20 else TENS[n // 10] + (f"-{WORDS[n % 10]}" if n % 10 else "")
 
 # ── units ────────────────────────────────────────────────────────────────────
 # printed symbol → (singular, plural). Singular only after a bare "1".
@@ -95,6 +101,65 @@ UNIT_WORDS = {
     "J": ("joule", "joules"),
     "W": ("watt", "watts"),
     "L": ("litre", "litres"),
+    # Books 2 and 3
+    "W/(m²·K⁴)": ("watt per square metre per kelvin to the fourth", "watts per square metre per kelvin to the fourth"),
+    "N·m²/C²": ("newton metre squared per coulomb squared", "newton metres squared per coulomb squared"),
+    "J/(kg·K)": ("joule per kilogram per kelvin", "joules per kilogram per kelvin"),
+    "W/(m·K)": ("watt per metre per kelvin", "watts per metre per kelvin"),
+    "1/(kWh)": ("per kilowatt-hour", "per kilowatt-hour"),
+    "μs a day": ("microsecond a day", "microseconds a day"),
+    "ns a day": ("nanosecond a day", "nanoseconds a day"),
+    "kW/m²": ("kilowatt per square metre", "kilowatts per square metre"),
+    "MJ/kg": ("megajoule per kilogram", "megajoules per kilogram"),
+    "kJ/kg": ("kilojoule per kilogram", "kilojoules per kilogram"),
+    "W/m²": ("watt per square metre", "watts per square metre"),
+    "N/A²": ("newton per amp squared", "newtons per amp squared"),
+    "eV·nm": ("electronvolt nanometre", "electronvolt nanometres"),
+    "J/kg": ("joule per kilogram", "joules per kilogram"),
+    "kg/s": ("kilogram a second", "kilograms a second"),
+    "T·m²": ("tesla square metre", "tesla square metres"),
+    "J/K": ("joule per kelvin", "joules per kelvin"),
+    "1/K": ("per kelvin", "per kelvin"),
+    "J·s": ("joule second", "joule seconds"),
+    "Ω·m": ("ohm metre", "ohm metres"),
+    "A·h": ("amp-hour", "amp-hours"),
+    "GBq": ("gigabecquerel", "gigabecquerels"),
+    "MBq": ("megabecquerel", "megabecquerels"),
+    "MeV": ("million electronvolts", "million electronvolts"),
+    "GHz": ("gigahertz", "gigahertz"),
+    "MHz": ("megahertz", "megahertz"),
+    "THz": ("terahertz", "terahertz"),
+    "kWh": ("kilowatt-hour", "kilowatt-hours"),
+    "mAh": ("milliamp-hour", "milliamp-hours"),
+    "mm²": ("square millimetre", "square millimetres"),
+    "°C": ("degree Celsius", "degrees Celsius"),
+    "Bq": ("becquerel", "becquerels"),
+    "GW": ("gigawatt", "gigawatts"),
+    "MW": ("megawatt", "megawatts"),
+    "kW": ("kilowatt", "kilowatts"),
+    "mW": ("milliwatt", "milliwatts"),
+    "Wh": ("watt-hour", "watt-hours"),
+    "kV": ("kilovolt", "kilovolts"),
+    "mV": ("millivolt", "millivolts"),
+    "mA": ("milliamp", "milliamps"),
+    "mL": ("millilitre", "millilitres"),
+    "mg": ("milligram", "milligrams"),
+    "ms": ("millisecond", "milliseconds"),
+    "μs": ("microsecond", "microseconds"),
+    "ns": ("nanosecond", "nanoseconds"),
+    "nm": ("nanometre", "nanometres"),
+    "fm": ("femtometre", "femtometres"),
+    "nC": ("nanocoulomb", "nanocoulombs"),
+    "μC": ("microcoulomb", "microcoulombs"),
+    "μT": ("microtesla", "microtesla"),
+    "eV": ("electronvolt", "electronvolts"),
+    "Ω": ("ohm", "ohms"),
+    "V": ("volt", "volts"),
+    "A": ("amp", "amps"),
+    "C": ("coulomb", "coulombs"),
+    "K": ("kelvin", "kelvin"),
+    "T": ("tesla", "tesla"),
+    "u": ("atomic mass unit", "atomic mass units"),
 }
 UNIT_ALT = "|".join(re.escape(u) for u in sorted(UNIT_WORDS, key=len, reverse=True))
 SUPER = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
@@ -105,12 +170,22 @@ QUANTITY = re.compile(rf"(?<![\w.])({NUM})(?:\s?×\s?10([⁻⁰¹²³⁴⁵⁶�
 DEGREES = re.compile(rf"({NUM})°")
 
 
+def ordinal_words(n):
+    """1 → first, 21 → twenty-first, 34 → thirty-fourth (powers of ten run past forty in Book 3)."""
+    if n in ORDINAL:
+        return ORDINAL[n]
+    if n < 20:
+        return {14: "fourteenth", 15: "fifteenth", 16: "sixteenth", 17: "seventeenth", 18: "eighteenth",
+                19: "nineteenth"}[n]
+    tens, ones = divmod(n, 10)
+    if not ones:
+        return TENS[tens][:-1] + "ieth"
+    return f"{TENS[tens]}-{ORDINAL[ones]}"
+
+
 def power_of_ten(sup):
     n = int(sup.translate(SUPER))
-    word = ORDINAL.get(abs(n), f"{abs(n)}th")
-    if n == 24 or n == 22:
-        word = {24: "twenty-fourth", 22: "twenty-second"}[n]
-    return f"ten to the {'minus ' if n < 0 else ''}{word}"
+    return f"ten to the {'minus ' if n < 0 else ''}{ordinal_words(abs(n))}"
 
 
 def quantity(m):
@@ -149,13 +224,15 @@ MULTI = [  # longest first: whole symbols said as one thing
 ]
 CHAR = {
     "μ": "mu ", "θ": "theta ", "ρ": "rho ", "λ": "lambda ", "τ": "tau ", "π": "pi ", "ω": "omega ",
+    "σ": "sigma ", "γ": "gamma ", "β": "beta ", "φ": "phi ", "Φ": "phi ", "⁴": " to the fourth ", "ⁿ": " to the n ",
+    "ₑ": " e ", "ₚ": " p ", "ᵢ": " i ", "ₒ": " o ", "ᵣ": " r ", "₃": " three ", "₄": " four ", "₅": " five ", "₆": " six ",
     "Σ": "the sum of ", "Δ": "delta ", "½": "half ",
     "ₙ": " n ", "ₛ": " s ", "ₖ": " k ", "ₓ": " x ", "₀": " nought ", "₁": " one ", "₂": " two ",
     "²": " squared ", "³": " cubed ", "⁻¹": " to the minus one ",
     "=": " equals ", "×": " times ", "÷": " divided by ", "/": " over ", "+": " plus ", "−": " minus ",
     "·": " ", "(": " ", ")": " ", "≈": " is about ",
 }
-SYMBOLIC = re.compile(r"[μθΣΔρλτπω√∛=×÷²³⁻ₙₛₖₓ₀₁₂½·]|\^|[\w)]/[\w(]|[A-Za-z]\(")
+SYMBOLIC = re.compile(r"[μθΣΔρλτπωσγβφΦ√∛=×÷²³⁴ⁿ⁻ₙₛₖₓ₀₁₂₃₄₅₆ₑₚᵢₒᵣ½·]|\^|[\w)]/[\w(]|[A-Za-z]\(")
 OPERATORS = ("=", "×", "÷", "+", "−", "/")
 DICT = set(w.strip().lower() for w in open("/usr/share/dict/words")) if pathlib.Path("/usr/share/dict/words").exists() else set()
 ENGLISH = set("""a an at by in is it of on or so to up as be if we us me do go no the and for are but not you all
@@ -459,7 +536,13 @@ def unit_paragraphs(course, unit, missing):
 
     out.append(["Today."])
     out += [L(t) for t in unit["today"]]
-    out.append(["Read around this, in A Pivotal History of Physics."])
+    if unit["readAround"]:
+        out.append(["Read around this, in A Pivotal History of Physics."])
+    elif unit.get("noHistory"):
+        out.append(["Read around this."] + L(unit["noHistory"]))
+        for a in unit.get("articles", []):
+            if a.get("about"):
+                out.append([f"On Wikipedia, {plain(a['title'])}."] + L(a["about"]))
     for r in unit["readAround"]:
         v = build.volume_of(course, r["volume"])
         out.append([f"{v['title']}, chapter {WORDS[r['position']] if r['position'] <= 20 else r['position']}: "
@@ -477,8 +560,12 @@ SAY = [
     [r"\b[Aa](?= equals\b)", "ay"],          # the symbol a, not the article
     [r"\bA,", "Ay,"],
     [r"\bA440\b", "A four forty"],
+    [r"Ω \(the Greek capital omega\)", "written with the Greek capital omega"],
+    [r"Ω", "ohms"],
+    [r"°C\b", "degrees Celsius"],
+    [r"\b(gamma|beta|phi|sigma|lambda|mu|tau|rho|theta|omega|pi|delta), \1\b,?", r"\1"],   # "the Greek letter γ, gamma"
 ]
-LEFT = re.compile(r"[μθΣΔρλτπω√∛=×÷²³⁰¹⁴⁵⁶⁷⁸⁹⁻ₙₛₖₓ₀₁₂½·°/^_{}\[\]]")
+LEFT = re.compile(r"[μθΣΔρλτπωσγβφΦΩ√∛=×÷²³⁰¹⁴⁵⁶⁷⁸⁹ⁿ⁻ₙₛₖₓ₀₁₂₃₄₅₆ₑₚᵢₒᵣ½·°/^_{}\[\]]")
 
 
 def voiced(text):
@@ -493,7 +580,7 @@ def voiced(text):
 def config(course, out, src, chapters):
     return {
         "id": out.name, "title": {"en": course["title"], "es": course["title"]},
-        "subtitle": "Book 1: Mechanics. The listening edition", "author": "Seven Hills Studio",
+        "subtitle": f"Book {course['book']}: {course['subtitle']}. The listening edition", "author": "Seven Hills Studio",
         "languages": ["en"], "pattern": ["en"],
         "rights": {"audioCopyright": "2026 Seven Hills Studio", "status": "original-work",
                    "source": f"mchatai-source/learning/courses/{course['id']}", "sourceCopyright": "2026 Seven Hills Studio"},
@@ -508,11 +595,11 @@ def config(course, out, src, chapters):
                      "es": "Unit {n}. {title}.", "esPart": "Unit {n}, part {part}. {title}.",
                      "numbers": {"en": NUMBERS, "es": NUMBERS}, "parts": {"en": PARTS, "es": PARTS}},
         "credits": {"openingTitle": "Opening Credits", "closingTitle": "Closing Credits",
-                    "opening": {"en": f"{course['title']}. Book 1: Mechanics. The listening edition, narrated by a "
+                    "opening": {"en": f"{course['title']}. Book {course['book']}: {course['subtitle']}. The listening edition, narrated by a "
                                       "digital voice. It is written for the ear: each rule is said in words with its "
                                       "answer, and each drawing is described. The quizzes, the day cards and every "
                                       "line of the working are in the book in StoryMaker.", "es": ""},
-                    "closing": {"en": f"The End. This has been {course['title']}, Book 1: Mechanics, the listening "
+                    "closing": {"en": f"The End. This has been {course['title']}, Book {course['book']}: {course['subtitle']}, the listening "
                                       "edition, narrated by a digital voice. Produced by Seven Hills Studio with "
                                       "mChatAI. Production copyright 2026, Seven Hills Studio.", "es": ""}},
         "tts": {"model": "gpt-4o-mini-tts", "voice": "alloy", "envFile": "/dev/null", "instructions": {"en": "", "es": ""},
@@ -522,8 +609,8 @@ def config(course, out, src, chapters):
                   "paragraphGapSeconds": 0.8},
         "gapSeconds": 0.3, "sample": {"maxSeconds": 285}, "qa": {"transcribeModel": "local"},
         "cover": {"background": "#1d2b24", "backgroundLift": "#2f4a3c", "ink": "#eef3ee", "accent": "#e6b450",
-                  "ornament": "diamonds", "eyebrow": "LEARNING PHYSICS · BOOK 1", "title": ["Learning Physics"],
-                  "subtitle": "Mechanics: the listening edition",
+                  "ornament": "diamonds", "eyebrow": f"LEARNING PHYSICS · BOOK {course['book']}", "title": ["Learning Physics"],
+                  "subtitle": f"{course['subtitle']}: the listening edition",
                   "footer": ["EVERY NUMBER WORKED BY CODE", "NARRATED BY A DIGITAL VOICE"],
                   "fonts": {k: str(FONTS / f"LibreBaskerville-{v}.ttf")
                             for k, v in (("regular", "Regular"), ("bold", "Bold"), ("italic", "Italic"))}},
@@ -535,6 +622,7 @@ def config(course, out, src, chapters):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
+    ap.add_argument("--book", type=int, default=build.BOOK)
     ap.add_argument("--check", action="store_true", help="print the voice's text for flagged rows and fail on a symbol")
     args = ap.parse_args()
     out = pathlib.Path(args.out).expanduser().resolve()
@@ -547,7 +635,7 @@ def main():
         n = unit["order"]
         title = f"Unit {n}: {unit['title']}"
         chapters.append({"number": n, "start": len(rows) + 1, "en": title, "es": title,
-                         "spoken": {"en": f"Unit {WORDS[n]}. {unit['title']}."}})
+                         "spoken": {"en": f"Unit {number_words(n)}. {unit['title']}."}})
         for para in unit_paragraphs(course, unit, missing):
             for k, line in enumerate(para):
                 rows.append({"id": len(rows) + 1, "spanish": "", "english": line, "paragraphEnd": k == len(para) - 1})

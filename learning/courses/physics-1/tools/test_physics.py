@@ -3,13 +3,15 @@
 # requires-python = ">=3.10"
 # dependencies = ["pint==0.24.4", "simplemma==2.0.0", "pytest", "jsonschema"]
 # ///
-"""Tests for Learning Physics (physics-1): the units engine, the built files and the shared shapes.
+"""Tests for Learning Physics: the units engine, the built files and the shared shapes, for one book of the series.
 
-    uv run --script learning/courses/physics-1/tools/test_physics.py      # runs pytest on this file
+    uv run --script learning/courses/physics-1/tools/test_physics.py                  # Book 1
+    PHYSICS_BOOK=3 uv run --script learning/courses/physics-1/tools/test_physics.py   # Book 3
 
 No model is called. The blind reader is check.py --blind.
 """
 import json
+import pathlib
 import subprocess
 import sys
 
@@ -21,6 +23,8 @@ import qty
 COURSE = build.load_course()
 UNITS = [u for u in COURSE["units"] if u.get("status") == "written"]
 SCHEMAS = build.LEARNING / "schemas"
+BOOK = build.BOOK
+TOOLS = pathlib.Path(__file__).resolve().parent
 
 
 def calc_of(givens, calcs):
@@ -87,13 +91,21 @@ def test_no_doubled_brackets():
 # ── the course ───────────────────────────────────────────────────────────────
 
 def test_thirteen_units_are_written():
+    first = 13 * (BOOK - 1) + 1
     assert len(UNITS) == 13
-    assert [u["order"] for u in UNITS] == list(range(1, 14))
+    assert [u["order"] for u in UNITS] == list(range(first, first + 13))
 
 
 def test_course_file_matches_its_schema():
     jsonschema = pytest.importorskip("jsonschema")
-    jsonschema.validate(COURSE, json.loads((build.COURSE_DIR / "schema.json").read_text()))
+    jsonschema.validate(build.raw_course(build.COURSE_ID), json.loads((TOOLS.parent / "schema.json").read_text()))
+
+
+def test_the_schema_lists_every_figure_kind():
+    import figures
+    schema = json.loads((TOOLS.parent / "schema.json").read_text())
+    kinds = schema["properties"]["units"]["items"]["properties"]["figures"]["additionalProperties"]["properties"]["kind"]["enum"]
+    assert sorted(kinds) == sorted(figures.KINDS)
 
 
 def test_every_constant_has_a_source():
@@ -146,17 +158,18 @@ def test_guide_files_match_the_shared_shapes(name, schema):
 
 def test_every_guide_check_names_a_real_question():
     g = json.loads((build.GUIDE_DIR / "guide.json").read_text())
-    ids = set()
-    for u in UNITS:
-        quiz = json.loads((build.COURSE_DIR / "units" / u["id"] / "quiz.json").read_text())
-        ids |= {f"{quiz['id']}/{q['id']}" for q in quiz["questions"]}
+    ids = set()    # the guide spans the series, so its checks may name any book's questions
+    for course_id in build.SERIES:
+        for quiz_file in (build.LEARNING / "courses" / course_id / "units").glob("*/quiz.json"):
+            quiz = json.loads(quiz_file.read_text())
+            ids |= {f"{quiz['id']}/{q['id']}" for q in quiz["questions"]}
     for idea in g["ideas"]:
         assert idea["checks"], idea["id"]
         assert set(idea["checks"]) <= ids, idea["id"]
 
 
 def test_the_checks_find_nothing():
-    run = subprocess.run([sys.executable, str(build.COURSE_DIR / "tools" / "check.py")], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(TOOLS / "check.py"), "--book", str(BOOK)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-2000:]
     assert run.stdout.strip().endswith("0 problems")
 
@@ -178,11 +191,20 @@ import audiobook  # noqa: E402
     ("Fₙ = m(g + a)", "F n equals m times the sum of g and a"),
     ("v = Δx/Δt", "v equals delta x over delta t"),
     ("Set ρgh = p₀", "Set rho g h equals p nought"),
+    ("20 °C", "20 degrees Celsius"),
+    ("3.4 eV", "3.4 electronvolts"),
+    ("200 MeV", "200 million electronvolts"),
+    ("6.6 × 10⁻³⁵ N", "6.6 times ten to the minus thirty-fifth newtons"),
+    ("8.95 × 10³⁷ W", "8.95 times ten to the thirty-seventh watts"),
+    ("0.841 fm", "0.841 femtometres"),
+    ("E = mc²", "E equals m c squared"),
+    ("γ = 1/√(1 − β²)", "gamma equals 1 over the square root of 1 minus beta squared"),
 ])
 def test_the_ear_hears_words_not_symbols(page, ear):
     assert audiobook.listen(page) == ear
 
 
+@pytest.mark.skipif(BOOK != 1, reason="worked from Book 1's unit 7")
 def test_a_worked_line_is_its_rule_then_its_answer():
     unit = next(u for u in UNITS if u["id"].startswith("u07"))
     calc = build.unit_calc(COURSE, unit)
@@ -197,7 +219,7 @@ def test_a_worked_line_is_its_rule_then_its_answer():
 
 
 def test_the_listening_edition_leaves_the_voice_no_symbol(tmp_path):
-    run = subprocess.run([sys.executable, str(build.COURSE_DIR / "tools" / "audiobook.py"), str(tmp_path), "--check"],
+    run = subprocess.run([sys.executable, str(TOOLS / "audiobook.py"), str(tmp_path), "--check", "--book", str(BOOK)],
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-2000:]
 

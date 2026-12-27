@@ -3,7 +3,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["pint==0.24.4"]
 # ///
-"""Put Learning Physics, Book 1 into StoryMaker through the mChatAI+ DebugTunnel, and read it back.
+"""Put a Learning Physics book into StoryMaker through the mChatAI+ DebugTunnel, and read it back.
+Book 1 unless --book 2 or 3 (anywhere on the line).
 
     uv run storymaker.py push             # make the project (once) and add any unit not yet there
     uv run storymaker.py replace u07-…    # rewrite one unit's chapter after a fix
@@ -27,7 +28,7 @@ HOME = pathlib.Path.home()
 TUNNEL = HOME / "Library/Containers/com.sevenhillsstudio.mChatAImac/Data/Library/Application Support/mChatAI/DebugTunnel"
 HELPER = build.LEARNING.parent.parent / "mchatai_macOS/scripts/tunnel_helper.sh"
 OUT = pathlib.Path("/tmp/tunnel-out")
-STATE = build.COURSE_DIR / "tools/.cache/storymaker.json"
+STATE = build.HERE / ".cache" / ("storymaker.json" if build.BOOK == 1 else f"storymaker-{build.COURSE_ID}.json")
 SCHEME = "com.sevenhillsstudio.mchatai://product/{id}?applet=StoryMaker"
 
 
@@ -59,8 +60,15 @@ def send(verb, args, write=True, timeout=120):
     subprocess.run(["bash", "-c", 'source "$1" >/dev/null; tunnel_send "$2" "$(cat "$3")" "$4" >/dev/null',
                     "_", str(HELPER), rid, path, str(timeout)], check=False)
     pathlib.Path(path).unlink(missing_ok=True)
+    # A queued request can answer after tunnel_send stops waiting: read the app's own
+    # responses folder for up to ten more minutes, so a re-run never adds a chapter twice.
+    late = TUNNEL / "responses" / f"{rid}.json"
+    for _ in range(60):
+        if (OUT / f"{rid}.json").exists() or late.exists():
+            break
+        time.sleep(10)
     try:
-        resp = json.loads((OUT / f"{rid}.json").read_text())
+        resp = json.loads(((OUT / f"{rid}.json") if (OUT / f"{rid}.json").exists() else late).read_text())
     except (OSError, ValueError):
         raise SystemExit(f"{verb}: no response for {rid}")
     if resp.get("status") not in ("success", "ok", "completed") or resp.get("error"):
@@ -159,6 +167,8 @@ def open_link(project):
 
 
 if __name__ == "__main__":
+    argv = [a for i, a in enumerate(sys.argv) if not (a == "--book" or a.startswith("--book=") or (i and sys.argv[i - 1] == "--book"))]
+    sys.argv = argv
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "push":
         push()

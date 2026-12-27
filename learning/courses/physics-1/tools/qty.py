@@ -22,6 +22,7 @@ U = pint.UnitRegistry()
 Q = U.Quantity
 
 SUP = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+SUP_LETTERS = {"n": "ⁿ"}
 MINUS = "−"
 
 
@@ -29,10 +30,15 @@ def pretty_unit(unit):
     """'m/s^2' → 'm/s²', 'kg*m/s' → 'kg·m/s', 'deg' → '°'."""
     if not unit:
         return ""
-    whole = {"year": "years", "day": "days", "hour": "hours", "minute": "minutes", "1/min": "a minute"}
+    whole = {"year": "years", "day": "days", "hour": "hours", "minute": "minutes", "1/min": "a minute", "1/s": "a second",
+             "month": "months", "light_year": "light-years", "us/day": "μs a day", "ns/day": "ns a day"}
     if unit in whole:
         return whole[unit]
-    text = unit.replace("deg", "°").replace("*", "·").replace("year", "yr")
+    for long, short in (("kW*h", "kWh"), ("mA*h", "mAh"), ("W*h", "Wh")):
+        unit = unit.replace(long, short)
+    text = unit.replace("delta_deg", "deg").replace("deg", "°").replace("*", "·").replace("year", "yr")
+    text = text.replace("ohm", "Ω")
+    text = re.sub(r"(?<![A-Za-z])u(?=[A-Za-zΩ])", "μ", text)          # uT → μT, us → μs
     return re.sub(r"\^(-?\d+)", lambda m: m.group(1).translate(SUP), text)
 
 
@@ -41,6 +47,8 @@ def joined(number, unit):
     shown = pretty_unit(unit)
     if not shown:
         return number
+    if number == "1" and shown in ("years", "days", "hours", "minutes", "months", "light-years"):
+        shown = shown[:-1]          # 1 year, not 1 years
     return number + ("" if shown == "°" else " ") + shown
 
 
@@ -261,10 +269,23 @@ def render(node, env, mode):
             if _is_third(node.right):
                 inner = lt[1:-1] if _bracketed(lt) else lt
                 return f"∛({inner})", 5, False, False
+            # a half raised to a power reads (1/2)ⁿ, as the text writes it
+            base = "(1/2)" if _is_half(node.left) else None
             if isinstance(node.right, ast.Constant) and float(node.right.value).is_integer():
                 power = str(int(node.right.value)).translate(SUP)
-                return _wrap(lt, lp < 5 or lu) + power, 4, False, False
-            return f"{_wrap(lt, lp < 5)}^{_wrap(rt, rp < 5)}", 4, False, False
+                return (base or _wrap(lt, lp < 5 or lu)) + power, 4, False, False
+            if isinstance(node.right, ast.Name):
+                # a count used as a power: n as ⁿ, and its printed value as a superscript when it is whole (3.0 half-lives)
+                if mode == "sym" and rt in SUP_LETTERS:
+                    return (base or _wrap(lt, lp < 5)) + SUP_LETTERS[rt], 4, False, False
+                if mode == "num" and not ru:
+                    try:
+                        whole = float(rt.replace(",", ""))
+                    except ValueError:
+                        whole = None
+                    if whole is not None and whole.is_integer():
+                        return (base or _wrap(lt, lp < 5)) + str(int(whole)).translate(SUP), 4, False, False
+            return f"{base or _wrap(lt, lp < 5)}^{_wrap(rt, rp < 5)}", 4, False, False
         if op in (ast.Add, ast.Sub):
             sign = " + " if op is ast.Add else f" {MINUS} "
             return lt + sign + _wrap(rt, rp <= 1), 1, ld, lu or ru
@@ -340,7 +361,8 @@ class Calc:
                     weakest = min(measured, key=lambda v: v.sig)
                     self.problems.append(
                         f"{where}: keeps {sig} figures; {weakest.name} ({weakest.text}) has only {least}")
-                if sig < least - 1:
+                # `cancels`: a difference of two nearly equal numbers, which loses its leading figures honestly
+                if sig < least - 1 and not spec.get("cancels"):
                     self.problems.append(f"{where}: keeps {sig} figures where its data allow {least}: too rough")
             self.env[name] = value
             sym = value.sym
