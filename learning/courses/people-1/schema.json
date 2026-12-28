@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course.people/1",
+ "title": "Staying Close, one course file",
+ "description": "The shape of course.json. Checked by tools/check.py, which also holds the book to the rules a schema cannot say.",
+ "type": "object",
+ "required": ["schema", "id", "subject", "title", "subtitle", "level", "books", "sources", "units"],
+ "properties": {
+  "schema": {"const": "mchatai.course.people/1"},
+  "id": {"const": "people-1"},
+  "books": {"type": "array", "items": {"type": "object", "required": ["book", "title", "state"]}},
+  "sources": {
+   "type": "object", "description": "Source id to the page it is. sources/<id>.txt holds the quoted lines.",
+   "additionalProperties": {"type": "object", "required": ["title", "by", "url", "minutes", "fetched"]}
+  },
+  "units": {"type": "array", "items": {"$ref": "#/$defs/unit"}}
+ },
+ "$defs": {
+  "unit": {
+   "type": "object",
+   "required": ["id", "order", "status", "title", "minutes", "canDo", "assumes", "ideas", "terms", "facts", "figure", "sections", "answers", "quiz", "days"],
+   "properties": {
+    "id": {"type": "string", "pattern": "^u\\d\\d-[a-z0-9-]+$"},
+    "order": {"type": "integer"}, "status": {"enum": ["draft", "written"]}, "title": {"type": "string"},
+    "canDo": {"type": "array", "items": {"type": "string"}}, "assumes": {"type": "string"},
+    "ideas": {"type": "array", "items": {"$ref": "#/$defs/idea"}},
+    "terms": {"type": "array", "description": "Words this unit teaches; none may appear in an earlier unit.",
+     "items": {"type": "object", "required": ["term", "means"], "properties": {"allowEarly": {"type": "array", "items": {"type": "string"}}}}},
+    "facts": {"type": "array", "description": "A claim in the chapter (inText) and the line of the source it rests on.",
+     "items": {"type": "object", "required": ["source", "quote", "inText"]}},
+    "figure": {"type": "object", "required": ["spec"], "description": "What a drawn picture would show. The chapter carries a text picture."},
+    "sections": {"type": "object", "required": ["problem", "exampleTitle", "example", "idea", "picture", "worked", "yourTurn", "realPerson", "today", "from", "next"],
+     "properties": {"from": {"type": "array", "description": "Where this comes from.", "items": {"type": "object", "required": ["source", "quote", "note", "ideas"]}},
+      "sourcesNote": {"type": "string", "description": "What is the author's wording, what is not settled, and books to read."}}},
+    "answers": {"type": "array", "items": {"type": "object", "required": ["n", "text"]}},
+    "quiz": {"type": "array", "items": {"$ref": "#/$defs/question"}},
+    "days": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "object", "required": ["day", "new", "review", "do"]}}
+   }
+  },
+  "idea": {
+   "type": "object", "required": ["id", "kind", "title", "canDo", "needs", "quote"],
+   "properties": {
+    "kind": {"enum": ["concept", "skill"]},
+    "x": {"type": "object", "properties": {"habit": {"type": "object", "required": ["does", "times", "every", "log"],
+     "description": "A habit: written as kind skill until the shared shapes have a habit kind. Never quizzed.",
+     "properties": {"does": {"type": "string"}, "times": {"type": "integer"}, "every": {"enum": ["day", "week", "month"]},
+      "log": {"type": "string", "pattern": "^(contacts:checkIn|self|health:\\w+)$"}}}}}
+   }
+  },
+  "question": {
+   "type": "object", "required": ["id", "kind", "level", "concept", "question", "options", "correctAnswer", "explanation", "quote"],
+   "properties": {"kind": {"enum": ["concept", "fact"]}, "options": {"type": "array", "minItems": 4, "maxItems": 4},
+    "wrongIdea": {"type": "string", "description": "The common wrong move, one of the options. Required for a concept."}}
+  }
+ }
+}
