@@ -9,7 +9,31 @@
     "attachedShare": 0.25,
     "attachedMaxCharacters": 400000,
     "conversationShare": 0.1,
-    "conversationMaxCharacters": 200000
+    "conversationMaxCharacters": 200000,
+    "finishedAnswer": {
+      "_note": "Phase FA (2026-12-26): a cloud planner whose request is searched for reads several pages in one step and answers with the things themselves, not a list of links (Lawrence: 'why wouldn't I just google this?'). `pages` open together in one read step; under `minimumPages` read (one, for a plain question) the app reads the best pages itself and asks again; `pageCharacters` is the most of one page shown; a sentence with one of `skipWords` wants the list itself. The app has these same values built in; what is here wins. `enabled: false` turns it off.",
+      "enabled": true,
+      "pages": 5,
+      "minimumPages": 2,
+      "pageCharacters": 12000,
+      "skipWords": [
+        "news",
+        "headlines",
+        "stories",
+        "articles",
+        "papers",
+        "paper",
+        "studies",
+        "preprints",
+        "links",
+        "websites",
+        "sites",
+        "sources",
+        "videos",
+        "podcasts"
+      ],
+      "rule": "When you search for this message, the person wants the finished answer, not a list of sites. This replaces anything above about stopping after a search, reading only one or two results, or answering in a few sentences. After the search, read several pages in ONE read step by passing their numbers together, such as \"3, 6, 8, 9\"; prefer pages that describe the things themselves over shopping, ads and bare listings. If the pages leave out something that was asked for, search once more for that thing by name and read what you find. Then answer in markdown. For a plain question, the answer in a sentence or two. For a list, the things themselves, as many as were asked for: each one's name in bold, then every detail the person asked for on its own bullet, then a link to the page it came from. Check each one against every condition the person gave (date, hours, age, place, price) and leave out what fails. A page about an earlier year does not confirm this year: say so on that entry. When no page gives a detail, write \"not listed\" and never guess it. General knowledge, such as how to reach a well-known place, is fine when you mark it \"not from the page\". If fewer things qualify than were asked for, give those and say in one sentence what you could not confirm. Start with the answer, never with an account of the search."
+    }
   },
   "capabilities": [
     {

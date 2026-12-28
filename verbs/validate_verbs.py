@@ -250,7 +250,9 @@ def problems(nouns, caps, verbs):
 def agent_reading(caps):
     """How much of a step's result a cloud planner reads (Phase AM.5b): the top-level `reading`, without notes."""
     r = caps.get('reading')
-    return {k: v for k, v in r.items() if not k.startswith('_')} if isinstance(r, dict) else None
+    def plain(d):
+        return {k: plain(v) if isinstance(v, dict) else v for k, v in d.items() if not k.startswith('_')}
+    return plain(r) if isinstance(r, dict) else None
 
 
 def reading_problems(caps):
@@ -288,9 +290,28 @@ def reading_problems(caps):
         value = r.get(name)
         if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and 12_000 <= value <= 2_000_000):
             found.append(f'{where}: {name} must be a whole number of characters from 12000 to 2000000, not {value!r}')
+    # Phase FA (2026-12-26): an answer put together from the pages a search found, instead of its links.
+    done = r.get('finishedAnswer')
+    if done is not None:
+        if not isinstance(done, dict):
+            found.append(f'{where}: finishedAnswer must be an object')
+        else:
+            if not isinstance(done.get('enabled', True), bool):
+                found.append(f'{where}: finishedAnswer.enabled must be true or false')
+            for name, low_, high_ in (('pages', 2, 8), ('minimumPages', 1, 8), ('pageCharacters', 900, 100_000)):
+                value = done.get(name)
+                if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and low_ <= value <= high_):
+                    found.append(f'{where}: finishedAnswer.{name} must be a whole number from {low_} to {high_}, not {value!r}')
+            words = done.get('skipWords')
+            if words is not None and not (isinstance(words, list) and all(isinstance(w, str) and w.strip() for w in words)):
+                found.append(f'{where}: finishedAnswer.skipWords must be a list of words')
+            if 'rule' in done and not (isinstance(done['rule'], str) and done['rule'].strip()):
+                found.append(f'{where}: finishedAnswer.rule must be text')
+            for name in set(done) - {'enabled', 'pages', 'minimumPages', 'pageCharacters', 'skipWords', 'rule', '_note'}:
+                found.append(f'{where}: unknown finishedAnswer.{name}')
     known = {'share', 'minCharacters', 'maxCharacters', 'markOutsideText', 'keepActedStepOnly', 'keepStepResults', 'profilePlanner',
              'appleMaxCharacters', 'spotlightSearch', 'attachedShare', 'attachedMaxCharacters', 'conversationShare',
-             'conversationMaxCharacters'}
+             'conversationMaxCharacters', 'finishedAnswer'}
     unknown = set(r) - known
     if unknown:
         found.append(f'{where}: unknown field(s) {sorted(unknown)} (the app reads {", ".join(sorted(known))})')

@@ -8,7 +8,7 @@
     {
       "id": "anthropic-no-temperature",
       "modelPrefix": [
-        "claude-opus-4.8",
+        "claude-opus-4.8", "claude-opus-4-8", "claude-opus-4.7", "claude-opus-4-7", "claude-mythos",
         "claude-sonnet-5",
         "claude-haiku-5",
         "claude-fable"
@@ -22,6 +22,16 @@
       "_notes": "2026-11-14, probed through compute-proxy: claude-opus-4.8, every claude-*-5 and 5.5 (opus, sonnet, haiku) and claude-fable-5.1 answer 400 '`temperature` is deprecated for this model'; claude-sonnet-4.6 still accepts it. No `provider`, so it also covers Claude reached through mChatAI Cloud or OpenRouter (whose alias maps to OpenAI). Prefixes catch sonnet/haiku/fable 5.x and opus 4.8; the family rule catches every future claude-opus major.",
       "effortParameter": "output_config.effort",
       "_effortNotes": "Claude 4.7+ and 5.x control thinking depth only with output_config.effort (low|medium|high|xhigh|max; Opus 5.5 and Haiku 5.5 default medium). Thinking cannot be disabled on Opus 5.5, and its tokens count against max_tokens: a long task at the default effort can think past a 32k cap and return no text (2026-11-14). Clients that know this field send output_config: {effort}; others ignore it."
+    },
+    {
+      "id": "anthropic-effort-with-temperature",
+      "modelPrefix": ["claude-opus-4.6", "claude-opus-4-6", "claude-sonnet-4.6", "claude-sonnet-4-6"],
+      "tokenParameter": "max_tokens",
+      "acceptsTemperature": true,
+      "acceptsResponseFormat": false,
+      "acceptsReasoningEffort": false,
+      "effortParameter": "output_config.effort",
+      "_notes": "2026-12-26, from Anthropic's docs: Claude 4.6 takes output_config.effort and adaptive thinking, and still takes temperature. Direct ids are dashed (claude-opus-4-8) and catalog names dotted (claude-opus-4.8), so both spellings are listed."
     },
     {
       "id": "openai-o1",
@@ -163,6 +173,7 @@
         ],
         "maxOutputTokens": 16384
       },
+      { "provider": "Anthropic", "modelContains": ["claude-opus-5", "claude-sonnet-5", "claude-haiku-5", "claude-fable-5", "claude-mythos-5"], "maxOutputTokens": 32000, "_notes": "2026-12-26: these think by default and the thinking counts against this cap. They allow 128K; 32K is what fits a reply that is not streamed." },
       {
         "provider": "Anthropic",
         "modelContains": [

@@ -1,6 +1,6 @@
 {
  "_schema": "mchatai-source/personas/_index.json — every persona pack's record, minus knowledge chunks. The iOS app fetches this one file (PersonaCatalogStore); a pack's own persona.json must stay identical to its entry here. Design: mchatai_macOS/docs/PERSONA_PACKS_ARCHITECTURE.md. `verbs` (since 2026.11.09): the actions a pack with an `agent` block may call, copied from `_verbs.json` so one fetch serves the chat. `sources` and `textStyles` (since Phase AV): compiled from sources/*.json and verbs/ios/_capabilities.json by verbs/build_index.py.",
- "version": "2026.12.26.1",
+ "version": "2026.12.26.3",
  "personas": [
   {
    "id": "general-assistant",
@@ -8088,6 +8088,29 @@
   "attachedShare": 0.25,
   "attachedMaxCharacters": 400000,
   "conversationShare": 0.1,
-  "conversationMaxCharacters": 200000
+  "conversationMaxCharacters": 200000,
+  "finishedAnswer": {
+   "enabled": true,
+   "pages": 5,
+   "minimumPages": 2,
+   "pageCharacters": 12000,
+   "skipWords": [
+    "news",
+    "headlines",
+    "stories",
+    "articles",
+    "papers",
+    "paper",
+    "studies",
+    "preprints",
+    "links",
+    "websites",
+    "sites",
+    "sources",
+    "videos",
+    "podcasts"
+   ],
+   "rule": "When you search for this message, the person wants the finished answer, not a list of sites. This replaces anything above about stopping after a search, reading only one or two results, or answering in a few sentences. After the search, read several pages in ONE read step by passing their numbers together, such as \"3, 6, 8, 9\"; prefer pages that describe the things themselves over shopping, ads and bare listings. If the pages leave out something that was asked for, search once more for that thing by name and read what you find. Then answer in markdown. For a plain question, the answer in a sentence or two. For a list, the things themselves, as many as were asked for: each one's name in bold, then every detail the person asked for on its own bullet, then a link to the page it came from. Check each one against every condition the person gave (date, hours, age, place, price) and leave out what fails. A page about an earlier year does not confirm this year: say so on that entry. When no page gives a detail, write \"not listed\" and never guess it. General knowledge, such as how to reach a well-known place, is fine when you mark it \"not from the page\". If fewer things qualify than were asked for, give those and say in one sentence what you could not confirm. Start with the answer, never with an account of the search."
+  }
  }
 }
