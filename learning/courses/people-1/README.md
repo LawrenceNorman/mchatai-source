@@ -9,6 +9,7 @@ person. Every person in it is invented. State and findings: `mchatai_macOS/docs/
 | `units/<unit>/chapter.md`, `quiz.json`, `days.json` | Made by `tools/build.py`. Do not edit. |
 | `sources/<id>.txt` | The quoted lines of each source, with a few words around them. Not whole pages. |
 | `reader-accepted.json` | Disputes with the blind reader that were accepted, each with its reason. |
+| `hear.json` | Words for the ear: each drawing and table as the audiobook says it. |
 | `../../guides/people/` | The map, the materials and the daily program, made by `tools/build.py`. Not in `guides/index.json`. |
 
 From `mchatai-source/`:
@@ -22,6 +23,7 @@ python3 learning/tools/check_guide.py people                      # one known li
 python3 learning/courses/people-1/tools/storymaker.py status      # push | replace <unit> "<reason>" | read <unit>
 ```
 
+- **Audiobook:** `tools/audiobook.py` writes its script; the docstring has the build, check and publish commands.
 - **Habits** are kind `skill` with `x.habit { does, times, every, log }`. They are never quizzed.
 - **Numbers:** the book has almost no arithmetic, so nothing is recomputed. Its few numbers are facts, checked by quote.
 - **A new source:** add it to `sources` in `course.json`, and put the quoted line, copied from the page, in `sources/<id>.txt`.
