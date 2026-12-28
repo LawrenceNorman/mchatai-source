@@ -56,5 +56,20 @@ class Files(unittest.TestCase):
             self.assertFalse(habits & {q["concept"] for q in unit["quiz"]}, unit["id"])
 
 
+class Audiobook(unittest.TestCase):
+    def test_every_sentence_of_the_chapter_is_read(self):
+        """The first build left out each unit's habit line, which build.py adds from the ideas."""
+        import json, re, audiobook
+        flat = lambda s: re.sub(r"\W+", "", s)
+        course = json.loads((audiobook.COURSE / "course.json").read_text())
+        for unit in course["units"]:
+            chapter = (audiobook.COURSE / "units" / unit["id"] / "chapter.md").read_text()
+            chapter = chapter[:chapter.index("## Where this comes from")]
+            chapter = re.sub(r"!\[.*?\]\(.*?\)|<!--.*?-->|^#.*$|\*\*(What this unit uses|After this).*", "", chapter, flags=re.M)
+            said = flat(" ".join(s for para in audiobook.unit_paragraphs(unit) for s in para))
+            missing = [s for para in audiobook.blocks(chapter) for s in para if flat(s) not in said]
+            self.assertEqual(missing, [], unit["id"])
+
+
 if __name__ == "__main__":
     unittest.main()
