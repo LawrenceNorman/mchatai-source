@@ -111,6 +111,16 @@ class CheckPath(unittest.TestCase):
         path = good(); path["steps"][2]["check"] = {"by": "self"}
         self.named(path, "states the result to judge against")
 
+    def test_a_title_with_the_goals_day_names_its_place_once_and_never_a_date(self):
+        path = good(); path["steps"][2]["titleWithDay"] = "Say hello before {day}"
+        self.assertEqual(problems(path), [])
+        path = good(); path["steps"][2]["titleWithDay"] = "Say hello before the trip"
+        self.named(path, "titleWithDay is the title with the goal's day in it")
+        path = good(); path["steps"][2]["titleWithDay"] = "Say hello on {day}, or the day after {day}"
+        self.named(path, "titleWithDay is the title with the goal's day in it")
+        path = good(); path["steps"][2]["titleWithDay"] = "Say hello before {day} 2027"
+        self.named(path, "say-it: titleWithDay")
+
     def test_after_names_an_earlier_step(self):
         path = good(); path["steps"][2]["after"] = "there-it"
         self.named(path, "is not an earlier step")

@@ -66,6 +66,7 @@ def spanish_guide(course, units_dir):
     subject = course["id"].split("-")[0]
     source = f"learning/courses/{course['id']}/units"
     library = f"{course['id']}-{course['teaches']}-{course['from']}"     # the audiobook's Library item
+    voice = course.get("variety") or course["teaches"]                    # the language a card's `hear` lines are said in
     ideas, materials, program_units = [], [], []
     by_key = {}             # what a quiz question's `concept` holds → the idea it tests
     articles = min((u["order"] for u in course["units"] if build_unit.ARTICLE_IDEA.search(u.get("idea", ""))), default=None)
@@ -158,6 +159,16 @@ def spanish_guide(course, units_dir):
             opens = {"listen": m["story"] if new.get("part") == "story" else m["dialogue"], "read": m["chapter"],
                      "quiz": m["quiz"], "chat": m["tutor"]}.get(new.get("kind"))
             card = {"day": day["day"], "new": {"text": what, "material": opens} if new else None, "review": None, "do": None}
+            # The card's own words (course.json `new.card`): a sentence that stands without the chapter, the short
+            # thing itself as `lines`, and `hear`, said aloud at one press in the language taught. The chapter's
+            # "Your week" table keeps the plain words.
+            words = new.get("card") or {}
+            if words.get("text"):
+                card["new"]["text"] = words["text"]
+            if words.get("lines"):
+                card["new"]["lines"] = words["lines"]
+            if words.get("hear"):
+                card["new"]["hear"] = {"lang": voice, "lines": words["hear"]}
             if day.get("review"):
                 card["review"] = {"mode": day["review"], "text": review}
                 if day["review"] == "unitCheck":
@@ -168,6 +179,7 @@ def spanish_guide(course, units_dir):
                                                       day.get("note", "")) if x)}
                 if day.get("say"):
                     do["lines"] = day["say"]
+                    do["hear"] = {"lang": voice, "lines": day["say"]}
                 if day.get("mission"):
                     do["mission"] = day["mission"]
                     do["material"] = m["tutor"]

@@ -187,6 +187,8 @@ def check(path, guides, areas, assistants, folder=None):
         elif stage in STAGES:
             if not step.get("title", "").strip():
                 say(f"{where}: needs a title, the words on the card")
+            if "titleWithDay" in step and step["titleWithDay"].count("{day}") != 1:
+                say(f"{where}: titleWithDay is the title with the goal's day in it, written {{day}}, once")
             if step.get("quadrant") not in QUADRANTS:
                 say(f"{where}: quadrant must be one of {', '.join(sorted(QUADRANTS))}")
             how = step.get("check") or {}
@@ -231,6 +233,7 @@ def check(path, guides, areas, assistants, folder=None):
              ("goal.checkIn.ask", (check_in or {}).get("ask", ""))]
     for row in steps + path.get("touches", []):
         words.append((f"{row.get('id', '?')}: title", row.get("title", "")))
+        words.append((f"{row.get('id', '?')}: titleWithDay", row.get("titleWithDay", "")))
         words.append((f"{row.get('id', '?')}: check.result", (row.get("check") or {}).get("result", "")))
         words.append((f"{row.get('id', '?')}: say", row.get("say", "")))
     for where, text in words:

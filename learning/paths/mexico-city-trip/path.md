@@ -21,7 +21,7 @@ The units come in the book's order, because each one needs the one before it. No
 
 ## Before you go
 
-1. **Make** · Plan the trip with the Travel assistant. Name the city; it reads what you already have and asks the rest. Opens: the Travel assistant. Check: you mark it done.
+1. **Make** · Plan your trip to Mexico City with the Travel assistant. Opens: the Travel assistant. Check: you mark it done.
 2. **Learn** · Unit 0 · Los sonidos (The sounds). After it you can: read any Spanish word aloud; say where the stress falls in a word; say a phone number. Check: the unit's quiz.
 3. **Learn** · Unit 1 · Hola (Hello). After it you can: greet someone at any time of day; give your name and say where you are from; ask the same back; say you did not understand. Check: the unit's quiz.
 4. **Make** · Introduce yourself out loud: your name, where you are from, and ask the same back. Opens: Unit 1 · Hola: speak with Doña Carmen. Check: you judge it yourself: you said all three with no English, and understood the answer.
