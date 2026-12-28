@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.path/1",
+  "title": "A learning path",
+  "description": "The stages between where a learner is and a goal (mchatai_macOS/docs/LEARNING_GUIDES_PLAN.md §0.5). A path teaches nothing itself: a learn step points at an idea on a guide's map, and every other step is something to do. learning/tools/check_path.py holds a path to more than this shape can say: taught before used across the path, nothing opened ahead of its unit, card words in plain English letters, no dates.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "goal",
+    "draws",
+    "steps"
+  ],
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mchatai.path/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The folder name under learning/paths/."
+    },
+    "title": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "object",
+      "description": "What a goal on a Home topic is offered from. Its date and its state live with the learner, never here.",
+      "required": [
+        "outcome",
+        "areas"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "description": "What the learner can be seen to do at the end."
+        },
+        "areas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Home area ids from topics/areas.json."
+        },
+        "checkIn": {
+          "type": "object",
+          "required": [
+            "every",
+            "ask"
+          ],
+          "properties": {
+            "every": {
+              "enum": [
+                "day",
+                "week"
+              ]
+            },
+            "ask": {
+              "type": "string",
+              "description": "The one question the check-in asks."
+            }
+          }
+        }
+      }
+    },
+    "draws": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The guides (learning/guides/<id>) whose maps and materials the path points into."
+    },
+    "steps": {
+      "type": "array",
+      "description": "In order. Before the goal's day, then there, then after.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stage",
+          "when"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "stage": {
+            "enum": [
+              "learn",
+              "make",
+              "meet",
+              "show",
+              "work"
+            ]
+          },
+          "when": {
+            "enum": [
+              "before",
+              "there",
+              "after"
+            ]
+          },
+          "idea": {
+            "type": "string",
+            "description": "A learn step only: <guide>/<idea id>. The unit's chapter, audio, quiz and tutor come from the guide."
+          },
+          "title": {
+            "type": "string",
+            "description": "Every other step: the words on the card, in plain English."
+          },
+          "quadrant": {
+            "enum": [
+              "reason",
+              "story",
+              "craft",
+              "care",
+              "people"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "description": "The id of an earlier step that must be done first."
+          },
+          "proves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "<guide>/<idea id>: what doing this shows, taught by an earlier step."
+          },
+          "opens": {
+            "type": "string",
+            "description": "<guide>/<material id> · assistant:<assistant id> · find:<words to look for near the learner> · https://… (with checkedByUs false)."
+          },
+          "say": {
+            "type": "string",
+            "description": "The words a button sends for the learner when the step opens an assistant or a search. Plain English, no dates."
+          },
+          "checkedByUs": {
+            "const": false,
+            "description": "On an outside link, so the card can say it is not checked by us."
+          },
+          "check": {
+            "type": "object",
+            "required": [
+              "by"
+            ],
+            "properties": {
+              "by": {
+                "enum": [
+                  "self",
+                  "log",
+                  "shown"
+                ],
+                "description": "self: judged against a stated result. log: marked done. shown: shown to someone. Never a quiz: a learn step's check is its guide's."
+              },
+              "result": {
+                "type": "string",
+                "description": "For self: the result to judge against."
+              }
+            }
+          }
+        }
+      }
+    },
+    "touches": {
+      "type": "array",
+      "description": "Offers from other quadrants that the guide may make in a quiet week. None is needed for the goal.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "quadrant",
+          "title",
+          "opens"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "quadrant": {
+            "enum": [
+              "reason",
+              "story",
+              "craft",
+              "care",
+              "people"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "near": {
+            "type": "string",
+            "description": "The id of the step it sits beside."
+          },
+          "opens": {
+            "type": "string"
+          },
+          "checkedByUs": {
+            "const": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -60,3 +60,19 @@ asks the local reader only what changed.
 Before changing a model: `python3 learning/tools/check_services.py` (the model must be active in the catalog, and the
 checker must stay a different provider from the writer). After changing anything here, refresh web-api's frozen
 fallback copy: `node mchataiweb/cloudrun/services/web-api/scripts/snapshot-learning.mjs`.
+
+## Paths (`mchatai_macOS/docs/LEARNING_GUIDES_PLAN.md` §0.5)
+
+A path is the stages between where a learner is and a goal: learn, make, meet, show, work. It teaches nothing
+itself. A learn step points at an idea on a guide's map; every other step is something to do, checked by the
+learner (judged against a stated result, marked done, or shown to someone) and never by a quiz. A path is written
+by hand. The Mac app reads one for a goal's card on Home: the next step that is not a lesson, and the guide to start.
+
+| File | What it holds |
+|---|---|
+| `paths/<id>/path.json` | The path: the goal it is offered from, the guides it draws on, the steps in order, and touches from other quadrants. No dates and no names: the goal's date lives with the learner |
+| `paths/<id>/path.md` | The page a person reads. Made by `path_page.py`, never edited by hand |
+| `schemas/path.v1.schema.json` | The shape |
+| `tools/check_path.py` | `python3 learning/tools/check_path.py mexico-city-trip`: every idea is on a map the path draws on and is taught before it is used; a step never opens a unit the path has not reached; card words are plain English letters, so nothing in the language being taught is written outside a checked course; an outside link says it is not checked by us. A hold (an assistant that is not listed yet) is reported and is not a problem |
+| `tools/test_check_path.py` | `python3 -m unittest learning/tools/test_check_path.py`: a path that passes, then one mistake at a time |
+| `tools/path_page.py` | `python3 learning/tools/path_page.py mexico-city-trip`: the page, in the guide's own words for each unit |

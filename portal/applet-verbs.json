@@ -6485,6 +6485,117 @@
             "title": "Client work"
           }
         }
+      },
+      "goals": {
+        "kind": "read",
+        "summary": "The goals on Home's Topics: for each, the topic, the outcome, the day it is for and the days left, whether its check-in question is due, how many check-ins the person kept, and the learning path it follows if it has one. Goals in a private area are counted, not shown.",
+        "notes": "Say what was kept. Never count or mention a check-in that was missed, and do not call a goal late once its day has passed.",
+        "example": {
+          "command": "applet",
+          "applet": "topics",
+          "verb": "goals"
+        }
+      },
+      "setGoal": {
+        "kind": "update",
+        "summary": "Sets the one goal on a topic, in the person's own words, when they state a goal or accept one you proposed. On a topic that already has an active goal it changes that goal and keeps its check-ins. Never set a goal the person did not ask for or agree to.",
+        "required": [
+          "topic",
+          "outcome"
+        ],
+        "args": {
+          "topic": {
+            "type": "string",
+            "description": "The topic's id from list, or its name."
+          },
+          "outcome": {
+            "type": "string",
+            "description": "What will be true when the goal is reached, up to 200 characters."
+          },
+          "by": {
+            "type": "string",
+            "description": "The day it is for, written like 2027-01-17. Leave out when there is no day."
+          },
+          "every": {
+            "type": "string",
+            "description": "How often to check in: day or week. Needs ask."
+          },
+          "ask": {
+            "type": "string",
+            "description": "The one question the check-in asks."
+          },
+          "path": {
+            "type": "string",
+            "description": "The id of the learning path this goal follows, when it follows one."
+          }
+        },
+        "pairedCheck": "applet topics goals",
+        "example": {
+          "command": "applet",
+          "applet": "topics",
+          "verb": "setGoal",
+          "args": {
+            "topic": "Music",
+            "outcome": "Play one whole song for a friend",
+            "every": "week",
+            "ask": "What did you play this week?"
+          }
+        }
+      },
+      "checkIn": {
+        "kind": "update",
+        "summary": "Keeps the person's answer to a goal's check-in question, with today's date. Use it when they tell you how it went.",
+        "required": [
+          "topic",
+          "text"
+        ],
+        "args": {
+          "topic": {
+            "type": "string",
+            "description": "The topic's id from list, or its name."
+          },
+          "text": {
+            "type": "string",
+            "description": "Their answer, in their words."
+          }
+        },
+        "pairedCheck": "applet topics goals",
+        "example": {
+          "command": "applet",
+          "applet": "topics",
+          "verb": "checkIn",
+          "args": {
+            "topic": "Music",
+            "text": "Played the first verse without stopping"
+          }
+        }
+      },
+      "endGoal": {
+        "kind": "update",
+        "summary": "Ends a topic's goal when the person says it is reached or that they are letting it go. The goal and what they kept stay on file.",
+        "required": [
+          "topic"
+        ],
+        "args": {
+          "topic": {
+            "type": "string",
+            "description": "The topic's id from list, or its name."
+          },
+          "as": {
+            "type": "string",
+            "description": "done (reached, the default) or dropped (let go)."
+          }
+        },
+        "pairedCheck": "applet topics goals",
+        "example": {
+          "command": "applet",
+          "applet": "topics",
+          "verb": "endGoal",
+          "args": {
+            "topic": "Music",
+            "as": "done"
+          }
+        }
       }
     },
     "webtools": {
