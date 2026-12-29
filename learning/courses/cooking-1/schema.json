@@ -1,0 +1,773 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.course-cooking/1",
+  "title": "Learning Cooking course file",
+  "description": "The one file every format of the book is made from (tools/build.py). The recipes are records of their own in recipes/ (recipeRecord below). tools/check.py holds both to the rules a schema cannot say: ideas taught before used, every worked line, food value and facts line recomputed, every source quote found in sources/, every wellness statement with a level and a source, no habit quizzed.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "title",
+    "collection",
+    "position",
+    "level",
+    "reader",
+    "example",
+    "books",
+    "sources",
+    "materials",
+    "units"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cooking-\\d+$"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "collection": {
+      "type": "string"
+    },
+    "position": {
+      "type": "integer"
+    },
+    "level": {
+      "type": "string"
+    },
+    "reader": {
+      "type": "string"
+    },
+    "example": {
+      "type": "string"
+    },
+    "books": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "book",
+          "title",
+          "state"
+        ],
+        "properties": {
+          "book": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "written",
+              "not written"
+            ]
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "object",
+      "description": "Each key names sources/<key>.txt, which keeps only the lines the book quotes.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "who",
+          "date"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "The date the source prints, or when it was read if it prints none."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "status",
+          "title",
+          "minutes",
+          "canDo",
+          "assumes",
+          "ideas",
+          "terms",
+          "sections",
+          "figures",
+          "cites",
+          "answers",
+          "quiz",
+          "days",
+          "dish",
+          "forYou"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^u\\d\\d-[a-z0-9-]+$"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "canDo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assumes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ideas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "canDo",
+                "needs",
+                "quote"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+                },
+                "kind": {
+                  "enum": [
+                    "fact",
+                    "procedure",
+                    "concept",
+                    "story",
+                    "skill"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "canDo": {
+                  "type": "string"
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "quote": {
+                  "type": "string",
+                  "description": "One sentence that is in this unit's chapter, word for word."
+                },
+                "x": {
+                  "type": "object",
+                  "description": "A habit the learner marks, or the level of evidence behind a wellness statement.",
+                  "properties": {
+                    "habit": {
+                      "type": "object",
+                      "required": [
+                        "does",
+                        "times",
+                        "every",
+                        "log"
+                      ],
+                      "properties": {
+                        "does": {
+                          "type": "string"
+                        },
+                        "times": {
+                          "type": "integer"
+                        },
+                        "every": {
+                          "enum": [
+                            "day",
+                            "week"
+                          ]
+                        },
+                        "log": {
+                          "enum": [
+                            "self"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "evidence": {
+                      "enum": [
+                        "settled",
+                        "promising",
+                        "notShown"
+                      ],
+                      "description": "settled: trials or long practice agree, and who says so. promising: say what kind of study. notShown: a popular claim the evidence does not support."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "term",
+                "means"
+              ],
+              "properties": {
+                "term": {
+                  "type": "string"
+                },
+                "means": {
+                  "type": "string"
+                },
+                "allowEarly": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "_allowEarly": {
+                  "type": "string",
+                  "description": "Why an earlier unit may use the word."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "object",
+            "required": [
+              "problem",
+              "safety",
+              "exampleTitle",
+              "example",
+              "idea",
+              "worked",
+              "yourTurn",
+              "habit",
+              "today",
+              "next",
+              "story"
+            ],
+            "properties": {
+              "problem": {
+                "type": "string"
+              },
+              "safety": {
+                "type": "string"
+              },
+              "exampleTitle": {
+                "type": "string"
+              },
+              "example": {
+                "type": "string"
+              },
+              "idea": {
+                "type": "string"
+              },
+              "worked": {
+                "type": "string"
+              },
+              "yourTurn": {
+                "type": "string"
+              },
+              "habit": {
+                "type": "string"
+              },
+              "today": {
+                "type": "string"
+              },
+              "next": {
+                "type": "string"
+              },
+              "story": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "figures": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "kind",
+                "caption"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "bars",
+                    "strip",
+                    "onion",
+                    "pans",
+                    "grid"
+                  ]
+                },
+                "caption": {
+                  "type": "string"
+                }
+              },
+              "description": "The rest of the spec belongs to its kind; tools/figures.py reads it."
+            }
+          },
+          "cites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "ideas",
+                "note",
+                "quote"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "ideas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "n",
+                "text"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": "string",
+                  "description": "An expression the checker works out."
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "quiz": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "concept",
+                "kind",
+                "level",
+                "question",
+                "options",
+                "correctAnswer",
+                "explanation",
+                "quote"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "fact",
+                    "procedure",
+                    "concept"
+                  ]
+                },
+                "level": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correctAnswer": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "wrongIdea": {
+                  "type": "string"
+                },
+                "compute": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "day",
+                "new",
+                "review",
+                "do"
+              ],
+              "properties": {
+                "day": {
+                  "type": "integer"
+                },
+                "new": {
+                  "type": "string"
+                },
+                "review": {
+                  "type": "string"
+                },
+                "do": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 7,
+            "maxItems": 7
+          },
+          "dish": {
+            "type": "string",
+            "description": "The recipe printed in the chapter: an id in recipes/."
+          },
+          "forYou": {
+            "type": "array",
+            "description": "What it does for you. A line with a level names the ideas it states.",
+            "items": {
+              "type": "object",
+              "required": [
+                "level",
+                "text"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    "settled",
+                    "promising",
+                    "notShown",
+                    null
+                  ]
+                },
+                "ideas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "usda": {
+            "type": "array",
+            "description": "Food values the chapter prints, computed again from sources/fdc/foods.json.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "recipeFacts": {
+            "type": "array",
+            "description": "Numbers of a recipe that the chapter quotes.",
+            "items": {
+              "type": "object",
+              "required": [
+                "recipe",
+                "nutrient",
+                "prints"
+              ],
+              "properties": {
+                "recipe": {
+                  "type": "string"
+                },
+                "nutrient": {
+                  "type": "string"
+                },
+                "prints": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "_comment": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "recipeBook": {
+      "type": "object",
+      "required": [
+        "title",
+        "subtitle",
+        "position",
+        "intro",
+        "leads"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "leads": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "recipeRecord": {
+      "type": "object",
+      "description": "recipes/<id>.json. Everything under x is computed (tools/nutrition.py), never typed.",
+      "required": [
+        "id",
+        "unit",
+        "technique",
+        "track",
+        "region",
+        "role",
+        "title",
+        "about",
+        "serves",
+        "minutes",
+        "handsOn",
+        "equipment",
+        "ingredients",
+        "steps",
+        "tested",
+        "x"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u\\d\\d-[a-z0-9-]+$"
+        },
+        "unit": {
+          "type": "integer"
+        },
+        "technique": {
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "healthy",
+            "pleasure",
+            "regional"
+          ]
+        },
+        "region": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "meal",
+            "dish"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "serves": {
+          "type": "integer"
+        },
+        "minutes": {
+          "type": "integer"
+        },
+        "handsOn": {
+          "type": "integer"
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "food",
+              "qty",
+              "unit",
+              "grams"
+            ],
+            "properties": {
+              "food": {
+                "type": "string"
+              },
+              "qty": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "grams": {
+                "type": "number"
+              },
+              "prep": {
+                "type": "string"
+              },
+              "called": {
+                "type": "string"
+              },
+              "how": {
+                "enum": [
+                  "raw",
+                  "cooked",
+                  "drained"
+                ]
+              },
+              "kept": {
+                "type": "number"
+              },
+              "keptWhy": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "safeTemp": {
+          "type": "array",
+          "items": {
+            "enum": [
+              145,
+              160,
+              165
+            ]
+          }
+        },
+        "wayDown": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "text",
+              "change",
+              "drop"
+            ]
+          }
+        },
+        "tested": {
+          "const": false,
+          "description": "true only when a person has cooked it as written, and says so."
+        },
+        "x": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
