@@ -6,6 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import audiobook  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
 import figures  # noqa: E402
@@ -84,6 +85,28 @@ class Checks(unittest.TestCase):
         guide = json.loads((build.GUIDE_DIR / "guide.json").read_text())
         marks = [i["x"]["assignment"]["tested"] for i in guide["ideas"] if i["kind"] == "skill"]
         self.assertEqual(marks, [u["assignment"]["tested"] for u in build.load()["units"]])
+
+
+class Audio(unittest.TestCase):
+    def test_camera_settings_are_said_as_words(self):
+        for shown, said in (
+                ("1/500 s, f/2.8, ISO 1600", "A five-hundredth of a second, f two point eight, I S O sixteen hundred."),
+                ("A 24 mm lens at 1/125", "A twenty-four millimeter lens at a hundred and twenty-fifth."),
+                ("less light = 500 ÷ 60 = 8.3 times", "Less light: five hundred divided by sixty is eight point three times."),
+                ("f 8 beside f 4 = (8 ÷ 4)^2 = 4 times less",
+                 "F eight beside f four: eight divided by four, squared is four times less.")):
+            self.assertEqual(audiobook.voice(shown), said)
+
+    def test_every_paragraph_down_to_next_is_read(self):
+        """Nothing before the sources is lost but the drawings' links, the credit lines and the table headings."""
+        for unit in build.load()["units"]:
+            markdown = audiobook.chapter(unit)
+            read = " ".join(row for para in audiobook.script(markdown) for row in para)
+            for line in markdown.split("## Where this comes from")[0].splitlines()[2:]:
+                if not line.strip() or line.startswith(("#", "|", "```", "![", "<!--", "**What this unit uses")) or "**[" in line:
+                    continue
+                for piece in audiobook.sentences(audiobook.plain(line.split("- ", 1)[-1] if line.startswith("- ") else line)):
+                    self.assertIn(piece, read, unit["id"])
 
 
 class Files(unittest.TestCase):
