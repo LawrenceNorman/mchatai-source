@@ -48,3 +48,8 @@ python3 learning/courses/econ-1/tools/storymaker.py --read u07-banks    # read o
 - **No advice on investing or taxes.** Personal money belongs to the Care quadrant.
 - **The numbers are from November and December 2026.** Each is printed with its month, so an old one is dated and not
   wrong. Units 1, 2, 5, 6, 7, 8, 9, 10, 12 and 13 use them.
+
+## The audiobook
+
+`python3 learning/courses/econ-1/tools/audiobook.py DIR` writes the script and the config for the Library's builder; its
+docstring has the rest of the steps. Local voice only. Run it again after any change to a chapter.

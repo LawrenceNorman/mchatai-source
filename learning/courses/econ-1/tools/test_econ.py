@@ -5,6 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import audiobook  # noqa: E402
 import build  # noqa: E402
 import calc  # noqa: E402
 import check  # noqa: E402
@@ -76,6 +77,21 @@ class Checks(unittest.TestCase):
             q["correctAnswer"] = longer
         check.check_lengths(course, report)
         self.assertIn("length gives it away", " | ".join(report.problems))
+
+
+class Heard(unittest.TestCase):
+    def test_money_is_said_in_words(self):
+        for text, said in (("left = $87.50 − $144.00 = −$56.50", "Left: eighty-seven dollars and fifty cents minus one hundred "
+                            "and forty-four dollars is minus fifty-six dollars and fifty cents."),
+                           ("rolls $54, buns $72", "rolls fifty-four dollars, buns seventy-two dollars."),
+                           ("A $24,000 loan.", "A twenty-four thousand dollar loan."),
+                           ("It was $30.77 trillion.", "It was thirty point seven seven trillion dollars.")):
+            self.assertEqual(audiobook.voice(text), said)
+
+    def test_the_voice_meets_no_symbol(self):
+        for unit in COURSE["units"]:
+            for row in (r for para in audiobook.script(audiobook.chapter(unit)) for r in para):
+                self.assertIsNone(audiobook.SYMBOL.search(audiobook.voice(row)), row)
 
 
 class Files(unittest.TestCase):
