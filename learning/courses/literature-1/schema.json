@@ -1,0 +1,449 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course.literature/1",
+ "title": "Learning Literature, one course file",
+ "description": "The shape of course.json. Checked by tools/check.py, which also holds the book to the rules a schema cannot say.",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "subject",
+  "title",
+  "subtitle",
+  "level",
+  "books",
+  "sources",
+  "units",
+  "collection",
+  "position"
+ ],
+ "properties": {
+  "schema": {
+   "const": "mchatai.course.literature/1"
+  },
+  "id": {
+   "const": "literature-1"
+  },
+  "books": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "book",
+     "title",
+     "state"
+    ]
+   }
+  },
+  "sources": {
+   "type": "object",
+   "description": "Source id to the page it is. sources/<id>.txt holds the passage as printed, and any lines quoted but not printed. x.kind is text (a literary text) or page; x.published is its own date, for a translation the translation's.",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "title",
+     "by",
+     "url",
+     "minutes",
+     "fetched"
+    ],
+    "properties": {
+     "x": {
+      "type": "object",
+      "properties": {
+       "rights": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "units": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/unit"
+   }
+  },
+  "collection": {
+   "type": "string",
+   "description": "The StoryMaker collection."
+  },
+  "position": {
+   "type": "integer"
+  }
+ },
+ "$defs": {
+  "unit": {
+   "type": "object",
+   "required": [
+    "id",
+    "order",
+    "status",
+    "title",
+    "minutes",
+    "canDo",
+    "assumes",
+    "ideas",
+    "terms",
+    "facts",
+    "sections",
+    "answers",
+    "quiz",
+    "days",
+    "figures",
+    "calc",
+    "leansOn",
+    "texts",
+    "lines",
+    "counts",
+    "scan",
+    "ownWords"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^u\\d\\d-[a-z0-9-]+$"
+    },
+    "order": {
+     "type": "integer"
+    },
+    "status": {
+     "enum": [
+      "draft",
+      "written"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "canDo": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "assumes": {
+     "type": "string"
+    },
+    "ideas": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/idea"
+     }
+    },
+    "terms": {
+     "type": "array",
+     "description": "Words this unit teaches; none may appear in an earlier unit.",
+     "items": {
+      "type": "object",
+      "required": [
+       "term",
+       "means"
+      ],
+      "properties": {
+       "allowEarly": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "facts": {
+     "type": "array",
+     "description": "A claim in the chapter (inText) and the line of the source it rests on.",
+     "items": {
+      "type": "object",
+      "required": [
+       "source",
+       "quote",
+       "inText"
+      ]
+     }
+    },
+    "sections": {
+     "type": "object",
+     "required": [
+      "problem",
+      "exampleTitle",
+      "example",
+      "idea",
+      "picture",
+      "worked",
+      "yourTurn",
+      "tell",
+      "today",
+      "from",
+      "next"
+     ],
+     "properties": {
+      "from": {
+       "type": "array",
+       "description": "Where this comes from.",
+       "items": {
+        "type": "object",
+        "required": [
+         "source",
+         "quote",
+         "note",
+         "ideas"
+        ]
+       }
+      },
+      "sourcesNote": {
+       "type": "string",
+       "description": "What is the author's wording, what is not settled, and books to read."
+      },
+      "tell": {
+       "type": "string",
+       "description": "Read this one yourself: a fresh passage and the question. Its points are in the skill idea."
+      },
+      "nextTitle": {
+       "type": "string"
+      }
+     }
+    },
+    "answers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "n",
+       "text"
+      ]
+     }
+    },
+    "quiz": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/question"
+     }
+    },
+    "days": {
+     "type": "array",
+     "minItems": 7,
+     "maxItems": 7,
+     "items": {
+      "type": "object",
+      "required": [
+       "day",
+       "new",
+       "review",
+       "do"
+      ]
+     }
+    },
+    "figures": {
+     "type": "object",
+     "description": "Name to a drawing spec (tools/figures.py). [[name]] on its own line in a section places it.",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "kind",
+       "caption"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "nest",
+         "arc",
+         "carry",
+         "beats",
+         "shape",
+         "timeline",
+         "grid"
+        ]
+       }
+      }
+     }
+    },
+    "leansOn": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "<course id>/<unit id> of units in his other books; listed in materials.json."
+    },
+    "calc": {
+     "type": "array",
+     "description": "Worked numbers, worked out again by Python.",
+     "items": {
+      "type": "object",
+      "required": [
+       "expr",
+       "equals",
+       "inText"
+      ]
+     }
+    },
+    "texts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids of the saved texts this unit may quote. [[text:id]] on its own line prints one."
+    },
+    "lines": {
+     "type": "array",
+     "description": "A line number that the chapter names, and what that line says.",
+     "items": {
+      "type": "object",
+      "required": [
+       "text",
+       "line",
+       "has"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "line": {
+        "type": "integer"
+       },
+       "has": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "counts": {
+     "type": "array",
+     "description": "What the book counts: a word in a passage, lines, a rhyme pattern, or the words of its own sentence.",
+     "items": {
+      "type": "object",
+      "required": [
+       "what"
+      ],
+      "properties": {
+       "what": {
+        "enum": [
+         "word",
+         "lines",
+         "rhyme",
+         "own"
+        ]
+       }
+      }
+     }
+    },
+    "scan": {
+     "type": "array",
+     "description": "A line marked for the beat, strong parts in capitals. [[scan:name]] prints every row of that name.",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "text",
+       "line",
+       "syllables",
+       "beats",
+       "marked"
+      ],
+      "properties": {
+       "marked": {
+        "type": "string"
+       },
+       "notInDictionary": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "ownWords": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Every string in quotation marks that the book made up. A quoted string that is neither here nor in a saved text fails the check."
+    }
+   }
+  },
+  "idea": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "title",
+    "canDo",
+    "needs",
+    "quote"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "concept",
+      "procedure",
+      "skill"
+     ]
+    },
+    "x": {
+     "type": "object",
+     "properties": {
+      "task": {
+       "type": "object",
+       "required": [
+        "does",
+        "check",
+        "points"
+       ],
+       "description": "A reading in his own words, kind skill. Never quizzed and never graded: he checks it against the points.",
+       "properties": {
+        "does": {
+         "type": "string"
+        },
+        "check": {
+         "const": "self"
+        },
+        "points": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 6,
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "question": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "level",
+    "concept",
+    "question",
+    "options",
+    "correctAnswer",
+    "explanation",
+    "quote"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "concept",
+      "fact",
+      "procedure"
+     ]
+    },
+    "options": {
+     "type": "array",
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "wrongIdea": {
+     "type": "string",
+     "description": "The common wrong answer, one of the options. Required for a concept or a procedure."
+    }
+   }
+  }
+ }
+}
