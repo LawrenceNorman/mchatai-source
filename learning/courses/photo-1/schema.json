@@ -1,0 +1,598 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mchatai.course.photography/1",
+  "title": "Learning Photography course file",
+  "description": "The one file every format of the book is made from (tools/build.py). tools/check.py holds it to the rules a schema cannot say: ideas taught before used, every worked line recomputed, every source quote found in sources/.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "title",
+    "collection",
+    "position",
+    "level",
+    "reader",
+    "example",
+    "books",
+    "sources",
+    "materials",
+    "units",
+    "photos"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^photo-\\d+$"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "collection": {
+      "type": "string"
+    },
+    "position": {
+      "type": "integer"
+    },
+    "level": {
+      "type": "string"
+    },
+    "reader": {
+      "type": "string"
+    },
+    "example": {
+      "type": "string"
+    },
+    "books": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "book",
+          "title",
+          "state"
+        ],
+        "properties": {
+          "book": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "written",
+              "not written"
+            ]
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "object",
+      "description": "Each key names sources/<key>.txt, which keeps only the lines the book quotes.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "who",
+          "date"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "The date the source prints, or when it was read if it prints none."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "order",
+          "status",
+          "title",
+          "minutes",
+          "canDo",
+          "assumes",
+          "ideas",
+          "terms",
+          "sections",
+          "figures",
+          "cites",
+          "answers",
+          "quiz",
+          "days",
+          "verify",
+          "look",
+          "assignment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^u\\d\\d-[a-z0-9-]+$"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "canDo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assumes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ideas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "canDo",
+                "needs",
+                "quote"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+                },
+                "kind": {
+                  "enum": [
+                    "fact",
+                    "procedure",
+                    "concept",
+                    "skill"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "canDo": {
+                  "type": "string"
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "quote": {
+                  "type": "string",
+                  "description": "One sentence that is in this unit's chapter, word for word."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "term",
+                "means"
+              ],
+              "properties": {
+                "term": {
+                  "type": "string"
+                },
+                "means": {
+                  "type": "string"
+                },
+                "allowEarly": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "object",
+            "required": [
+              "problem",
+              "exampleTitle",
+              "example",
+              "idea",
+              "worked",
+              "yourTurn",
+              "today",
+              "next"
+            ],
+            "properties": {
+              "problem": {
+                "type": "string"
+              },
+              "exampleTitle": {
+                "type": "string"
+              },
+              "example": {
+                "type": "string"
+              },
+              "idea": {
+                "type": "string"
+              },
+              "worked": {
+                "type": "string"
+              },
+              "yourTurn": {
+                "type": "string"
+              },
+              "today": {
+                "type": "string"
+              },
+              "next": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "figures": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "kind",
+                "caption"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "balls",
+                    "edges",
+                    "tiles",
+                    "openings",
+                    "cone",
+                    "standing",
+                    "frames",
+                    "hbars",
+                    "plan",
+                    "sun",
+                    "layers",
+                    "kelvin",
+                    "tones",
+                    "five"
+                  ]
+                },
+                "caption": {
+                  "type": "string"
+                }
+              },
+              "description": "The rest of the spec belongs to its kind; tools/figures.py reads it."
+            }
+          },
+          "cites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "ideas",
+                "note",
+                "quote"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "ideas": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "n",
+                "text"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": "string",
+                  "description": "An expression the checker works out."
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "quiz": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "concept",
+                "kind",
+                "level",
+                "question",
+                "options",
+                "correctAnswer",
+                "explanation",
+                "quote"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "concept": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "procedure",
+                    "concept"
+                  ]
+                },
+                "level": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correctAnswer": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "wrongIdea": {
+                  "type": "string"
+                },
+                "compute": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "day",
+                "new",
+                "review",
+                "do"
+              ],
+              "properties": {
+                "day": {
+                  "type": "integer"
+                },
+                "new": {
+                  "type": "string"
+                },
+                "review": {
+                  "type": "string"
+                },
+                "do": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 7,
+            "maxItems": 7
+          },
+          "verify": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "expr",
+                "prints"
+              ],
+              "properties": {
+                "expr": {
+                  "type": "string"
+                },
+                "prints": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "An expression photo.py works out and what the chapter prints for it."
+          },
+          "look": {
+            "type": "object",
+            "required": [
+              "photos",
+              "ideas",
+              "text"
+            ],
+            "properties": {
+              "photos": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ideas": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Not in the shared shapes. The linked photographs, and what to look for."
+          },
+          "assignment": {
+            "type": "object",
+            "required": [
+              "title",
+              "brief",
+              "tested",
+              "steps",
+              "list",
+              "result"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "brief": {
+                "type": "string"
+              },
+              "tested": {
+                "type": "boolean",
+                "description": "true only when a person has taken the picture"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "list": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "result": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "description": "Not in the shared shapes. The photograph the unit ends in. guide.json carries its title and `tested` under the skill idea's x."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "_comment": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "photos": {
+      "type": "object",
+      "description": "Photographs by other people that a unit links: never a file. sources/photo-<key>.txt keeps the credit and the rights line.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "title",
+          "maker",
+          "date",
+          "url",
+          "credit",
+          "rights",
+          "licence"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "maker": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "rights": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
