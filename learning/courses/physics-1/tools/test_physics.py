@@ -199,9 +199,16 @@ import audiobook  # noqa: E402
     ("0.841 fm", "0.841 femtometres"),
     ("E = mc²", "E equals m c squared"),
     ("γ = 1/√(1 − β²)", "gamma equals 1 over the square root of 1 minus beta squared"),
+    ("(γ − 1)mc²", "gamma minus 1, all times m c squared"),
 ])
 def test_the_ear_hears_words_not_symbols(page, ear):
     assert audiobook.listen(page) == ear
+
+
+def test_the_voice_says_a_lone_m_or_c_by_name():
+    # Easton blurred "m c squared" into "me squared"; only the voice's text changes, never the reader's
+    assert audiobook.voiced("E equals m c squared, and G M over c. I'm sure it's a cm.") == \
+        "E equals em see squared, and G em over see. I'm sure it's a cm."
 
 
 @pytest.mark.skipif(BOOK != 1, reason="worked from Book 1's unit 7")

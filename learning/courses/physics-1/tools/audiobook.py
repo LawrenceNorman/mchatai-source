@@ -275,7 +275,9 @@ def formula_words(span):
                 break
         else:
             ch = span[i]
-            if ch in CHAR:
+            if ch == ")" and span[i + 1:i + 2].isalpha():     # (γ − 1)mc²: the bracket multiplies
+                out.append(", all times ")
+            elif ch in CHAR:
                 out.append(CHAR[ch])
             elif ch.isalpha():
                 out.append(ch + " ")
@@ -564,6 +566,10 @@ SAY = [
     [r"Ω", "ohms"],
     [r"°C\b", "degrees Celsius"],
     [r"\b(gamma|beta|phi|sigma|lambda|mu|tau|rho|theta|omega|pi|delta), \1\b,?", r"\1"],   # "the Greek letter γ, gamma"
+    # Easton blurs a lone letter m or c: Whisper heard "m c squared" as "me", "mi", "min" and "meter squared", and
+    # "G M" as "g min" (2026-12-28). Said by name, "em see squared" came back as "mc squared" every time.
+    [r"(?<![\w'’])[mM](?![\w'’])", "em"],
+    [r"(?<![\w'’])c(?![\w'’])", "see"],
 ]
 LEFT = re.compile(r"[μθΣΔρλτπωσγβφΦΩ√∛=×÷²³⁰¹⁴⁵⁶⁷⁸⁹ⁿ⁻ₙₛₖₓ₀₁₂₃₄₅₆ₑₚᵢₒᵣ½·°/^_{}\[\]]")
 
@@ -635,7 +641,9 @@ def main():
         n = unit["order"]
         title = f"Unit {n}: {unit['title']}"
         chapters.append({"number": n, "start": len(rows) + 1, "en": title, "es": title,
-                         "spoken": {"en": f"Unit {number_words(n)}. {unit['title']}."}})
+                         "spoken": {"en": f"Unit {number_words(n)}. {listen(unit['title']).rstrip('.')}."}})
+        if LEFT.search(voiced(chapters[-1]["spoken"]["en"])):
+            problems.append(f"{unit['id']}: the spoken title still has a symbol: {chapters[-1]['spoken']['en']!r}")
         for para in unit_paragraphs(course, unit, missing):
             for k, line in enumerate(para):
                 rows.append({"id": len(rows) + 1, "spanish": "", "english": line, "paragraphEnd": k == len(para) - 1})
