@@ -1,0 +1,497 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course-economics/1",
+ "title": "Learning Economics course file",
+ "description": "The one file every format of the book is made from (tools/build.py). tools/check.py holds it to the rules a schema cannot say: ideas taught before used, every worked line recomputed, every source quote and figure found in sources/, no explanation quizzed.",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "subject",
+  "title",
+  "collection",
+  "position",
+  "level",
+  "reader",
+  "example",
+  "books",
+  "sources",
+  "materials",
+  "units"
+ ],
+ "properties": {
+  "schema": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^econ-\\d+$"
+  },
+  "subject": {
+   "type": "string"
+  },
+  "title": {
+   "type": "string"
+  },
+  "collection": {
+   "type": "string"
+  },
+  "position": {
+   "type": "integer"
+  },
+  "level": {
+   "type": "string"
+  },
+  "reader": {
+   "type": "string"
+  },
+  "example": {
+   "type": "string"
+  },
+  "books": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "book",
+     "title",
+     "state"
+    ],
+    "properties": {
+     "book": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "written",
+       "not written"
+      ]
+     },
+     "plan": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "sources": {
+   "type": "object",
+   "description": "Each key names sources/<key>.txt, which keeps only the lines the book quotes.",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "title",
+     "url",
+     "who",
+     "date"
+    ],
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "who": {
+      "type": "string"
+     },
+     "date": {
+      "type": "string",
+      "description": "The date the source prints, or when it was read if it prints none."
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "materials": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "units": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "order",
+     "status",
+     "title",
+     "minutes",
+     "canDo",
+     "assumes",
+     "ideas",
+     "terms",
+     "sections",
+     "figures",
+     "cites",
+     "answers",
+     "quiz",
+     "days",
+     "explain"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^u\\d\\d-[a-z0-9-]+$"
+     },
+     "order": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "minutes": {
+      "type": "integer"
+     },
+     "canDo": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "assumes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "ideas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "kind",
+        "title",
+        "canDo",
+        "needs",
+        "quote"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^u\\d\\d\\.[a-z0-9-]+$"
+        },
+        "kind": {
+         "enum": [
+          "fact",
+          "procedure",
+          "concept",
+          "story",
+          "skill"
+         ]
+        },
+        "title": {
+         "type": "string"
+        },
+        "canDo": {
+         "type": "string"
+        },
+        "needs": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "quote": {
+         "type": "string",
+         "description": "One sentence that is in this unit's chapter, word for word."
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "terms": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "term",
+        "means"
+       ],
+       "properties": {
+        "term": {
+         "type": "string"
+        },
+        "means": {
+         "type": "string"
+        },
+        "allowEarly": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "_allowEarly": {
+         "type": "string",
+         "description": "Why an earlier unit may use the word."
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "sections": {
+      "type": "object",
+      "required": [
+       "example",
+       "exampleTitle",
+       "idea",
+       "next",
+       "problem",
+       "today",
+       "worked",
+       "yourTurn"
+      ],
+      "properties": {
+       "example": {
+        "type": "string"
+       },
+       "exampleTitle": {
+        "type": "string"
+       },
+       "idea": {
+        "type": "string"
+       },
+       "next": {
+        "type": "string"
+       },
+       "problem": {
+        "type": "string"
+       },
+       "stand": {
+        "type": "string",
+        "description": "Where economists stand on a contested question: each side at its strongest, who was asked, and what evidence can't settle."
+       },
+       "today": {
+        "type": "string"
+       },
+       "worked": {
+        "type": "string"
+       },
+       "yourTurn": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "figures": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "required": [
+        "kind",
+        "caption"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "bars",
+          "lines",
+          "market",
+          "sheets",
+          "steps"
+         ]
+        },
+        "caption": {
+         "type": "string"
+        }
+       },
+       "description": "The rest of the spec belongs to its kind; tools/figures.py reads it."
+      }
+     },
+     "cites": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "source",
+        "ideas",
+        "note"
+       ],
+       "properties": {
+        "source": {
+         "type": "string"
+        },
+        "ideas": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "note": {
+         "type": "string"
+        },
+        "quote": {
+         "type": "string"
+        },
+        "shown": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Figures that must be in the source's saved extract and in the chapter's own text. A cite has a quote, or figures, or both."
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "answers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "n",
+        "text"
+       ],
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "text": {
+         "type": "string"
+        },
+        "check": {
+         "type": "string",
+         "description": "An expression the checker works out."
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "quiz": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "concept",
+        "kind",
+        "level",
+        "question",
+        "options",
+        "correctAnswer",
+        "explanation",
+        "quote"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "concept": {
+         "type": "string"
+        },
+        "kind": {
+         "enum": [
+          "fact",
+          "procedure",
+          "concept"
+         ]
+        },
+        "level": {
+         "type": "string"
+        },
+        "question": {
+         "type": "string"
+        },
+        "options": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "correctAnswer": {
+         "type": "string"
+        },
+        "explanation": {
+         "type": "string"
+        },
+        "quote": {
+         "type": "string"
+        },
+        "wrongIdea": {
+         "type": "string"
+        },
+        "compute": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "day",
+        "new",
+        "review",
+        "do"
+       ],
+       "properties": {
+        "day": {
+         "type": "integer"
+        },
+        "new": {
+         "type": "string"
+        },
+        "review": {
+         "type": "string"
+        },
+        "do": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 7,
+      "maxItems": 7
+     },
+     "explain": {
+      "type": "object",
+      "description": "The unit's ending: a prompt answered in the reader's own words, and the points a good answer has. Never scored.",
+      "required": [
+       "prompt",
+       "points"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string"
+       },
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 3,
+        "maxItems": 6
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "_comment": {
+   "type": "string"
+  },
+  "subtitle": {
+   "type": "string"
+  }
+ },
+ "additionalProperties": false
+}
