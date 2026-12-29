@@ -167,5 +167,31 @@ class Chapters(unittest.TestCase):
         self.assertIn("spinach vitaminK", unit_problems("u04-greens", lambda u: u["usda"][0].update(prints="502%")))
 
 
+class Audiobook(unittest.TestCase):
+    """body-1's first audiobook left out a line in every unit and no check of the audio noticed."""
+
+    def test_every_sentence_of_the_chapter_is_read(self):
+        import json, re, audiobook
+        flat = lambda s: re.sub(r"\W+", "", re.sub(r"\]\([^)]*\)", "", s))
+        for unit in json.loads((audiobook.COURSE / "course.json").read_text())["units"]:
+            chapter = audiobook.chapter(unit)
+            read, rest = chapter.split("## Where this comes from")
+            read += rest.split("\n## Next")[1].split("\n## ")[0]
+            read = re.sub(r"<!--.*?-->|^# .*$|^\*\*What this unit uses.*$|^```.*$|←.*$", "", read, flags=re.M)
+            said = flat(" ".join(s for para in audiobook.script(chapter) for s in para))
+            missing = [x for line in read.split("\n") if not line.startswith("|")
+                       for x in re.split(r"(?<=[.!?])\s+", line.lstrip("-#!0123456789. ")) if flat(x) not in said]
+            missing += [c for line in read.split("\n") if line.startswith("|") and "---" not in line
+                        for c in line.strip("|").split("|") if flat(c).lower() not in said.lower()]
+            self.assertEqual(missing, [], unit["id"])
+
+    def test_the_voice(self):
+        import audiobook
+        for text, said in {"1⅔ cups canned tomatoes (400 g)": "one and two thirds cups canned tomatoes.",
+                           "¾ cup yogurt (184 g)": "three quarters of a cup yogurt.", "165°F": "one hundred and sixty-five degrees.",
+                           "Serves 4 · 25 minutes": "Serves four. twenty-five minutes."}.items():
+            self.assertEqual(audiobook.voice(audiobook.plain(text)), said)
+
+
 if __name__ == "__main__":
     unittest.main()

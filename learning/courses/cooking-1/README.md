@@ -58,3 +58,8 @@ python3 learning/courses/cooking-1/tools/storymaker.py --read u08-spices    # re
 - **Safety before flavor:** the temperature is in the method, dried beans are soaked and boiled hard for 30 minutes, and
   eggs are cooked until set.
 - **Sources go out of date.** Read units 3, 8, 9, 12 and 13 again when a large new trial or new guidelines appear.
+
+## The audiobook
+
+`python3 learning/courses/cooking-1/tools/audiobook.py DIR` writes the script and the config for the Library's builder; its
+docstring has the rest of the steps. Local voice only. Run it again after any change to a chapter.
