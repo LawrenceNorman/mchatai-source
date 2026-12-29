@@ -171,7 +171,18 @@ def quiz_questions(course, unit, calc):
 
 
 def quiz_set(course, unit, questions, chapter_text):
-    today = datetime.date.today().isoformat()
+    """The quiz set. A rebuild that changes no question keeps the date it was first written,
+    so the files and the built-files test stay still from one day to the next."""
+    quiz = quiz_set_on(datetime.date.today().isoformat(), course, unit, questions)
+    try:
+        before = json.loads((COURSE_DIR / "units" / unit["id"] / "quiz.json").read_text())
+    except (OSError, ValueError):
+        return quiz
+    kept = quiz_set_on(before.get("createdAt", quiz["createdAt"]), course, unit, questions)
+    return kept if kept == before else quiz
+
+
+def quiz_set_on(today, course, unit, questions):
     qs = []
     for q in questions:
         tag = "predict" if q["isPredict"] else q["kind"]

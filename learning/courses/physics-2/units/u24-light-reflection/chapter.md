@@ -71,7 +71,7 @@ A ray hitting a mirror at 35° from the normal leaves at 35° on the other side,
 
 A flat mirror is called a plane mirror. Light from your nose hits the mirror and bounces into your eye. Your eye, used to light travelling straight, traces the ray back in a straight line, and so sees your nose behind the glass. Every ray from your nose, traced back, meets at one point, as far behind the mirror as your nose is in front of it. That point is your nose's image.
 
-Now the prediction. The ray from your feet that reaches your eye hits the mirror halfway down between your eyes and your feet: by the law of reflection, the bounce is level halfway. Step back and your image steps back with you, and that halfway point stays exactly where it was. A mirror half your height shows all of you, wherever you stand. The common wrong idea is that stepping back fits more of you in.
+Now the prediction. The ray from your feet that reaches your eye hits the mirror halfway down between your eyes and your feet: by the law of reflection, the bounce is level halfway. Step back and your image steps back with you, and that halfway point stays exactly where it was. So stepping back shows you no more and no less: if you see head to waist up close, you see head to waist from across the room. A mirror half your height shows all of you, wherever you stand. The common wrong idea is that stepping back fits more of you in.
 
 ### Worked example: the mirror you need
 
