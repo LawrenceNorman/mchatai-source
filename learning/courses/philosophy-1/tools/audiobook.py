@@ -53,6 +53,11 @@ SAY = [
     [r"\bSo she read it\b", "So she has read it"], [r"\ball of them read it\b", "all of them have read it"],
     [r"\band no \"they think that\"", "and nothing like: they think that"],
     [r" \(Learning AI, unit 13\)", ", as Learning AI, unit 13, explains"],
+    # Heard wrong in the finished tracks (2026-12-29): Enos, Dulles, "middle lamp", "emotion", "unsaved premises".
+    [r"\bInes\b", "Inez"], [r"\bDilys\b", "Dillis"], [r"\bthe mill lamp\b", "the lamp by the mill"],
+    [r"\bgood enough for a motion\b", "good enough for the motion"], [r": unsaid premises\b", ": premises that go unsaid"],
+    [r"\bfrom one man are one man\b", "from one man count as one man"], [r"^Need: ", "By need: "],
+    [r"^Nicomachean Ethics, book V\.", "The Nicomachean Ethics, book five."],
     [r"\bMrs\.", "Missus"], [r"\bDr\.", "Doctor"], [r"\btr\. ", "translated by "], [r"Nyâya", "Nyaya"], [r"\bUS\b", "U.S."],
     [r"\bJ Epidemiol Community Health\b", "Journal of Epidemiology and Community Health"], [r"\bNIST\b", "Nist"],
     [r"\bUNOS\b", "the United Network for Organ Sharing"], [r"\bbook IV\b", "book four"], [r"\bbook III\b", "book three"],
