@@ -96,12 +96,12 @@ Project Gutenberg gives away more than 75,000 books, most of them old enough to 
 
 Answer these with the chapter closed. The answers are at the end.
 
-1. Which part of a long novel is most worth reading slowly?
+1. Where does a long novel usually show you how it wants to be read?
 
-   A. The longest chapter
-   B. The last ten pages
-   C. The first few chapters
-   D. Every page alike
+   A. In the last ten pages
+   B. On every page alike
+   C. In the first few chapters
+   D. In the longest chapter
 
 2. Which is the most useful line to write after a chapter?
 
@@ -177,7 +177,7 @@ A good reading has most of these, in any order and in your words. If you saw som
 
 ### Check yourself
 
-**1. C: The first few chapters.** The start sets up what to watch for. After that you can change speed.
+**1. C: In the first few chapters.** The start sets up what to watch for, so read it slowly. After that you can change speed.
 
 **2. A: "Nora wants the farm. Her brother has sold it. Does she know?"** A week later, the third will put you back in the story. The first only tells you that you were pleased.
 
