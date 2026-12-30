@@ -4,10 +4,12 @@
 """
 import copy
 import pathlib
+import re
 import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import audiobook  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
 import figures  # noqa: E402
@@ -76,6 +78,31 @@ class CheckTests(unittest.TestCase):
         for u in self.course["units"]:
             for spec in u["figures"].values():
                 self.assertTrue(figures.draw(build.figure_spec(u, spec)).startswith("<svg "))
+
+
+class Audiobook(unittest.TestCase):
+    ROWS, _ = audiobook.book(build.load())
+
+    def test_every_sentence_of_the_chapter_is_read(self):
+        flat = lambda t: re.sub(r"[\W_]+|Problem (?=\d)", "", t)
+        for unit in build.load()["units"]:
+            chapter = audiobook.chapter(unit).split("## Where this comes from")[0]
+            chapter = re.sub(r"!\[.*?\]\(.*?\)|<!--.*?-->|^#.*$|^[|:-]*$", "", chapter, flags=re.M)
+            read = flat(" ".join(re.sub(r"^Problem ", "", r) for p in audiobook.script(unit, audiobook.chapter(unit)) for r in p))
+            missing = [l for l in chapter.split("\n") if flat(audiobook.plain(l.lstrip("> "))) not in read]
+            self.assertEqual(missing, [], unit["id"])
+
+    def test_the_voice_meets_no_symbol(self):
+        for row in self.ROWS:
+            if "speaker" not in row:
+                self.assertIsNone(audiobook.SYMBOL.search(audiobook.voice(row["english"])), row)
+
+    def test_a_poem_keeps_its_words(self):
+        """The voice may drop marks and change spelling, never swap a word: the first build said "It was mercy"."""
+        for page, said in (("'TWAS mercy brought me from my Pagan land, / Taught my benighted soul", "Twas mercy brought me from my Pagan land, taught my benighted soul."),
+                           ("“I shot him dead because— / Because he was my foe,", "I shot him dead because... because he was my foe,"),
+                           ("In me thou see’st the twilight of such day / As after sunset fadeth in the west;", "In me thou seest the twilight of such day as after sunset fay-deth in the west;")):
+            self.assertEqual(audiobook.voice(page), said)
 
 
 if __name__ == "__main__":

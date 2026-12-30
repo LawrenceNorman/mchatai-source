@@ -11,6 +11,7 @@ text and ends in a fresh passage that the reader explains in his own words. Stat
 | `sources/cmudict-words.txt` | Dictionary entries for the words of the lines marked for the beat, and for one rhyme pattern. |
 | `units/<unit>/chapter.md`, `quiz.json`, `days.json`, `figures/` | Made by `tools/build.py`. Do not edit. |
 | `reader-accepted.json` | Disputes with the blind reader that were accepted, each with its reason. |
+| `hear.json` | Words for the audiobook only: the drawings said aloud, and what a voice cannot read as printed. |
 | `../../guides/literature/` | The map, the materials and the daily program, made by `tools/build.py`. Not in `guides/index.json`. |
 
 From `mchatai-source/`:
@@ -22,6 +23,7 @@ python3 -m unittest discover -s learning/courses/literature-1/tools -p 'test_*.p
 uv run --with simplemma==2.0.0 learning/courses/literature-1/tools/check.py --blind      # local model, waits for the lock
 python3 learning/tools/check_guide.py literature            # one known line: index.json does not list the guide
 python3 learning/courses/literature-1/tools/storymaker.py   # sends new and changed chapters; --dry-run | --read <unit>
+python3 learning/courses/literature-1/tools/audiobook.py ~/mystuff/mchatai-library/learning-literature-1-en   # then the four commands in its docstring
 ```
 
 - **Quotation marks are checked.** “Curly” marks are for the text's own words, "straight" ones for sentences the book made
