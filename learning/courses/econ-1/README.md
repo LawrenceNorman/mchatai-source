@@ -20,6 +20,7 @@ stand (units 3, 5, 11 and 12), today, where this comes from (each source quoted 
 | `tools/check.py` | The checks |
 | `tools/calc.py` | Recomputes a line of arithmetic as printed: dollars, percents and powers |
 | `tools/figures.py` | Draws the pictures: bars, lines over time, a market, balance sheets, a chain of steps |
+| `tools/pictures.py` | Draws the pictures as PNGs and, with `--upload`, makes them public for StoryMaker on every device |
 | `tools/storymaker.py` | Puts the chapters in StoryMaker, or replaces the ones that changed |
 | `tools/test_econ.py` | Tests: each plants the mistake a check exists for |
 
