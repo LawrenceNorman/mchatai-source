@@ -11,7 +11,8 @@ apart in his own words. One invented town and one quarrel run through the book. 
 | `sources/<id>.txt` | The quoted lines of each source, with a few words around them. Not whole pages. |
 | `reader-accepted.json` | Disputes with the blind reader that were accepted, each with its reason. |
 | `hear.json` | Words for the ear: each drawing and table as the audiobook says it. Change it when they change. |
-| `../../guides/philosophy/` | The map, the materials and the daily program, made by `tools/build.py`. Not in `guides/index.json`. |
+| `../../guides/philosophy/` | The map, the materials and the daily program, made by `tools/build.py`. Listed in `guides/index.json`. |
+| `tools/pictures.py` | Draws the figures as PNGs and, on the owner's word, uploads them |
 
 From `mchatai-source/`:
 
@@ -20,7 +21,8 @@ python3 learning/courses/philosophy-1/tools/build.py
 python3 learning/courses/philosophy-1/tools/check.py --notes
 python3 -m unittest discover -s learning/courses/philosophy-1/tools -p 'test_*.py'
 uv run --with simplemma==2.0.0 learning/courses/philosophy-1/tools/check.py --blind      # local model, waits for the lock
-python3 learning/tools/check_guide.py philosophy            # one known line: index.json does not list the guide
+python3 learning/tools/check_guide.py philosophy
+python3 learning/courses/philosophy-1/tools/pictures.py DIR [--upload]   # after a drawing changes
 python3 learning/courses/philosophy-1/tools/storymaker.py   # sends new and changed chapters; --dry-run | --read <unit>
 ```
 

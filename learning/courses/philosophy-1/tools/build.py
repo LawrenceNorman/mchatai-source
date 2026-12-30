@@ -154,6 +154,9 @@ def guide(course):
             "_comment": MADE, "ideas": ideas}
 
 
+AUDIOBOOK = "learning-philosophy-1-en"      # its Library item: the Mac starts the guide from this book's page
+
+
 def materials(course):
     out, by_source, lean = [], {}, {}
     for unit in course["units"]:
@@ -165,7 +168,12 @@ def materials(course):
         out.append({"id": f"{course['id']}-{unit['id']}-quiz", "kind": "quiz",
                     "title": f"Check yourself: unit {unit['order']}", "where": f"{base}/quiz.json",
                     "covers": [i["id"] for i in unit["ideas"] if "task" not in i.get("x", {})],
-                    "role": "tests", "level": course["level"], "minutes": 5})
+                    "role": "tests", "level": course["level"], "minutes": 5,
+                    "x": {"set": f"{course['id']}-{unit['id']}"}})      # the Mac opens a missed question by its set
+        out.append({"id": f"{course['id']}-{unit['id']}-audio", "kind": "audio",
+                    "title": f"{course['title']}, unit {unit['order']}, read aloud",
+                    "where": f"library:{AUDIOBOOK}?chapter={unit['order']}", "covers": covers, "role": "teaches",
+                    "level": course["level"], "minutes": 10})
         for ref in unit.get("leansOn", []):
             lean.setdefault(ref, []).extend(covers)
         for r in unit["sections"]["from"]:
