@@ -5,10 +5,9 @@
     python3 learning/courses/photo-1/tools/storymaker.py --dry-run    # say what it would send; send nothing
     python3 learning/courses/photo-1/tools/storymaker.py --read u08-sleep-window   # read one chapter back and compare
 
-The text sent is units/<id>/chapter.md without its "made by" comment. Its pictures point at figures/uNN-fN.svg;
-StoryMaker cannot see this folder, so the SVGs are copied into mChatAI+'s own Application Support
-(LearningBooks/photo-1/figures/) and the chapter names them with file:// URLs there. On a Mac that loads them; on
-another device they stay captioned links until the figures are uploaded, which is publishing and waits for his word.
+The text sent is units/<id>/chapter.md without its "made by" comment. Its pictures point at figures/NN-fN.svg;
+StoryMaker cannot see this folder, so the chapter names the public PNG of each one (tools/pictures.py, uploaded
+2026-12-29), which every device can load. If a drawing changes, run pictures.py --upload.
 
 What was sent is kept, per Mac, in learning/tools/.cache/storymaker-photo-1.json (git-ignored): the project id, and
 each chapter's id and the sha256 of the text sent. An unchanged unit is not sent again. replaceChapter refuses a
@@ -22,12 +21,14 @@ import datetime
 import hashlib
 import json
 import os
-import shutil
+import re
 import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+import pictures
 
 COURSE_DIR = Path(__file__).resolve().parent.parent              # Book 1 unless --course names another
 SOURCE = COURSE_DIR.parents[2]                                     # mchatai-source
@@ -35,17 +36,15 @@ HELPER = SOURCE.parent / "mchatai_macOS/scripts/tunnel_helper.sh"
 RECORD = SOURCE / "learning/tools/.cache/storymaker-photo-1.json"
 APP_SUPPORT = Path.home() / "Library/Containers/com.sevenhillsstudio.mChatAImac/Data/Library/Application Support/mChatAI"
 TUNNEL = APP_SUPPORT / "DebugTunnel"
-FIGURES = APP_SUPPORT / "LearningBooks/photo-1/figures"
 OUT = Path("/tmp/tunnel-out")
 TITLE = "Learning Photography"
 
 
 def use(course_id):
-    """Point the script at one book: its course folder, its record, its figures folder and its StoryMaker title."""
-    global COURSE_DIR, RECORD, FIGURES, TITLE
+    """Point the script at one book: its course folder, its record and its StoryMaker title."""
+    global COURSE_DIR, RECORD, TITLE
     COURSE_DIR = SOURCE / "learning/courses" / course_id
     RECORD = SOURCE / f"learning/tools/.cache/storymaker-{course_id}.json"
-    FIGURES = APP_SUPPORT / f"LearningBooks/{course_id}/figures"
     course = json.loads((COURSE_DIR / "course.json").read_text())
     TITLE = course.get("storymakerTitle", course["title"])
 
@@ -55,18 +54,7 @@ def chapter_text(unit_id):
     if lines and lines[0].startswith("<!--"):
         lines = lines[1:]
     text = "\n".join(lines).strip() + "\n"
-    return text.replace("](figures/", "](" + FIGURES.as_uri() + "/")
-
-
-def copy_figures(units, dry_run):
-    n = 0
-    for u in units:
-        for svg in sorted((COURSE_DIR / "units" / u["id"] / "figures").glob("*.svg")):
-            n += 1
-            if not dry_run:
-                FIGURES.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(svg, FIGURES / svg.name)
-    print(f"{'would copy' if dry_run else 'copied'} {n} figures to {FIGURES}")
+    return re.sub(r"\]\(figures/([\w-]+)\.svg\)", rf"]({pictures.URL}/\1.png)", text)
 
 
 def wait_until_idle(limit=3600):
@@ -129,7 +117,6 @@ def save_record(rec):
 def sync(dry_run):
     course = json.loads((COURSE_DIR / "course.json").read_text())
     units = sorted(course["units"], key=lambda u: u["order"])
-    copy_figures(units, dry_run)
     rec = load_record()
     if not rec["project"]:
         listed = send("listProjects", {"limit": 1000}, write=False)
