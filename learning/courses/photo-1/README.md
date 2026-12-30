@@ -22,6 +22,7 @@ links), the assignment, today, where this comes from, check yourself, your week 
 | `tools/photo.py` | Recomputes a line of arithmetic as printed; works out stops, blur, shadows and view widths |
 | `tools/figures.py` | Draws the pictures |
 | `tools/storymaker.py` | Puts the chapters in StoryMaker, or replaces the ones that changed |
+| `tools/pictures.py` | Draws the figures as PNGs and, on the owner's word, uploads them |
 | `tools/audiobook.py` | Makes the audiobook builder's script; the voice is a free local one |
 | `tools/test_photo.py` | Tests: most plant the mistake a check exists for |
 
@@ -39,6 +40,7 @@ python3 learning/tools/check_guide.py photography
 python3 learning/courses/photo-1/tools/storymaker.py --course photo-1 --dry-run
 python3 learning/courses/photo-1/tools/storymaker.py --course photo-1                   # send new or changed chapters
 python3 learning/courses/photo-1/tools/storymaker.py --course photo-1 --read u02-stop   # read one back
+python3 learning/courses/photo-1/tools/pictures.py DIR [--upload]                       # after a drawing changes
 python3 learning/courses/photo-1/tools/audiobook.py ~/mystuff/mchatai-library/learning-photography-1-en
 ```
 
