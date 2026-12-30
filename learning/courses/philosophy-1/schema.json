@@ -1,0 +1,419 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course.philosophy/1",
+ "title": "Learning Philosophy, one course file",
+ "description": "The shape of course.json. Checked by tools/check.py, which also holds the book to the rules a schema cannot say.",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "subject",
+  "title",
+  "subtitle",
+  "level",
+  "books",
+  "sources",
+  "units",
+  "collection",
+  "position"
+ ],
+ "properties": {
+  "schema": {
+   "const": "mchatai.course.philosophy/1"
+  },
+  "id": {
+   "const": "philosophy-1"
+  },
+  "books": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "book",
+     "title",
+     "state"
+    ]
+   }
+  },
+  "sources": {
+   "type": "object",
+   "description": "Source id to the page it is. sources/<id>.txt holds the quoted lines.",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "title",
+     "by",
+     "url",
+     "minutes",
+     "fetched"
+    ],
+    "properties": {
+     "x": {
+      "type": "object",
+      "properties": {
+       "rights": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "units": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/unit"
+   }
+  },
+  "collection": {
+   "type": "string",
+   "description": "The StoryMaker collection."
+  },
+  "position": {
+   "type": "integer"
+  }
+ },
+ "$defs": {
+  "unit": {
+   "type": "object",
+   "required": [
+    "id",
+    "order",
+    "status",
+    "title",
+    "minutes",
+    "canDo",
+    "assumes",
+    "ideas",
+    "terms",
+    "facts",
+    "sections",
+    "answers",
+    "quiz",
+    "days",
+    "figures",
+    "logic",
+    "calc",
+    "leansOn"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^u\\d\\d-[a-z0-9-]+$"
+    },
+    "order": {
+     "type": "integer"
+    },
+    "status": {
+     "enum": [
+      "draft",
+      "written"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "canDo": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "assumes": {
+     "type": "string"
+    },
+    "ideas": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/idea"
+     }
+    },
+    "terms": {
+     "type": "array",
+     "description": "Words this unit teaches; none may appear in an earlier unit.",
+     "items": {
+      "type": "object",
+      "required": [
+       "term",
+       "means"
+      ],
+      "properties": {
+       "allowEarly": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "facts": {
+     "type": "array",
+     "description": "A claim in the chapter (inText) and the line of the source it rests on.",
+     "items": {
+      "type": "object",
+      "required": [
+       "source",
+       "quote",
+       "inText"
+      ]
+     }
+    },
+    "sections": {
+     "type": "object",
+     "required": [
+      "problem",
+      "exampleTitle",
+      "example",
+      "idea",
+      "picture",
+      "worked",
+      "yourTurn",
+      "tell",
+      "today",
+      "from",
+      "next"
+     ],
+     "properties": {
+      "from": {
+       "type": "array",
+       "description": "Where this comes from.",
+       "items": {
+        "type": "object",
+        "required": [
+         "source",
+         "quote",
+         "note",
+         "ideas"
+        ]
+       }
+      },
+      "sourcesNote": {
+       "type": "string",
+       "description": "What is the author's wording, what is not settled, and books to read."
+      },
+      "tell": {
+       "type": "string",
+       "description": "In your own words: the prompt. Its points are in the skill idea."
+      },
+      "nextTitle": {
+       "type": "string"
+      }
+     }
+    },
+    "answers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "n",
+       "text"
+      ],
+      "properties": {
+       "logic": {
+        "$ref": "#/$defs/logic"
+       }
+      }
+     }
+    },
+    "quiz": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/question"
+     }
+    },
+    "days": {
+     "type": "array",
+     "minItems": 7,
+     "maxItems": 7,
+     "items": {
+      "type": "object",
+      "required": [
+       "day",
+       "new",
+       "review",
+       "do"
+      ]
+     }
+    },
+    "figures": {
+     "type": "object",
+     "description": "Name to a drawing spec (tools/figures.py). [[name]] on its own line in a section places it.",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "kind",
+       "caption"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "map",
+         "circles",
+         "flow",
+         "stairs",
+         "grid"
+        ]
+       }
+      }
+     }
+    },
+    "leansOn": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "<course id>/<unit id> of units in his other books; listed in materials.json."
+    },
+    "logic": {
+     "type": "array",
+     "description": "Arguments the chapter judges. tools/logic.py works each out again. [[truth:name]] prints its truth table (needs reads and says).",
+     "items": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/logic"
+       }
+      ],
+      "required": [
+       "name"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "inText": {
+        "type": "string"
+       },
+       "reads": {
+        "type": "object"
+       },
+       "says": {
+        "type": "array"
+       }
+      }
+     }
+    },
+    "calc": {
+     "type": "array",
+     "description": "Worked numbers, worked out again by Python.",
+     "items": {
+      "type": "object",
+      "required": [
+       "expr",
+       "equals",
+       "inText"
+      ]
+     }
+    }
+   }
+  },
+  "idea": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "title",
+    "canDo",
+    "needs",
+    "quote"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "concept",
+      "procedure",
+      "skill"
+     ]
+    },
+    "x": {
+     "type": "object",
+     "properties": {
+      "task": {
+       "type": "object",
+       "required": [
+        "does",
+        "check",
+        "points"
+       ],
+       "description": "An explanation in his own words, kind skill. Never quizzed and never graded: he checks it against the points.",
+       "properties": {
+        "does": {
+         "type": "string"
+        },
+        "check": {
+         "const": "self"
+        },
+        "points": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 6,
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "question": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "level",
+    "concept",
+    "question",
+    "options",
+    "correctAnswer",
+    "explanation",
+    "quote"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "concept",
+      "fact",
+      "procedure"
+     ]
+    },
+    "options": {
+     "type": "array",
+     "minItems": 4,
+     "maxItems": 4
+    },
+    "wrongIdea": {
+     "type": "string",
+     "description": "The common wrong answer, one of the options. Required for a concept or a procedure."
+    },
+    "logic": {
+     "$ref": "#/$defs/logic"
+    }
+   }
+  },
+  "logic": {
+   "type": "object",
+   "required": [
+    "premises",
+    "conclusion",
+    "holds"
+   ],
+   "description": "An argument in the small language of tools/logic.py, and whether the book says that it follows.",
+   "properties": {
+    "premises": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "conclusion": {
+     "type": "string"
+    },
+    "holds": {
+     "type": "boolean"
+    }
+   }
+  }
+ }
+}

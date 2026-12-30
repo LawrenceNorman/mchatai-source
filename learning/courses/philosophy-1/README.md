@@ -1,0 +1,30 @@
+# Learning Philosophy, Book 1 (course `philosophy-1`)
+
+Clear thinking: arguments, logic, evidence and ethics. Thirteen units; each ends in an argument that the reader takes
+apart in his own words. One invented town and one quarrel run through the book. State and findings:
+`mchatai_macOS/docs/LEARN_PHILOSOPHY_BOOK.md`.
+
+| File | What it is |
+|---|---|
+| `course.json` | The one file everything is made from. Its shape is `schema.json`. Edit this. |
+| `units/<unit>/chapter.md`, `quiz.json`, `days.json`, `figures/` | Made by `tools/build.py`. Do not edit. |
+| `sources/<id>.txt` | The quoted lines of each source, with a few words around them. Not whole pages. |
+| `reader-accepted.json` | Disputes with the blind reader that were accepted, each with its reason. |
+| `../../guides/philosophy/` | The map, the materials and the daily program, made by `tools/build.py`. Not in `guides/index.json`. |
+
+From `mchatai-source/`:
+
+```bash
+python3 learning/courses/philosophy-1/tools/build.py
+python3 learning/courses/philosophy-1/tools/check.py --notes
+python3 -m unittest discover -s learning/courses/philosophy-1/tools -p 'test_*.py'
+uv run --with simplemma==2.0.0 learning/courses/philosophy-1/tools/check.py --blind      # local model, waits for the lock
+python3 learning/tools/check_guide.py philosophy            # one known line: index.json does not list the guide
+python3 learning/courses/philosophy-1/tools/storymaker.py   # sends new and changed chapters; --dry-run | --read <unit>
+```
+
+- **Logic:** an argument that the book judges has a `logic` row. `tools/logic.py` tries every case. `L -> B`, `~B`, `&`,
+  `|` for if-then; `all A B`, `no A B`, `some A B`, `is x A` for kinds of thing. `[[truth:name]]` prints a truth table.
+- **Tasks** ("In your own words") are kind `skill` with `x.task { does, check, points }`. Never quizzed, never graded.
+- **A new source:** add it to `sources` in `course.json`, and put the quoted line, copied from the page, in
+  `sources/<id>.txt`. Translations must be in the public domain.
