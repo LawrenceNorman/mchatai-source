@@ -38,6 +38,9 @@ BEFORE = [
     [r"\bISO\b", "I S O"], [r"\b(\d+)x\b", r"\1 times"],
     [r"\b(\d{1,2}):00\b", r"\1"], [r"\b(\d{1,2}):(\d\d)\b", r"\1 \2"], [r"\ba\.m\.(?=[;,]?\s|$)", "AM"], [r"\bp\.m\.", "PM"],
     [r"^View in a departure yard.*twilight, Chicago, Ill\.", "A railroad yard at twilight, Chicago"], [r" \(AS[^)]*\)", ""], [r"\bR\.R\. yard", "railroad yard"],
+    # Heard wrong in the finished tracks (2026-12-29): "worse than the dark parts", "threads are missed", "Holle", "incorrect"
+    [r"like sand, worst in the dark parts", "like sand. The dark parts have the most of it"], [r"\bthreads or mist\b", "threads, or a mist"],
+    [r"^Sun Rays—Paula, Berlin, Alfred", "Sun Rays, with Paula, in Berlin. By Alfred"], [r"\bInes\b", "Inez"], [r"\b[Ff]-number", "F number"], [r"a face and correct for it", "a face, and they correct for it"],
     [r"picture of\s*…\.?", "picture of, dot dot dot."], [r"\b240, 200 and 120\b", "240, then 200, then 120"],
     [r"\bf/(\d+(?:\.\d+)?)", r"f \1"], [r"\bMP\b", "megapixels"],
 ]
