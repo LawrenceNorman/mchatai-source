@@ -63,6 +63,15 @@ FIRST = [
 SAY = [
     [r"\bNASA\b", "Nasa"], [r"\bUS\b", "U S"], [r"\b1990s\b", "nineteen nineties"], [r"\b2000s\b", "two thousands"], [r"\b1800s\b", "eighteen hundreds"],
     [r"\bTromsø\b", "Tromsuh"], [r"\bNuuk\b", "Nook"], [r"\bKiritimati\b", "Kirismas"], [r"\bKiribati\b", "Kiribas"],
+    # Heard wrong on the first voicing: "casino", "scene", "choroplith", "Ohu", and a dropped zero in 0.00001.
+    [r"\bcosine\b", "co-sine"], [r"\bSyene\b", "Sigh-eenee"], [r"\bchoropleth\b", "korra-pleth"], [r"\bOahu\b", "Oh-ah-hoo"],
+    [r"\bzero point zero zero zero zero one\b", "zero point zero, zero, zero, zero, one,"],
+    # "Width, too big by" was heard as "with two big by".
+    [r"^Width, too big by:", "How many times too wide:"], [r"^Area, too big by:", "How many times too large in area:"],
+    # The table counts in thousands of tons; "twenty-three thousand thousand" was heard as 23,000.
+    [r"twenty-three thousand thousand tons, Chile five thousand three hundred and Peru two thousand seven hundred",
+     "twenty-three million tons, Chile five point three million and Peru two point seven million"],
+    [r"^Chile and Peru together: (?=five thousand)", "In thousands of tons, Chile and Peru together: "],
     [r"\bQuito\b", "Keeto"], [r"\bMurray–Darling\b", "Murray Darling"], [r"¡", ""],
     [r"\s*=\s*", " is "], [r"\s*\+\s*", " plus "], [r"\s*−\s*", " minus "], [r"\s*÷\s*", " divided by "],
     [r"\bsaid to someone or written down", "said to someone, or written down"],
