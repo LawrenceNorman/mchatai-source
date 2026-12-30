@@ -120,6 +120,10 @@ def guide(course):
     return {"_comment": MADE, "schema": "mchatai.guide/1", "id": "economics", "course": course["id"], "title": course["title"], "ideas": ideas}
 
 
+AUDIOBOOK = "learning-economics-1-en"     # its Library item: chapter n is unit n
+AUDIO_MINUTES = [8, 9, 9, 8, 10, 9, 9, 9, 9, 9, 10, 10, 10]     # the published tracks, unit 1 first
+
+
 def materials(course):
     out, cited = [], {}
     for unit in course["units"]:
@@ -129,7 +133,11 @@ def materials(course):
         out += [{"id": f"{course['id']}-{unit['id']}-chapter", "kind": "book", "title": f"{course['title']}, unit {unit['order']}: {unit['title']}",
                  "where": f"{base}/chapter.md", "covers": covers, "role": "teaches", "level": course["level"], "minutes": unit["minutes"]},
                 {"id": f"{course['id']}-{unit['id']}-quiz", "kind": "quiz", "title": f"Check yourself: unit {unit['order']}",
-                 "where": f"{base}/quiz.json", "covers": quizzed, "role": "tests", "level": course["level"], "minutes": 5}]
+                 "where": f"{base}/quiz.json", "covers": quizzed, "role": "tests", "level": course["level"], "minutes": 5,
+                 "x": {"set": f"{course['id']}-{unit['id']}"}},      # the Mac opens a missed question by its set
+                {"id": f"{course['id']}-{unit['id']}-audio", "kind": "audio", "title": f"{course['title']}, unit {unit['order']}, read aloud",
+                 "where": f"library:{AUDIOBOOK}?chapter={unit['order']}", "covers": covers, "role": "teaches", "level": course["level"],
+                 "minutes": AUDIO_MINUTES[unit["order"] - 1]}]
         for c in unit["cites"]:
             cited.setdefault(c["source"], [])
             cited[c["source"]] += [i for i in c["ideas"] if i not in cited[c["source"]]]
