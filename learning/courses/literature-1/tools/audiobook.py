@@ -59,7 +59,7 @@ SAY = [
     # Heard wrong in the finished tracks (2026-12-29): "em", "yams", "for death", "Leah", "sweetly", "bishy", "simula"...
     [r"\biamb(s?)\b", r"eye-amb\1"], [r"\bfadeth\b", "fay-deth"], [r"\b(lea|Lea)\b", "lee"], [r"\bherd wind\b", "herd wined"],
     [r"\bWheatley\b", "Wheetley"], [r"\bBysshe\b", "Bish"], [r"\bOreads\b", "Oree-ads"], [r"\bsimile\b", "simmily"], [r"\bSimile\b", "Simmily"],
-    [r"\bvestige\b", "vestidge"], [r"\bcoursing\b", "coarsing"], [r"\bploughboy", "plowboy"], [r"\bAyscough\b", "Ace-coff"],
+    [r"\bvestige\b", "vestidge"], [r"\bcoursing\b", "coarsing"], [r"\bploughboy", "plowboy"], [r"\bAyscough\b", "Ace-coff"], [r"\bposies\b", "pozies"],
     [r"\bquiero\b", "key-arrow"], [r"\bacordarme\b", "ah-cor-dar-may"],
     # Verse: a dash at a line end is a halt, any other dash a comma; a line end inside a sentence is only a space,
     # and the capital after it goes, because a voice stops before a capital.
