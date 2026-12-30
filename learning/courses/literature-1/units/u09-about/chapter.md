@@ -73,7 +73,7 @@ Now look at the title. A disciple is a follower. Who is following whom? The pool
 3. Write a better one for the mustard seed.
 4. "The moral is: don't be vain." What does that leave out of Wilde's page?
 5. A friend says, "You can read it any way you like." Another says, "There's only one correct reading." Answer both, in a sentence each.
-6. Someone's reading of "The Golf Links" in unit 7 is: "Outdoor exercise is good for you." It is a sentence. Which question stops it?
+6. Someone's reading of "The Chimney Sweeper" in unit 7 is: "Children should do their duty." It is a sentence, and the last line seems to say it. Which question stops it?
 
 ## Read this one yourself
 
@@ -177,7 +177,7 @@ So far the words on the page have been enough. Sometimes they aren't. There is a
 
 **5.** To the first: then show me the lines. To the second: here are two, and both can.
 
-**6.** Question 2. No line says that the men are the better for it. And question 3: “laboring children” fights it.
+**6.** Question 3. The words “my father sold me” and “coffins of black” both fight it. So does the cold morning.
 
 ### Read this one yourself
 

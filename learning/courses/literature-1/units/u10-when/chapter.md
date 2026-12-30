@@ -75,7 +75,7 @@ Four dates. Read the first line of the poem again with the second one in mind.
 2. A friend reads line 6 and thinks that *die* has to do with death. What do you say?
 3. "She was enslaved, so the poem must be secretly furious." Which of the two traps is this?
 4. "It says mercy, so she was grateful, and that's the end of it." What has this reader skipped?
-5. Unit 7 had “The golf links lie so near the mill”, from a book of 1917. Congress had passed a law against child labor in 1916. In 1918 the Supreme Court struck it down. What does that add to the poem? What doesn't it change?
+5. Blake printed "The Chimney Sweeper", from unit 7, in 1789. In 1788 Parliament had passed a law that no boy under eight could be made a sweep. What does that add to the poem? What doesn't it change?
 6. You find a letter from 1850 in which a man calls his dinner "awful". What should you check before you feel sorry for him?
 
 ## Read this one yourself
@@ -114,7 +114,7 @@ A photograph goes round with an angry caption. A famous man is quoted saying som
 
 **[Paul Laurence Dunbar](https://www.nps.gov/people/paul-laurence-dunbar.htm)**, US National Park Service. “He was the eldest of two children born to Joshua and Matilda, who were former slaves” On Dunbar's parents.
 
-**[Keating-Owen Child Labor Act (1916)](https://www.archives.gov/milestone-documents/keating-owen-child-labor-act)**, US National Archives. “Although Congress passed the Keating-Owen Act and President Woodrow Wilson signed it into law, the Supreme Court ruled that it was unconstitutional” For problem 5.
+**[Chimney Sweepers Act 1788](https://education-uk.org/documents/acts/1788-chimney-sweepers-act.html)**, The Parliament of Great Britain. “employed in the Capacity of a Climbing Boy or Chimney Sweeper, who shall be under the Age of eight Years” For problem 5. The Act fined anyone who took on a boy as young as that.
 
 ## Check yourself
 
@@ -185,7 +185,7 @@ You have crossed two hundred and fifty years. Now cross a language. When you rea
 
 **4.** Lines 5 to 8: the scorn, the quotation marks, and “Remember”.
 
-**5.** It adds urgency. This was an argument going on that very year, and readers knew it. It doesn't change the four lines, or the two words that have changed places.
+**5.** It adds that people knew. The law itself speaks of the boys' “Miseries”. And a boy whose tongue could “scarcely cry” his trade is the very boy it was meant for. It doesn't change a word of the last line, or what the poem has shown you before you get there.
 
 **6.** Whether *awful* meant bad yet. It used to mean full of awe. A good dictionary gives the dates of each meaning.
 

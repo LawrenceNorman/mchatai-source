@@ -31,12 +31,12 @@ Li Bai wrote this in China in the 700s. It has four lines of five characters. He
 > I lift up my head and look full at the full moon, the dazzling moon.  
 > I drop my head, and think of the home of old days.
 
-**Witter Bynner and Kiang Kang-hu, 1929**
+**Herbert A. Giles, 1901**
 
-> So bright a gleam on the foot of my bed—  
-> Could there have been a frost already?  
-> Lifting myself to look, I found that it was moonlight.  
-> Sinking back again, I thought suddenly of home.
+> I wake, and moonbeams play around my bed,  
+> Glittering like hoar-frost to my wondering eyes;  
+> Up towards the glorious moon I raise my head,  
+> Then lay me down,—and thoughts of home arise.
 
 **L. Cranmer-Byng, 1909**
 
@@ -65,30 +65,30 @@ No version can keep everything. There are the words, the order they come in, the
 
 ## A picture
 
-![The last two rows are where they part company.](figures/11-main.svg)
+![Only one of the three keeps the mistake about the frost.](figures/11-main.svg)
 
 Read down a column to see one translator's habits.
 
 ## Worked example
 
-**What is in all of them?** Light by the bed. Someone thinks that it may be frost. They look up, see the moon, look down, and think of home. So we can trust that much without a word of Chinese.
+**What is in all of them?** Light by the bed. Frost comes into it somehow. Someone looks up at the moon, and then thinks of home. So we can trust that much without a word of Chinese.
 
 **Where do they differ?**
 
-*The two heads.* The gloss has *raise head* and then *lower head*: one small movement up, and one down. Ayscough and Lowell keep the pair exactly: “I lift up my head” and “I drop my head”. Bynner has “Lifting myself to look” and “Sinking back again”. He gives us a whole body getting tired. The heads are gone.
+*The frost.* The gloss has *suspect*. For a moment the person in the bed gets it wrong, and thinks that there is frost on the ground. Ayscough and Lowell keep the mistake: “I wonder if that can be frost on the floor?” In Giles the light is “Glittering like hoar-frost to my wondering eyes”. That is a simile. His speaker knows that it is moonlight, and tells you what it looks like. It is pretty, and nobody is fooled. The moment of being half awake has gone, and only “wondering” is left of it.
 
-*When do we learn that it is the moon?* In the Chinese, *moon* is there in the first line. Bynner holds it back. He starts with “So bright a gleam” and says *moonlight* only in line 3: “I found that it was moonlight”. So for two lines we make the same mistake as the person in the bed. It isn't in the gloss. It is a clever way of giving English readers the feeling of being half awake.
+*The two heads.* The gloss has *raise head* and then *lower head*: one small movement up, and one down. Ayscough and Lowell keep the pair exactly: “I lift up my head” and “I drop my head”. Giles has “I raise my head” and then “lay me down”. The first half is there. Then a whole body goes back to bed.
 
-*What has been added?* Cranmer-Byng has ten lines where there were four. “So bright, so cold, so frail” has only *bright* behind it. Nothing at all in the gloss stands behind “my dreams” or “dreams of thee”. He kept something the other two let go, though: rhyme. The Chinese rhymes, and so does he, *trail* with *frail*, *gleams* with *dreams*. He paid for it in words.
+*What has been added?* Giles begins “I wake”, and nobody wakes in the gloss. Cranmer-Byng has ten lines where there were four. “So bright, so cold, so frail” has only *bright* behind it. Nothing at all in the gloss stands behind “my dreams” or “dreams of thee”. These two kept something that the first pair let go, though: rhyme. The Chinese rhymes. So does Giles, *bed* with *head*, and he does it in four lines. So does Cranmer-Byng, *trail* with *frail*. They paid for it in words.
 
-*What is home?* The last two characters are *old* and *home-place*. Ayscough and Lowell have “the home of old days”. Bynner has “home”. Cranmer-Byng has “My Fatherland, of thee!” That is a flag, where the gloss has a front door.
+*What is home?* The last two characters are *old* and *home-place*. Ayscough and Lowell have “the home of old days”. Giles has “home”. Cranmer-Byng has “My Fatherland, of thee!” That is a flag, where the gloss has a front door.
 
-Which one is best? If you want to know what Li Bai put on the page, start with the first. If you want to feel it, perhaps the second. If someone gave you only the third, you would think that he was a different kind of poet. That is why you ask for two.
+Which one is best? If you want to know what Li Bai put on the page, start with the first. If you want to hear that it was a short, rhymed thing that people could learn by heart, perhaps the second. If someone gave you only the third, you would think that he was a different kind of poet. That is why you ask for two.
 
 ## Your turn
 
 1. Together first. Which words in “Like hoar-frost on the margin of my dreams” have something in the gloss behind them, and which don't?
-2. The gloss says *suspect*. Compare “I wonder if that can be frost on the floor?” with “Could there have been a frost already?” What small thing did Bynner add?
+2. The gloss says *think* in the last line. Compare “and think of the home of old days” with “and thoughts of home arise”. What small thing did Giles change?
 3. Someone says: "Li Bai was a patriot. He calls China his Fatherland." What would you check?
 4. Write your own version, from the gloss. Use twenty words or fewer. What did you keep?
 5. *Don Quixote* begins: “En un lugar de la Mancha, de cuyo nombre no quiero acordarme”. John Ormsby has “In a village of La Mancha, the name of which I have no desire to call to mind”. *No quiero* means *I don't want*, and *acordarme* means *to remember*. Say it in plainer English. Has Ormsby changed the tone?
@@ -122,7 +122,7 @@ Your phone will turn a page of Korean into English in a second. It gives you one
 
 **[靜夜思 (Quiet Night Thought)](https://zh.wikisource.org/wiki/%E9%9D%9C%E5%A4%9C%E6%80%9D)**, Li Bai. “牀前明月光” The text used here is the best-known one. Older Chinese collections print one or two characters differently, and in some of them the moon is over a mountain. So even the original comes in versions.
 
-**[In the Quiet Night](https://en.wikisource.org/wiki/The_Jade_Mountain/In_the_Quiet_Night)**, Li Bai, tr. Witter Bynner and Kiang Kang-hu, in The Jade Mountain. “Sinking back again, I thought suddenly of home.” Bynner's last line.
+**[I wake, and moonbeams play around my bed](https://www.gutenberg.org/ebooks/43711)**, Li Bai, tr. Herbert A. Giles, in A History of Chinese Literature. “Then lay me down,—and thoughts of home arise.” Giles's last line. He gives the poem no title.
 
 **[Old pond](https://www.gutenberg.org/ebooks/42735)**, Matsuo Bashō, tr. Lafcadio Hearn, in Exotics and Retrospectives. “Old pond—frogs jumping in—sound of water.” Hearn prints it in an essay about frogs.
 
@@ -173,7 +173,7 @@ Five to ten minutes a day. The next card waits until you want it.
 |---|---|---|---|
 | 1 | Read The problem, the gloss and the three versions. | What is context? | Read your favorite of the three aloud. |
 | 2 | Read The idea. | What can no translation keep all of? | Look at a label printed in two languages and compare them. |
-| 3 | Read the worked example. | Who holds back the moon, and why? | Find one more word that only one of them has. |
+| 3 | Read the worked example. | What happened to the frost in Giles, and what was lost? | Find one more word that only one of them has. |
 | 4 | Read Your turn. | Where does the Fatherland come from? | Write your own version, for problem 4. |
 | 5 | Read the frog, twice. | What are the four steps for a metaphor? | Say your comparison aloud, or write it down. |
 | 6 | Read Today and the answers. | What do you do when only one version has a word? | Check yourself, with the chapter closed. |
@@ -189,7 +189,7 @@ You have just learned a lot about a poem by putting another beside it. That work
 
 **1.** *Frost* does. *Hoar* only tells you what kind. *Margin* and *dreams* have nothing behind them.
 
-**2.** The word “already”. Now it is a season as well as a floor: is it winter so soon? It makes you feel that time is passing.
+**2.** Who is doing it. In the gloss and in the first version, the person thinks. In Giles, the thoughts come by themselves, and the person lies there and has them.
 
 **3.** Another version. The other two say *home*. The Fatherland belongs to Cranmer-Byng.
 

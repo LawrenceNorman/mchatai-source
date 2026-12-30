@@ -28,7 +28,8 @@ python3 learning/courses/literature-1/tools/audiobook.py ~/mystuff/mchatai-libra
 
 - **Quotation marks are checked.** “Curly” marks are for the text's own words, "straight" ones for sentences the book made
   up. A quoted string must be in one of the unit's `texts`, letter for letter, or be listed in its `ownWords`.
-- **A new text:** published in 1930 or earlier, and the translation too. Put it in `sources/<id>.txt` (five lines about where
+- **A new text:** published in 1930 or earlier, and by a writer (and a translator) who died long enough ago that it is free
+  outside the United States too: the audiobook goes to every country. Put it in `sources/<id>.txt` (five lines about where
   it is from, `-----`, the passage), add it to `sources` in `course.json` and to the unit's `texts`, and print it with
   `[[text:id]]`. Never type a passage into a chapter.
 - **Line numbers, counts, rhymes, beats** each have a row (`lines`, `counts`, `scan`) that code looks up again.

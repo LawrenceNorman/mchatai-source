@@ -137,7 +137,7 @@ Five to ten minutes a day. The next card waits until you want it.
 
 | Day | Something new | A look back | Something to do |
 |---|---|---|---|
-| 1 | Read The problem and the windmills, with two voices. | What does "I, too" answer? | Find the long book that you mean to read, and put it where you sit. |
+| 1 | Read The problem and the windmills, with two voices. | What does the reply to the shepherd turn round? | Find the long book that you mean to read, and put it where you sit. |
 | 2 | Read The idea. | What are the four questions for a reading? | Read its first page. Who is speaking? |
 | 3 | Read the worked example. | What is the pattern on the windmill page? | Read ten more pages of your book. |
 | 4 | Read Your turn. | What goes in a log line? | Do problems 1, 5 and 6 on paper. |

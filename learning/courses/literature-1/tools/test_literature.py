@@ -55,8 +55,8 @@ class CheckTests(unittest.TestCase):
 
     def test_a_late_text_is_caught(self):
         course = copy.deepcopy(self.course)
-        course["sources"]["fog"]["x"]["published"] = "1936"
-        self.assertIn("rights: fog", "\n".join(check.run(course)[0].problems))
+        course["sources"]["symphony"]["x"]["published"] = "1936"
+        self.assertIn("rights: symphony", "\n".join(check.run(course)[0].problems))
 
     def test_numbers_are_caught(self):
         self.assertIn("no row checks it", self.add(1, "worked", "Look at line 19."))

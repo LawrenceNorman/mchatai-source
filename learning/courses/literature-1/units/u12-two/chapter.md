@@ -13,48 +13,75 @@
 
 "Compare these two poems." It was a school exercise, and it came out as two lists stuck together: this one has rhymes, that one doesn't. But put the right two side by side and something happens that neither can do alone. One of them shows you what the other left out.
 
-## The text: two poems about singing
+## The text: an invitation and a reply
 
-Walt Whitman's poem was first printed in 1860. Langston Hughes, a young Black poet, put his at the end of his first book in 1926.
+Christopher Marlowe died in 1593. His poem was soon famous, and other poets answered it. The best-known reply is usually given to Sir Walter Raleigh. In the first, a shepherd is speaking. In the second, the woman answers him.
 
-**Whitman, "I Hear America Singing"**
+To *prove* is to try. A *kirtle* is a gown, and *swains* are young men. *Philomel* is the nightingale, and *gall* is something bitter.
 
-> I hear America singing, the varied carols I hear,  
-> Those of mechanics, each one singing his as it should be blithe and strong,  
-> The carpenter singing his as he measures his plank or beam,  
-> The mason singing his as he makes ready for work, or leaves off work,  
-> The boatman singing what belongs to him in his boat, the deckhand singing on the steamboat deck,  
-> The shoemaker singing as he sits on his bench, the hatter singing as he stands,  
-> The wood-cutter’s song, the ploughboy’s on his way in the morning, or at noon intermission or at sundown,  
-> The delicious singing of the mother, or of the young wife at work, or of the girl sewing or washing,  
-> Each singing what belongs to him or her and to none else,  
-> The day what belongs to the day—at night the party of young fellows, robust, friendly,  
-> Singing with open mouths their strong melodious songs.
+**Marlowe, "The Passionate Shepherd to His Love"**
 
-**Hughes, "Epilogue"**
-
-> I, too, sing America.
+> Come live with me and be my Love,  
+> And we will all the pleasures prove  
+> That hills and valleys, dales and fields,  
+> Or woods or steepy mountain yields.
 >
-> I am the darker brother.  
-> They send me to eat in the kitchen  
-> When company comes,  
-> But I laugh,  
-> And eat well,  
-> And grow strong.
+> And we will sit upon the rocks,  
+> And see the shepherds feed their flocks  
+> By shallow rivers, to whose falls  
+> Melodious birds sing madrigals.
 >
-> Tomorrow,  
-> I’ll sit at the table  
-> When company comes.  
-> Nobody’ll dare  
-> Say to me,  
-> “Eat in the kitchen,”  
-> Then.
+> And I will make thee beds of roses  
+> And a thousand fragrant posies,  
+> A cap of flowers, and a kirtle  
+> Embroidered all with leaves of myrtle.
 >
-> Besides,  
-> They’ll see how beautiful I am  
-> And be ashamed,—
+> A gown made of the finest wool  
+> Which from our pretty lambs we pull;  
+> Fair-lined slippers for the cold,  
+> With buckles of the purest gold.
 >
-> I, too, am America.
+> A belt of straw and ivy-buds  
+> With coral clasps and amber studs.  
+> And if these pleasures may thee move,  
+> Come live with me and be my Love.
+>
+> The shepherd swains shall dance and sing  
+> For thy delight each May morning:  
+> If these delights thy mind may move,  
+> Then live with me and be my Love.
+
+**Raleigh, "Her Reply"**
+
+> If all the world and love were young,  
+> And truth in every shepherd’s tongue,  
+> These pretty pleasures might me move  
+> To live with thee and be thy Love.
+>
+> But Time drives flocks from field to fold;  
+> When rivers rage and rocks grow cold;  
+> And Philomel becometh dumb,  
+> The rest complains of cares to come.
+>
+> The flowers do fade, and wanton fields  
+> To wayward Winter reckoning yields:  
+> A honey tongue, a heart of gall,  
+> Is fancy’s spring, but sorrow’s fall.
+>
+> Thy gowns, thy shoes, thy beds of roses,  
+> Thy cap, thy kirtle, and thy posies,  
+> Soon break, soon wither—soon forgotten,  
+> In folly ripe, in reason rotten.
+>
+> Thy belt of straw and ivy-buds,  
+> Thy coral clasps and amber studs,—  
+> All these in me no means can move  
+> To come to thee and be thy Love.
+>
+> But could youth last, and love still breed,  
+> Had joys no date, nor age no need,  
+> Then these delights my mind might move  
+> To live with thee and be thy Love.
 
 ## The idea
 
@@ -74,30 +101,30 @@ Each row starts from the same spot in both poems.
 
 ## Worked example
 
-**What do they share?** America, singing, and a whole country seen through people at work. And two words. Whitman opens with “I hear America singing”. Hughes opens with “I, too, sing America.”
+**What do they share?** Nearly everything. They have twenty-four lines each, rhymed in pairs, with the same beat. They have the same list of presents. And they have the same last words, turned round: “live with me and be my Love” comes back as “live with thee and be thy Love”.
 
 **Where do they part?**
 
-*The word “too”.* You don't walk into a room and say "me too" unless someone was talking. Hughes's poem starts in the middle of a conversation. It makes you look round for the other speaker, and there is Whitman.
+*The first word.* The shepherd opens with “Come”. Nobody has to have spoken before him. She opens with “If”: “If all the world and love were young”. You don't say no unless someone has asked. Her poem starts in the middle of a conversation. It makes you look round for the other speaker, and there he is.
 
-*The place.* Whitman's people sing where they work: a bench, a boat, a field. Nobody is sent anywhere. In Hughes, “They send me to eat in the kitchen / When company comes”. One poem has a whole country in it, and the other has one house.
+*The presents.* He piles them up: “beds of roses”, “A cap of flowers, and a kirtle”. She goes down his list, “Thy cap, thy kirtle, and thy posies”, and says “Soon break, soon wither”. She hasn't added a thing. She has let them get old.
 
-*The time.* Whitman gives us a day, from morning to “at night the party of young fellows”. It could be any day, or every day. Hughes gives us now, and then “Tomorrow”. His poem has a change in it, and Whitman's doesn't need one.
+*The time.* His poem has one season, “each May morning”. Hers has a clock in it: “Time drives flocks from field to fold”. He says that they will “sit upon the rocks”. She says that “rocks grow cold”.
 
-*The end.* Hughes starts with “I, too, sing America” and ends with “I, too, am America.” One word has moved from *sing* to *am*.
+*The end.* Her last lines are nearly a yes: “Then these delights my mind might move”. One word higher up holds it back: “But could youth last”.
 
-**What do I see in Whitman now?** Read his list again: mechanics, a carpenter, a mason, a boatman, a mother, a girl sewing. It is generous. It takes in women at work, and young men at a party. And as you go down it you now find yourself asking who isn't there. The poem doesn't say that anyone is missing. It can't, because it doesn't notice. I had read it many times before I did.
+**What do I see in Marlowe now?** Read his list again. It is lovely, and it makes you want to go. Now you find yourself asking what each thing will look like in November. The roses, the posies, the cap of flowers, the belt of straw: most of it would be gone. And there is a line that I had gone straight past: “Fair-lined slippers for the cold”. So he knows that it gets cold. He mentions it once, as a present, and hurries on.
 
-**And in Hughes, because of Whitman?** That he isn't asking to be let in. Whitman's singers each sing “what belongs to him or her and to none else”. Hughes takes that at its word. This belongs to me as well, he says, and I'm strong: “And eat well, / And grow strong.”
+**And in the reply, because of Marlowe?** That she isn't sour. By itself it might be a sermon about how nothing lasts. Beside his poem, you can hear how well she has listened. She has his list by heart, down to the “coral clasps and amber studs”. You don't learn a thing like that if you aren't a little tempted.
 
-Did Hughes have this very poem in mind? The words can't prove it. They don't need to. Read the two together once, and you can't read either alone again.
+Is she? The words can't prove it. But read the two together once, and you can't read either alone again.
 
 ## Your turn
 
-1. Together first. Read Hughes's first line without “too”. What has gone?
-2. Both poems use the word *strong*. Who is strong in each, and what is it for?
-3. A friend says: "Hughes wins. Whitman was blind." Make it a comparison without a prize.
-4. Go back to Dickens's fog in unit 4 and Sandburg's in unit 5. Name one thing they share, one place where they part, and one thing you notice in Sandburg because of Dickens.
+1. Together first. Read the first line of the reply without “If”. What has gone?
+2. Compare his “If these delights thy mind may move” with her “Then these delights my mind might move”. He says *may* and she says *might*. What does that do?
+3. A friend says: "Raleigh wins. Marlowe was a dreamer." Make it a comparison without a prize.
+4. Go back to Dickens's fog in unit 4 and Wilde's in unit 5. Name one thing they share, one place where they part, and one thing you notice in Wilde because of Dickens.
 5. Which pair is worth comparing, and why? (a) A sonnet and a phone bill. (b) Two songs about leaving home.
 6. Think of a song that you know in two versions by different singers. What did the second one make you hear in the first?
 
@@ -127,7 +154,7 @@ A film gets remade. A singer covers an old song. Someone answers a post by repea
 
 **[Tradition and the Individual Talent](https://www.gutenberg.org/ebooks/57795)**, T. S. Eliot, in The Sacred Wood. “No poet, no artist of any art, has his complete meaning alone.” Eliot goes on: you must set him among the dead, for contrast and comparison.
 
-**[Epilogue (I, too)](https://www.gutenberg.org/ebooks/74745)**, Langston Hughes, in The Weary Blues. “They’ll see how beautiful I am / And be ashamed,—” Near the end of the poem, which is often printed now under the title "I, Too".
+**[The Compleat Angler](https://www.gutenberg.org/ebooks/683)**, Izaak Walton. “an answer to it, which was made by Sir Walter Raleigh, in his younger days.” A book about fishing, from 1653. A milkmaid sings Marlowe's song in it, and her mother sings the answer. It is one of our reasons for giving the reply to Raleigh, because it was first printed without his name.
 
 ## Check yourself
 
@@ -154,10 +181,10 @@ Answer these with the chapter closed. The answers are at the end.
    C. "The book and the film are both good."
    D. "The book can tell you her thoughts, and the film has her face."
 
-4. A poem begins, "No, I will not come and live with you." What does the first word suggest?
+4. A poem begins, "No, I don't want your umbrella." What does the first word suggest?
 
-   A. That the poem will end happily
-   B. That it answers something said before
+   A. That it answers something said before
+   B. That the poem will end happily
    C. That the poem has lost its first few lines
    D. That the speaker is always rude
 
@@ -174,10 +201,10 @@ Five to ten minutes a day. The next card waits until you want it.
 
 | Day | Something new | A look back | Something to do |
 |---|---|---|---|
-| 1 | Read The problem and both poems, aloud. | What did Bynner add to Li Bai? | Say what the two poems share, in one sentence. |
+| 1 | Read The problem and both poems, aloud. | What did Giles add to Li Bai? | Say what the two poems share, in one sentence. |
 | 2 | Read The idea. | Why start with what is shared? | Notice one thing today that answers something older. |
-| 3 | Read the worked example. | What does "too" do? | Read Whitman again and look for who isn't there. |
-| 4 | Read Your turn. | What can Whitman do that Hughes can't? | Do problems 3 and 4 on paper. |
+| 3 | Read the worked example. | What does the word "if" do in the reply? | Read Marlowe again and look for the cold. |
+| 4 | Read Your turn. | What can Marlowe do that Raleigh can't? | Do problems 3 and 4 on paper. |
 | 5 | Read Herrick and Omar. | What does a sonnet promise? | Say your comparison aloud, or write it down. |
 | 6 | Read Today and the answers. | What are the two traps with context? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Play two versions of one song and say what changed. |
@@ -190,13 +217,13 @@ Everything so far has fitted on a page or two. Now for the thing you may have bo
 
 ### Your turn
 
-**1.** The other speaker. "I sing America" is a boast. “I, too” is an answer.
+**1.** The doubt. "All the world and love were young" is a happy memory. “If” tells you that they aren't young, and that somebody has been talking as though they were.
 
-**2.** Whitman's “strong melodious songs” belong to young men at a party. Hughes grows strong alone in a kitchen, and he is going to need it.
+**2.** *May* leaves the door open. It could still happen. *Might* comes after “could youth last”, and youth can't. She has shut the door, politely.
 
-**3.** Something like: "Whitman can hold a whole country in eleven lines, and Hughes can show you what it is like to be left out of them." Each does what the other can't.
+**3.** Something like: "Marlowe can make you want to go, and Raleigh can make you see what you would have to forget." Each does what the other can't.
 
-**4.** They share the weather. In Dickens it gets into people, and in Sandburg it only sits and looks. After Dickens, I notice that there are no people in Sandburg's poem.
+**4.** They share London, the river and the fog. In Dickens it gets into people, and in Wilde it only hangs there. After Dickens, I notice how few people there are in Wilde: one “passer-by”, as small as a midge.
 
 **5.** (b). They share something, so the differences will mean something. You could try (a) for a joke: the joke would be that they have nothing in common.
 
@@ -220,6 +247,6 @@ A good reading has most of these, in any order and in your words. If you saw som
 
 **3. D: "The book can tell you her thoughts, and the film has her face."** The last one says what each can do that the other can't. The second gives two prizes and says nothing.
 
-**4. B: That it answers something said before.** *No* needs a question. Somewhere there is a poem, or a person, that asked.
+**4. A: That it answers something said before.** *No* needs a question. Somewhere there is a poem, or a person, that asked.
 
 **5. A: Words that send you back to another text.** A line that comes back within one poem is a repeat. An echo points outside.

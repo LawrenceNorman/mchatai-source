@@ -89,17 +89,24 @@ You can say that you find the poem too sweet. Some readers do. But notice the st
 
 ## Read this one yourself
 
-Carl Sandburg published this in 1916. It is the whole poem.
+This is by Oscar Wilde, who died in 1900. It is the whole poem. An *omnibus* is a bus, and in his day horses pulled it. A *midge* is a tiny fly. The *Temple* is a part of London beside the Thames.
 
-> The fog comes  
-> on little cat feet.
+> An omnibus across the bridge  
+> Crawls like a yellow butterfly,  
+> And, here and there, a passer-by  
+> Shows like a little restless midge.
 >
-> It sits looking  
-> over harbor and city  
-> on silent haunches  
-> and then moves on.
+> Big barges full of yellow hay  
+> Are moored against the shadowy wharf,  
+> And, like a yellow silken scarf,  
+> The thick fog hangs along the quay.
+>
+> The yellow leaves begin to fade  
+> And flutter from the Temple elms,  
+> And at my feet the pale green Thames  
+> Lies like a rod of rippled jade.
 
-In three to five sentences, take it apart. Say what the two share, and what the poem leaves out. Then set it beside Dickens's fog: same weather, but what is different?
+Take the fog. The poem uses a simile for it, and the four steps work just as well. In three to five sentences, say what the two share, and what the poem leaves out. Then set it beside Dickens's fog: same city, same river, but what is different?
 
 ## Today
 
@@ -160,7 +167,7 @@ Five to ten minutes a day. The next card waits until you want it.
 | 2 | Read The idea. | What is the difference between *like* and *is*? | Catch one simile that someone says today. |
 | 3 | Read the worked example. | When does she first say *bird*? | Say what a real bird has that this one doesn't. |
 | 4 | Read Your turn. | What stays behind in "time is money"? | Do problem 5: three worn-out metaphors. |
-| 5 | Read Sandburg's fog. | How many times did Dickens say *fog*? | Say your reading of the cat, or write it down. |
+| 5 | Read Wilde's yellow poem. | How many times did Dickens say *fog*? | Say your reading of the scarf, or write it down. |
 | 6 | Read Today and the answers. | What are the four steps for taking a metaphor apart? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Learn "Hope" by heart. It is twelve lines. |
 
@@ -188,11 +195,11 @@ You read "Hope" for what it says. Read it aloud and something else is there: a b
 
 A good reading has most of these, in any order and in your words. If you saw something else and can point at the line, keep it:
 
-- Fog is seen as a cat, and the poem never says *cat* except through the feet: “on little cat feet”.
-- What carries over: it is quiet, it arrives without asking, it sits and looks, and it leaves when it likes: “and then moves on”.
-- What stays behind: claws, hunger, a home. This cat wants nothing and belongs to nobody.
-- The poem is short and has no rhyme. It comes and goes as the fog does.
-- Dickens's fog gets into people and hurts them. This one only looks. The weather is the same, and the seeing is different.
+- The fog is seen as a scarf. The word *like* is there, “like a yellow silken scarf”, so it is a simile.
+- What carries over: it is long, soft and yellow, and it hangs.
+- What stays behind: a scarf is clean and keeps somebody warm. A London fog was yellow with coal smoke, and it made people cough.
+- The whole poem works this way. A bus is “like a yellow butterfly”, and a passer-by is “like a little restless midge”. Big, dirty things turn small and pretty.
+- Dickens's fog gets into people and hurts them. This one only hangs there to be looked at. The city is the same, and the seeing is different.
 
 ### Check yourself
 

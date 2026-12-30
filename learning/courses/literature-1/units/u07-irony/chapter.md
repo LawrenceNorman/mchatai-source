@@ -13,14 +13,39 @@
 
 "Great meeting," says your friend, and you know at once whether she means it. You heard her voice. On a page there is no voice, and people get this wrong all the time. They miss the joke, or they find one that isn't there. So how do you know?
 
-## The text: The Golf Links
+## The text: The Chimney Sweeper
 
-This is a whole poem, by Sarah N. Cleghorn. It is in her book of 1917. *Golf links* are a golf course. The *mill* is a cotton mill, or something like it: a factory.
+This is a whole poem, by William Blake. It is in his *Songs of Innocence*, from 1789. In England then, small boys were sent up chimneys to brush out the soot, because a man wouldn't fit. They walked the streets early, crying "Sweep!" for work. The speaker is one of them. When he began he was so little that it came out as “weep”.
 
-> The golf links lie so near the mill  
-> That almost every day  
-> The laboring children can look out  
-> And see the men at play.
+> When my mother died I was very young,  
+> And my father sold me while yet my tongue  
+> Could scarcely cry ‘Weep! weep! weep! weep!’  
+> So your chimneys I sweep, and in soot I sleep.
+>
+> There’s little Tom Dacre, who cried when his head,  
+> That curled like a lamb’s back, was shaved; so I said,  
+> ‘Hush, Tom! never mind it, for, when your head’s bare,  
+> You know that the soot cannot spoil your white hair.’
+>
+> And so he was quiet, and that very night,  
+> As Tom was a-sleeping, he had such a sight!—  
+> That thousands of sweepers, Dick, Joe, Ned, and Jack,  
+> Were all of them locked up in coffins of black.
+>
+> And by came an angel, who had a bright key,  
+> And he opened the coffins, and set them all free;  
+> Then down a green plain, leaping, laughing, they run  
+> And wash in a river, and shine in the sun.
+>
+> Then naked and white, all their bags left behind,  
+> They rise upon clouds, and sport in the wind:  
+> And the angel told Tom, if he’d be a good boy,  
+> He’d have God for his father, and never want joy.
+>
+> And so Tom awoke, and we rose in the dark,  
+> And got with our bags and our brushes to work.  
+> Though the morning was cold, Tom was happy and warm:  
+> So, if all do their duty, they need not fear harm.
 
 ## The idea
 
@@ -38,29 +63,29 @@ If you can't find step 2, leave the line alone. Not liking what a text says does
 
 ## A picture
 
-![Two words have changed places, and the poem doesn't mention it.](figures/07-main.svg)
+![The boy says one thing. The poem has shown you another.](figures/07-main.svg)
 
-The words in each column belong in the other one.
+The boy tells you both columns. He never sets them side by side.
 
 ## Worked example
 
-**Face value.** Some golf links are near a factory. The factory has windows. Children look out and see people playing. The tone is mild, even pleasant. It could be a line on a postcard. The words “almost every day” make it sound like a treat.
+**Face value.** Take the last line: “So, if all do their duty, they need not fear harm.” It is what grown-ups tell children. Work hard, be good, and nothing bad will happen to you. The whole poem has that tone. It is gentle, even cheerful, with the bounce of a nursery rhyme. The boy is being kind to a smaller one.
 
-**What clashes?** Read the last line and ask who should be in it. *The children are at play, and the men are at work.* That is how the sentence goes in a sane world. Here it is the other way round: “laboring children”, and “men at play”.
+**What clashes?** Go back up and ask what has already happened to these boys. One lost his mother, and then “my father sold me”. He sleeps in soot. Tom has had his head shaved, and he cried. In Tom's dream the sweepers are “locked up in coffins of black”, and a chimney is black and narrow too. That is a great deal of harm, and not one of them had failed to do his duty.
 
-She has moved two words and nothing else. She doesn't comment. There isn't an angry word in the poem. Look for *shame*, *cruel* or *wrong*. They aren't there.
+Now look at the word *all*. “So, if all do their duty”. Does that take in the father who sold him?
 
-**Who sees it?** The voice seems not to notice that anything is odd, and that is why it works. You do the noticing. If she had written, "It is a disgrace that children work while rich men play golf", you could agree or argue. As it is, you have had the thought yourself before you could put up a hand to stop it.
+**Who sees it?** Not the boy. He isn't joking. He is comforting Tom, and he believes it. “Though the morning was cold, Tom was happy and warm”. He gives you the cold and goes straight past it. You do the noticing. Look for *shame*, *cruel* or *wrong* in the poem. They aren't there. If Blake had written, "It is a disgrace to sell a child", you could agree or argue. As it is, you have had the thought yourself before you could put up a hand to stop it.
 
-And look at the word *near*. “The golf links lie so near the mill”. So near that they can see each other. The men could look up as well. The poem doesn't say whether they do.
+And look at one small word in line 4: “So your chimneys I sweep”. *Your.* The boy is talking to somebody with a fireplace.
 
-So the reading is this. *The poem is angry, and it shows it by not raising its voice.* I point at “laboring children”, at “men at play”, and at the calm of “almost every day”.
+So the reading is this. *The last line is ironic. The boy means it, and the poem has shown you why it isn't true.* I point at “my father sold me”, at “the morning was cold”, and at how calmly he says them both.
 
 ## Your turn
 
 1. Together first. A meeting was meant to take twenty minutes. Three hours later a man closes his laptop and says, "Well, that flew by." What do the words claim? What clashes?
-2. In the poem, change “at play” to "playing golf". It means the same. What is lost?
-3. Someone says: "The poem never says that child labor is wrong, so you are reading that in." Answer them.
+2. In line 4, change “your chimneys” to "the chimneys". What is lost?
+3. Someone says: "The poem never says that the work is bad for them, so you are reading that in." Answer them.
 4. Here is the line that opens *Pride and Prejudice*: “It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.” The next sentence says that the families nearby see such a man as “the rightful property of some one or other of their daughters”. So who is really in want of what?
 5. "Lovely morning," said my sister, and she opened the curtains on a blue sky. Is it ironic?
 6. In unit 1 the old soldier says “quaint and curious war is!” Is he being ironic? Is the poem?
@@ -81,7 +106,7 @@ Computers find this hard, for the reason you have just seen: the clash is often 
 
 ## Where this comes from
 
-**[Keating-Owen Child Labor Act (1916)](https://www.archives.gov/milestone-documents/keating-owen-child-labor-act)**, US National Archives. “The 1900 census revealed that approximately 2 million children were working in mills, mines, fields, factories, stores, and on city streets across the United States.” So the poem's children were not made up.
+**[Chimney Sweepers Act 1788](https://education-uk.org/documents/acts/1788-chimney-sweepers-act.html)**, The Parliament of Great Britain. “various complicated Miseries, to which Boys employed in climbing and cleansing of Chimneys are liable” Parliament, in the year before the poem. So Blake's boys were not made up, and it was no secret.
 
 **[A Modest Proposal](https://www.gutenberg.org/ebooks/1080)**, Jonathan Swift. “Therefore let no man talk to me of other expedients: Of taxing our absentees at five shillings a pound” Near the end, the speaker waves away the sensible ideas. *Expedients* are ways of fixing something. They are the ones Swift wanted.
 
@@ -134,7 +159,7 @@ Five to ten minutes a day. The next card waits until you want it.
 |---|---|---|---|
 | 1 | Read The problem and the poem. | What is subtext? | Say the poem aloud in a pleasant voice, then in an angry one. |
 | 2 | Read The idea. | What are the three steps? | Notice one thing today that was said and not meant. |
-| 3 | Read the worked example. | Which two words changed places? | Tell someone the poem. It is four lines. |
+| 3 | Read the worked example. | What clashes with the poem's last line? | Read the poem to someone, and stop after the last line. See what they say. |
 | 4 | Read Your turn. | Why isn't the sister's "Lovely morning" ironic? | Do problems 2, 3 and 4 on paper. |
 | 5 | Read the passage from Swift. | Is the speaker of a poem its author? | Say your reading of it, or write it down. |
 | 6 | Read Today and the answers. | Where was the clash in the old soldier's *quaint*? | Check yourself, with the chapter closed. |
@@ -142,7 +167,7 @@ Five to ten minutes a day. The next card waits until you want it.
 
 ## Next
 
-Four lines can do a great deal if they are the right four. Some poems start with the number of lines already fixed. Next: why anyone would want that.
+Blake used twenty-four lines here. He could have used twenty, or thirty. Some poems start with the number of lines already fixed. Next: why anyone would want that.
 
 ## Answers
 
@@ -150,9 +175,9 @@ Four lines can do a great deal if they are the right four. Some poems start with
 
 **1.** They claim that the time went quickly. The clock says three hours. Everyone in the room can see both, so he is joking, and tired.
 
-**2.** *Play* is the children's word. Once it is gone, nothing in the line belongs to someone else, and the clash is weaker.
+**2.** You are. With *your*, the boy is speaking to whoever holds the book, and it is their soot that he sleeps in. With *the*, it is nobody's.
 
-**3.** No line says it. But the poem puts “laboring children” and “men at play” side by side and stops there. That arrangement is in the text, and you can point at it.
+**3.** No line says it. But the poem gives you “my father sold me” and “coffins of black” first, and “they need not fear harm” last. That arrangement is in the text, and you can point at it.
 
 **4.** The families want a rich husband for a daughter. The sentence says that it is the man who wants a wife. The grand tone, “a truth universally acknowledged”, dresses up what the neighbors hope for.
 
