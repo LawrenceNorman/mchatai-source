@@ -10,6 +10,7 @@ apart in his own words. One invented town and one quarrel run through the book. 
 | `units/<unit>/chapter.md`, `quiz.json`, `days.json`, `figures/` | Made by `tools/build.py`. Do not edit. |
 | `sources/<id>.txt` | The quoted lines of each source, with a few words around them. Not whole pages. |
 | `reader-accepted.json` | Disputes with the blind reader that were accepted, each with its reason. |
+| `hear.json` | Words for the ear: each drawing and table as the audiobook says it. Change it when they change. |
 | `../../guides/philosophy/` | The map, the materials and the daily program, made by `tools/build.py`. Not in `guides/index.json`. |
 
 From `mchatai-source/`:
@@ -28,3 +29,5 @@ python3 learning/courses/philosophy-1/tools/storymaker.py   # sends new and chan
 - **Tasks** ("In your own words") are kind `skill` with `x.task { does, check, points }`. Never quizzed, never graded.
 - **A new source:** add it to `sources` in `course.json`, and put the quoted line, copied from the page, in
   `sources/<id>.txt`. Translations must be in the public domain.
+- **Audiobook:** `tools/audiobook.py` writes its script and stops at any symbol; the docstring has the build, check and
+  publish commands. A test fails if a sentence of a chapter is not read.

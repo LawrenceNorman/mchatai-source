@@ -92,5 +92,27 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(build.truth_table(row).count("**yes**"), 1)
 
 
+class Audiobook(unittest.TestCase):
+    def test_every_sentence_of_the_chapter_is_read(self):
+        """Down to its sources, each chapter is heard whole. Drawings and tables are told in the words of hear.json."""
+        import json, re, audiobook
+        flat = lambda s: re.sub(r"\W+", "", s)
+        course = json.loads((audiobook.COURSE / "course.json").read_text())
+        hear = json.loads((audiobook.COURSE / "hear.json").read_text())["units"]
+        for unit in course["units"]:
+            h = hear[str(unit["order"])]
+            chapter = (audiobook.COURSE / "units" / unit["id"] / "chapter.md").read_text()
+            chapter = chapter[:chapter.index("## Where this comes from")]
+            for old, new in h.get("swap", {}).items():
+                chapter = chapter.replace(old, new)
+            if "after" in h:
+                chapter = re.sub(r"(?s)(## A picture\n).*?(?=\n## )", r"\1", chapter)
+            chapter = re.sub(r"!\[.*?\]\(.*?\)|<!--.*?-->|^#.*$|^\|.*$|\*\*(What you need|After this).*", "", chapter, flags=re.M)
+            said = flat(" ".join(s for para in audiobook.unit_paragraphs(course, unit, h) for s in para))
+            missing = [s for para in audiobook.blocks(chapter) for s in para
+                       if flat(s) not in said and flat(re.sub(r"^\d+\. ", "", s)) not in said]
+            self.assertEqual(missing, [], unit["id"])
+
+
 if __name__ == "__main__":
     unittest.main()
