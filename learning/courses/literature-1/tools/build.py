@@ -32,6 +32,8 @@ GUIDE_DIR = LEARNING / "guides" / "literature"
 BLIND_CACHE = LEARNING / "tools" / ".cache" / "blind-literature-1.json"
 MADE = "Made from learning/courses/literature-1/course.json by learning/courses/literature-1/tools/build.py. Do not edit."
 LETTERS = "ABCD"
+AUDIOBOOK = "learning-literature-1-en"     # its Library item: chapter n is unit n
+AUDIO_MINUTES = [8, 9, 8, 8, 8, 8, 9, 8, 9, 8, 10, 10, 9]     # the published tracks, unit 1 first
 
 
 def load():
@@ -174,7 +176,12 @@ def materials(course):
         out.append({"id": f"{course['id']}-{unit['id']}-quiz", "kind": "quiz",
                     "title": f"Check yourself: unit {unit['order']}", "where": f"{base}/quiz.json",
                     "covers": [i["id"] for i in unit["ideas"] if "task" not in i.get("x", {})],
-                    "role": "tests", "level": course["level"], "minutes": 5})
+                    "role": "tests", "level": course["level"], "minutes": 5,
+                    "x": {"set": f"{course['id']}-{unit['id']}"}})      # the Mac opens a missed question by its set
+        out.append({"id": f"{course['id']}-{unit['id']}-audio", "kind": "audio",
+                    "title": f"{course['title']}, unit {unit['order']}, read aloud",
+                    "where": f"library:{AUDIOBOOK}?chapter={unit['order']}", "covers": covers, "role": "teaches",
+                    "level": course["level"], "minutes": AUDIO_MINUTES[unit["order"] - 1]})
         for ref in unit.get("leansOn", []):
             lean.setdefault(ref, []).extend(covers)
         for r in unit["sections"]["from"]:

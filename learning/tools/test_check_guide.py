@@ -32,7 +32,9 @@ def good():
         {"id": "u00.chapter", "kind": "book", "where": "source:learning/courses/maths-1/units/u00-ratio/chapter.md",
          "covers": ["u00.ratio"], "role": "teaches", "level": "school", "minutes": 8},
         {"id": "u01.quiz", "kind": "quiz", "where": "source:learning/courses/maths-1/units/u01-slope/quiz.json",
-         "covers": ["u01.slope"], "role": "tests", "level": "school"},
+         "covers": ["u01.slope"], "role": "tests", "level": "school", "x": {"set": "maths-1-u01"}},
+        {"id": "u00.quiz", "kind": "quiz", "where": "source:learning/courses/maths-1/units/u00-ratio/quiz.json",
+         "covers": ["u00.ratio"], "role": "tests", "level": "school", "x": {"set": "maths-1-u00"}},
     ]}
     program = {"schema": "mchatai.program/1", "id": "maths", "course": "maths-1", "title": "Maths", "units": [
         {"id": "u00-ratio", "order": 0, "title": "Ratio", "canDo": "Scale a recipe", "idea": "u00.ratio",
@@ -44,7 +46,8 @@ def good():
     quizzes = {"maths-1-u00": {"id": "maths-1-u00", "questions": [{"id": "q1", "concept": "u00.ratio"}]},
                "maths-1-u01": {"id": "maths-1-u01", "questions": [{"id": "q1", "concept": "rise over run"}]}}
     index = {"schema": "mchatai.guides/1", "guides": [{"id": "maths", "course": "maths-1", "units": 2}]}
-    files = {"learning/courses/maths-1/units/u00-ratio/chapter.md", "learning/courses/maths-1/units/u01-slope/quiz.json"}
+    files = {"learning/courses/maths-1/units/u00-ratio/chapter.md", "learning/courses/maths-1/units/u01-slope/quiz.json",
+             "learning/courses/maths-1/units/u00-ratio/quiz.json"}
     return guide, materials, program, chapters, quizzes, index, files
 
 
@@ -89,6 +92,7 @@ class CheckGuideTests(unittest.TestCase):
             (lambda g, m, *_: m["materials"][0].update(role="explains"), "role must be one of"),
             (lambda g, m, *_: m["materials"][0].update(where="chapter.md"), "where must start with"),
             (lambda g, m, *_: m["materials"][0].update(where="source:learning/gone.md"), "does not exist"),
+            (lambda g, m, *_: m["materials"][1].pop("x"), "no quiz material names its set maths-1-u01"),
             (lambda g, m, p, *_: p["units"][0]["days"].pop(), "needs day cards 1 to 7"),
             (lambda g, m, p, *_: p["units"][0]["days"][2]["new"].update(material="u00.video"), "which is not in the materials list"),
             (lambda g, m, p, *_: p["units"][0]["days"][2]["review"].update(mode="later"), "review mode must be one of"),

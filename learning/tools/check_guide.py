@@ -177,6 +177,12 @@ def check(guide, materials, program, chapters, quizzes, index=None, files=None):
         for covered in row.get("covers", []):
             if covered not in ideas:
                 say(f"material {ident}: covers {covered}, which is not on the map")
+    # A review of due or missed questions names each by its set, and the app finds the set's file through the quiz
+    # material that names it (x.set: Mac LearnGuideRules.quizPaths). With none, that review has nothing to open.
+    named = {(row.get("x") or {}).get("set") for row in known.values() if row.get("kind") == "quiz"}
+    for set_id, unit in set_unit.items():
+        if set_id not in named:
+            say(f"program unit {unit.get('id')}: no quiz material names its set {set_id} (x.set)")
 
     # ── the day cards ─────────────────────────────────────────────────────────
     for unit in units:

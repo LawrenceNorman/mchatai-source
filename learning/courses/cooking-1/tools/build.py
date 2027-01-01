@@ -28,6 +28,8 @@ GUIDE_DIR = LEARNING / "guides" / "cooking"
 BLIND_CACHE = LEARNING / "tools" / ".cache" / "blind-cooking-1.json"
 MADE = "Made from learning/courses/cooking-1/course.json by learning/courses/cooking-1/tools/build.py. Do not edit."
 LETTERS = "ABCD"
+AUDIOBOOK = "learning-cooking-1-en"     # its Library item: chapter n is unit n
+AUDIO_MINUTES = [12, 11, 10, 10, 11, 11, 10, 12, 12, 11, 10, 11, 12]     # the published tracks, unit 1 first
 LEVELS = {"settled": "Settled.", "promising": "Promising.", "notShown": "Not shown."}
 
 
@@ -147,7 +149,11 @@ def materials(course):
         out += [{"id": f"{course['id']}-{unit['id']}-chapter", "kind": "book", "title": f"{course['title']}, unit {unit['order']}: {unit['title']}",
                  "where": f"{base}/chapter.md", "covers": covers, "role": "teaches", "level": course["level"], "minutes": unit["minutes"]},
                 {"id": f"{course['id']}-{unit['id']}-quiz", "kind": "quiz", "title": f"Check yourself: unit {unit['order']}",
-                 "where": f"{base}/quiz.json", "covers": quizzed, "role": "tests", "level": course["level"], "minutes": 5}]
+                 "where": f"{base}/quiz.json", "covers": quizzed, "role": "tests", "level": course["level"], "minutes": 5,
+                 "x": {"set": f"{course['id']}-{unit['id']}"}},      # the Mac opens a missed question by its set
+                {"id": f"{course['id']}-{unit['id']}-audio", "kind": "audio", "title": f"{course['title']}, unit {unit['order']}, read aloud",
+                 "where": f"library:{AUDIOBOOK}?chapter={unit['order']}", "covers": covers, "role": "teaches", "level": course["level"],
+                 "minutes": AUDIO_MINUTES[unit["order"] - 1]}]
         for c in unit["cites"]:
             cited.setdefault(c["source"], [])
             cited[c["source"]] += [i for i in c["ideas"] if i not in cited[c["source"]]]
