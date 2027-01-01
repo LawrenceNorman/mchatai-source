@@ -1,0 +1,153 @@
+{
+ "id": "u13-offer",
+ "order": 13,
+ "title": "Reading an offer before signing",
+ "minutes": 25,
+ "canDo": [
+  "Find the four numbers on a loan offer and check them against each other",
+  "Compare two offers by their total of payments, not their monthly payment",
+  "Spot an add-on in the amount financed and say what it costs"
+ ],
+ "assumes": ["APR, from unit 4", "what a credit score changes, from unit 5", "the cushion, from unit 3", "what the cushion can carry, from unit 10"],
+ "ideas": [
+  {"id": "u13.four", "kind": "fact", "title": "The four numbers of the box", "canDo": "Name the four numbers and what each one is",
+   "needs": ["u04.apr"], "quote": "Four numbers stand at the top of it."},
+  {"id": "u13.compare", "kind": "procedure", "title": "The same loan, two offers", "canDo": "Work out a total of payments and a finance charge, and compare two offers",
+   "needs": ["u13.four", "u05.cost"], "quote": "The payment times the number of payments is the total of payments."},
+  {"id": "u13.term", "kind": "concept", "title": "The payment hides the term", "canDo": "Say why a lower payment can cost more",
+   "needs": ["u13.compare"], "quote": "Any payment can be reached by stretching the term."},
+  {"id": "u13.addons", "kind": "concept", "title": "Add-ons", "canDo": "Find an add-on in the amount financed and say what it costs with interest",
+   "needs": ["u13.four", "u10.carry"], "quote": "One that is folded into the loan raises the amount financed, and you pay interest on it for the whole term."},
+  {"id": "u13.before", "kind": "fact", "title": "Before, not after", "canDo": "Say what the federal cooling-off rule covers and what it does not",
+   "needs": [], "quote": "The time to compare is before you sign."},
+  {"id": "u13.task", "kind": "skill", "title": "Two pages, side by side", "canDo": "Lay out the four numbers of two offers and check them",
+   "needs": ["u13.compare"], "quote": "Find the four numbers on each and write them side by side, with the number of payments."},
+  {"id": "u13.habit", "kind": "skill", "title": "One night", "canDo": "Wait a night before signing",
+   "needs": ["u13.before"], "quote": "Wait one night before you sign any contract that runs longer than a year"}
+ ],
+ "terms": [
+  {"term": "amount financed", "means": "what you are borrowing, with anything folded into the loan"},
+  {"term": "finance charge", "means": "the interest and fees paid over the whole loan, in dollars"},
+  {"term": "total of payments", "means": "every payment of a loan added up"},
+  {"term": "loan term", "means": "how long a loan runs"},
+  {"term": "add-on", "means": "an optional extra sold with a loan, such as a service contract"}
+ ],
+ "does": [
+  {"id": "u13.task", "kind": "task", "heading": "Two pages, side by side",
+   "prompt": "Take two offers for the same thing, or one loan contract you signed in the past. Find the four numbers on each and write them side by side, with the number of payments. Then check each box with the two sums of this unit.",
+   "points": [
+    "The four numbers are copied from the box, not from an advertisement",
+    "The number of payments is written beside the payment",
+    "The payment times the number of payments matches the total of payments",
+    "Every add-on is listed with its price",
+    "You can say in one sentence which offer costs less, and by how much"
+   ]}
+ ],
+ "habit": {"id": "u13.habit", "does": "Wait one night before you sign any contract that runs longer than a year", "times": 1, "every": "month", "log": "self",
+           "note": "In a month with no contract, read the four numbers on one offer that came in the mail."},
+ "findings": [
+  {"claim": "Lenders and dealers have to give a loan's costs in a disclosure before the contract is signed", "level": "settled", "source": "cfpb-tila",
+   "quote": "The federal Truth-in-Lending Act (TILA) requires lenders and dealers to provide you with certain disclosures – before you sign your contract – that explain your auto loan's costs and terms."},
+  {"claim": "A longer loan lowers the payment and raises the interest paid", "level": "settled", "source": "cfpb-auto-terms",
+   "quote": "A longer loan can reduce your monthly payment, but you pay more interest over the life of the loan."},
+  {"claim": "A federal rule gives every car buyer three days to cancel", "level": "notShown", "source": "ftc-cooling",
+   "quote": "The Cooling-Off Rule gives you three days to cancel certain sales made at your home, workplace, or dormitory, or at a seller's temporary location, like a hotel or motel room, convention center, fairground, or restaurant."}
+ ],
+ "figures": {
+  "f1": {"kind": "bars", "caption": "What each offer costs by its last payment. The dealer's offer comes to $26,772: the $17,500 borrowed for the car, $2,000 of add-ons, and $7,272 of interest. The credit union's comes to $20,890: the same $17,500, and $3,390 of interest.",
+         "bars": [
+          {"label": "The dealer, 84 months", "parts": [["The car", 17500], ["Add-ons", 2000], ["Interest", 7272]]},
+          {"label": "The credit union, 60 months", "parts": [["The car", 17500], ["Interest", 3390]]}
+         ],
+         "max": 30000, "ticks": [0, 10000, 20000, 30000], "unit": "dollars paid by the end of the loan"}
+ },
+ "cites": [
+  {"source": "cfpb-tila", "ideas": ["u13.four", "u13.compare"], "note": "The disclosure, and each of its terms.",
+   "quote": "Total of Payments – The sum of all the payments that you will have made at the end of your loan term."},
+  {"source": "cfpb-auto-terms", "ideas": ["u13.term", "u13.addons"], "note": "The words of a car loan, one by one.",
+   "quote": "A longer loan also puts you at risk for negative equity, which is when you owe more on the vehicle than the vehicle is worth."},
+  {"source": "fed-g19", "ideas": ["u13.compare"], "note": "What banks charge on car loans, each quarter.",
+   "shown": ["7.17"], "year": 2026},
+  {"source": "ftc-cooling", "ideas": ["u13.before"], "note": "What the three-day rule covers.",
+   "quote": "The Cooling-Off Rule gives you three days to cancel certain sales made at your home, workplace, or dormitory"},
+  {"source": "cfpb-counseling", "ideas": ["u13.task"], "note": "Who a credit counselor is.",
+   "quote": "Credit counseling organizations can advise you on your money and debts"}
+ ],
+ "answers": [
+  {"n": 1, "text": "The total of payments is 48 × $295 = $14,160. The finance charge is $14,160 − $12,000 = $2,160.", "check": "48*295-12000", "value": "$2,160"},
+  {"n": 2, "text": "Offer D has the lower payment. Offer C comes to $23,340 and offer D to $24,408, so C costs $1,068 less.", "check": "72*339-60*389", "value": "$1,068"},
+  {"n": 3, "text": "72 × $21.50 = $1,548, which is $348 more than its price.", "check": "72*21.5", "value": "$1,548"},
+  {"n": 4, "text": "No. 66 × $410 = $27,060, so $500 on the page is unexplained. Ask what it is before signing.", "check": "66*410", "value": "$27,060"},
+  {"n": 5, "text": "The four numbers of the box, and the number of payments. Or the price of the car first, with the loan talked about after."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u13.four", "kind": "fact", "level": "remember",
+   "question": "On a loan disclosure, what is the finance charge?",
+   "options": [
+    "The interest and fees over the whole loan",
+    "The amount borrowed, before any interest is added",
+    "The payment that is due on the loan each month",
+    "The fee for paying the whole loan off early"
+   ],
+   "correctAnswer": "The interest and fees over the whole loan",
+   "explanation": "The finance charge is the cost of the loan in dollars: the total of payments minus the amount financed.",
+   "quote": "The total of payments minus the amount financed is the finance charge."},
+  {"id": "q02", "concept": "u13.compare", "kind": "procedure", "level": "apply",
+   "question": "A loan has 48 payments of $250. What is its total of payments?",
+   "options": ["$10,000", "$12,000", "$12,500", "$15,000"],
+   "correctAnswer": "$12,000", "compute": "48*250",
+   "explanation": "48 × $250 = $12,000.",
+   "quote": "The payment times the number of payments is the total of payments."},
+  {"id": "q03", "concept": "u13.compare", "kind": "procedure", "level": "apply",
+   "question": "A loan's amount financed is $15,000 and its total of payments is $18,300. What is the finance charge?",
+   "options": ["$1,830", "$3,300", "$15,000", "$33,300"],
+   "correctAnswer": "$3,300", "compute": "18300-15000",
+   "explanation": "$18,300 − $15,000 = $3,300.",
+   "quote": "The total of payments minus the amount financed is the finance charge."},
+  {"id": "q04", "concept": "u13.term", "kind": "concept", "level": "understand",
+   "question": "A dealer offers Kim the same car loan two ways, at the same rate: $410 a month for 60 months, or $330 a month for 84 months. What does the lower payment mean?",
+   "options": [
+    "More interest in total, paid over more years",
+    "A cheaper loan, since each payment is smaller",
+    "The same total cost, spread out more evenly",
+    "A lower rate, since the lender waits longer"
+   ],
+   "correctAnswer": "More interest in total, paid over more years",
+   "wrongIdea": "A cheaper loan, since each payment is smaller",
+   "explanation": "Stretching the term lowers each payment and adds payments. The balance is owed longer, so more interest is paid.",
+   "quote": "A longer loan lowers the payment, and you pay more interest over its life."},
+  {"id": "q05", "concept": "u13.addons", "kind": "concept", "level": "understand",
+   "question": "At signing, Raj sees a $1,500 service contract inside the amount financed on his car loan. What is true of it?",
+   "options": [
+    "It is optional, and interest is charged on it",
+    "It is required by law on every financed car",
+    "It is free, since it is not in the car's price",
+    "It lowers the rate the lender is allowed to charge"
+   ],
+   "correctAnswer": "It is optional, and interest is charged on it",
+   "wrongIdea": "It is required by law on every financed car",
+   "explanation": "An add-on is a separate purchase. Folded into the loan, it is borrowed money like the rest.",
+   "quote": "Add-ons are optional."},
+  {"id": "q06", "concept": "u13.before", "kind": "concept", "level": "understand",
+   "question": "Pat signed for a car at a dealership yesterday and wants to cancel under \"the three-day rule\". Does the federal cooling-off rule cover the sale?",
+   "options": [
+    "No. It covers certain sales at homes and temporary sites",
+    "Yes. Any purchase can be cancelled within three days of signing",
+    "Yes, as long as the car has not been driven off the lot",
+    "No, because the rule was written for used cars only"
+   ],
+   "correctAnswer": "No. It covers certain sales at homes and temporary sites",
+   "wrongIdea": "Yes. Any purchase can be cancelled within three days of signing",
+   "explanation": "The rule gives three days for certain sales made at a home or a seller's temporary location. A dealer's own lot is neither.",
+   "quote": "A car bought at the dealer's own lot is not one of them."}
+ ],
+ "days": [
+  {"day": 1, "new": "The box: four numbers at the top of every loan disclosure.", "review": "What is an APR, from unit 4?", "do": "Find one loan paper of your own, or an offer from the mail, and find the box."},
+  {"day": 2, "new": "Two checks: payment times payments, and total minus amount financed.", "review": "Name the four numbers.", "do": "Run both checks on that page."},
+  {"day": 3, "new": "The payment hides the term.", "review": "48 payments of $250. The total of payments?", "do": "Work problems 1 and 2 of Your turn."},
+  {"day": 4, "new": "Add-ons raise the amount financed.", "review": "Why can a lower payment cost more?", "do": "Look for anything in the amount financed that is not the thing you bought."},
+  {"day": 5, "new": "The same loan, two offers.", "review": "Is an add-on required?", "do": "Work problems 3 and 4 of Your turn."},
+  {"day": 6, "new": "Before, not after: what the three-day rule covers.", "review": "How do you make two offers the same loan?", "do": "Write your four numbers side by side for two offers."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Open your page from unit 1 and write next month's date at the top."}
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "id": "u09-local", "order": 9, "title": "The city, the county and the school board", "minutes": 25,
+ "canDo": [
+  "Name the local governments an address sits in, and what each one runs",
+  "Tell a council-manager town from a mayor-council city",
+  "Say which government owns a thing before asking for it to be fixed"
+ ],
+ "assumes": ["A town has only the powers its state gives it, from unit 8", "Levels and branches, from unit 1", "Notice, a hearing and just compensation, from unit 5"],
+ "ideas": [
+  {"id": "u09.created", "kind": "concept", "title": "Made by the state", "canDo": "Say where a local government comes from",
+   "needs": ["u08.towns"], "quote": "Every local government is made under state law, with borders, a board and a job."},
+  {"id": "u09.forms", "kind": "concept", "title": "Two common forms", "canDo": "Tell a council-manager town from a mayor-council city",
+   "needs": ["u01.branches"], "quote": "In a council-manager town, the council hires a manager, and the manager runs the staff."},
+  {"id": "u09.county", "kind": "concept", "title": "The county", "canDo": "Say how a county and a town stand to each other",
+   "needs": ["u09.created"], "quote": "A county is not a town's boss."},
+  {"id": "u09.school", "kind": "fact", "title": "The school district", "canDo": "Say who runs the public schools in most states",
+   "needs": ["u09.created"], "quote": "The board hires a superintendent to run the schools."},
+  {"id": "u09.overlap", "kind": "procedure", "title": "They overlap", "canDo": "Name the local governments an address sits in",
+   "needs": ["u09.county", "u09.school"], "quote": "One address sits inside several governments at once."},
+  {"id": "u09.explain", "kind": "skill", "title": "Explain who owns which part", "canDo": "Explain why one project can need several governments to agree",
+   "needs": ["u09.overlap"], "quote": "Explain to someone why the signal at Mill Road needs three governments to say yes, and which piece belongs to which."},
+  {"id": "u09.task", "kind": "skill", "title": "List your local governments", "canDo": "List the local governments your own address sits in",
+   "needs": ["u09.overlap"], "quote": "Write down every local government your address sits in."}
+ ],
+ "terms": [
+  {"term": "charter", "means": "the founding paper of a city, which sets out its powers and its form of government"},
+  {"term": "superintendent", "means": "the person a school board hires to run the schools"},
+  {"term": "special district", "means": "a local government that does one job, such as fire protection or water"},
+  {"term": "township", "means": "a kind of town government that some states use"}
+ ],
+ "does": [
+  {"id": "u09.explain", "kind": "explain", "heading": "Say it in your own words",
+   "prompt": "Explain to someone why the signal at Mill Road needs three governments to say yes, and which piece belongs to which.",
+   "points": [
+    "The road is the county's, so the county has to agree.",
+    "The street, the sidewalks and the money are the town's.",
+    "The corner and the crossing guard are the school district's.",
+    "Each is a separate government with its own elected board.",
+    "A county is not a town's boss, and a school district is neither."
+   ]},
+  {"id": "u09.task", "kind": "task", "heading": "Show up: list your local governments",
+   "prompt": "Write down every local government your address sits in. Start with your county and your school district. Add your city or town, if you live inside one, and any special district. Beside each, write the name of its board. This is yours to do, and nobody counts it.",
+   "points": [
+    "You have your county.",
+    "You know whether you live inside a city or town, or outside any.",
+    "You have your school district.",
+    "You looked for a special district, such as fire, water or a library.",
+    "Beside each one you wrote the name of its board."
+   ]}
+ ],
+ "figures": {
+  "f1": {"kind": "table",
+   "caption": "A grid of three rows. Mill Road is the county's, and three commissioners vote. Cedar Street, the sidewalks and the money are the town's, and five council members vote. The school's corner and the crossing guard are the school district's, and five board members vote.",
+   "head": ["The piece", "Whose it is", "Who votes"],
+   "rows": [
+    ["Mill Road", "Tamsen County", "3 commissioners"],
+    ["Street, sidewalks, money", "Town of Brindle Fork", "5 council members"],
+    ["School corner, the guard", "School district", "5 board members"]
+   ],
+   "widths": [1.3, 1.2, 1.1]}
+ },
+ "cites": [
+  {"source": "hunter", "ideas": ["u09.created"], "note": "The Supreme Court's 1907 decision.",
+   "quote": "Municipal corporations are political subdivisions of the state"},
+  {"source": "nlc-forms", "ideas": ["u09.created", "u09.forms"], "note": "The charter and the forms of city government.",
+   "quote": "Council appoints a professional city manager to carry out day-to-day administrative operations"},
+  {"source": "ed-federal-role", "ideas": ["u09.school"], "note": "Who is responsible for schools.",
+   "quote": "Education is primarily a State and local responsibility in the United States."},
+  {"source": "census-govs", "ideas": ["u09.overlap", "u09.county"], "note": "The count of every kind of local government.",
+   "shown": ["91,438", "3,031", "19,489", "16,184", "12,535", "40,199"], "year": 2025},
+  {"source": "usagov-local", "ideas": ["u09.task"], "note": "A place to start your list.",
+   "quote": "Find contact information for local governments by state."}
+ ],
+ "answers": [
+  {"n": 1, "text": "The county. It owns the road. Ownership decides, not where the road happens to run."},
+  {"n": 2, "text": "The manager runs the staff. The council hired the manager."},
+  {"n": 3, "text": "1 + 6 + 9 + 22 = 38.", "check": "1+6+9+22", "value": "38"},
+  {"n": 4, "text": "40,199 ÷ 91,438 ≈ 44%.", "check": "round(40199/91438, 2)", "value": "44%"}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u09.created", "kind": "concept", "level": "understand",
+   "question": "Where does a city get its power to govern?",
+   "options": ["From its state, by charter or statute", "From its county, which sits above it", "From the U.S. Constitution, which lists what cities may do", "From its residents alone, with no other law needed"],
+   "correctAnswer": "From its state, by charter or statute",
+   "wrongIdea": "From its county, which sits above it",
+   "explanation": "Cities are made under state law. A county is a separate government, not a city's superior.",
+   "quote": "Every local government is made under state law, with borders, a board and a job."},
+  {"id": "q02", "concept": "u09.forms", "kind": "concept", "level": "understand",
+   "question": "In a town with the council-manager form, who runs the town's staff day to day?",
+   "options": ["A manager hired by the council", "The mayor, as the elected chief executive", "The council members, each taking a turn", "The county's elected board"],
+   "correctAnswer": "A manager hired by the council",
+   "wrongIdea": "The mayor, as the elected chief executive",
+   "explanation": "That describes the mayor-council form. In the council-manager form the mayor usually chairs the council.",
+   "quote": "In a council-manager town, the council hires a manager, and the manager runs the staff."},
+  {"id": "q03", "concept": "u09.county", "kind": "concept", "level": "apply",
+   "question": "A road inside a city's limits is owned by the county. Who decides whether a traffic signal may go on it?",
+   "options": ["The county, as the road's owner", "The city, because the road is inside it", "The state legislature, by a vote", "The nearest school board"],
+   "correctAnswer": "The county, as the road's owner",
+   "wrongIdea": "The city, because the road is inside it",
+   "explanation": "Ownership decides. A county can own and run a road inside a city's limits.",
+   "quote": "Tamsen County runs the court, the election office and the county roads, inside the town's limits as well as outside them."},
+  {"id": "q04", "concept": "u09.school", "kind": "fact", "level": "remember",
+   "question": "In most states, who runs the public schools?",
+   "options": ["A school district with its own elected board", "The city council, through a committee", "The federal Department of Education", "The governor's office, through appointed principals"],
+   "correctAnswer": "A school district with its own elected board",
+   "explanation": "A school district is a government of its own. Its board hires a superintendent.",
+   "quote": "In most states the public schools are run by a school district: a government of its own, with an elected board, a budget and a tax."},
+  {"id": "q05", "concept": "u09.overlap", "kind": "fact", "level": "remember",
+   "question": "Which kind of local government is the most numerous in the United States?",
+   "options": ["Special districts", "County governments", "Cities and other municipalities", "School districts"],
+   "correctAnswer": "Special districts",
+   "explanation": "The Census Bureau counted 40,199 special districts in 2025, more than any other kind.",
+   "quote": "A special district does one job, such as fire protection, water or a library."},
+  {"id": "q06", "concept": "u09.overlap", "kind": "procedure", "level": "apply",
+   "question": "A county holds 1 county government, 4 cities, 6 school districts and 15 special districts. How many local governments is that?",
+   "options": ["26", "25", "11", "104"], "correctAnswer": "26", "compute": "1+4+6+15",
+   "explanation": "1 + 4 + 6 + 15 = 26. The county itself counts as one.",
+   "quote": "One address sits inside several governments at once."},
+  {"id": "q07", "concept": "u09.overlap", "kind": "concept", "level": "apply",
+   "question": "A house sits inside a city, a county, a school district and a fire district. For how many of these does its owner get to elect the board?",
+   "options": ["All four", "Only the city", "The city and the county, but not the districts", "None, because the state appoints local boards"],
+   "correctAnswer": "All four",
+   "wrongIdea": "Only the city",
+   "explanation": "Each is a separate government with its own elected board, and the address is inside all of them.",
+   "quote": "But the place where you live is inside several governments at once, and each has its own elected board, its own budget and its own job."}
+ ],
+ "days": [
+  {"day": 1, "new": "Every local government is made under state law.", "review": "Unit 8: where does a town's power come from?", "do": "Find your city's or town's charter, or the statute it runs under."},
+  {"day": 2, "new": "Two forms: council-manager and mayor-council.", "review": "What is a charter?", "do": "Find out which form your own city or town has."},
+  {"day": 3, "new": "The county: a separate government with its own board.", "review": "Who runs the staff in a council-manager town?", "do": "Name three things your county runs."},
+  {"day": 4, "new": "The school district and its elected board.", "review": "Is a county a town's boss?", "do": "Find your school district's name and the size of its board."},
+  {"day": 5, "new": "Special districts, and how governments overlap.", "review": "Who hires a superintendent?", "do": "Look for one special district that covers your address."},
+  {"day": 6, "new": "The crossing, piece by piece.", "review": "Problems 1 to 4 of \"Your turn\".", "do": "Pick a street near you and find out whose it is."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "List your local governments, each with its board."}
+ ]
+}

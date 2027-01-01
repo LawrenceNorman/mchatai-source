@@ -1,0 +1,240 @@
+{
+ "schema": "quiz-set.v2",
+ "id": "money-1-u11-tax",
+ "title": "Learning Money · How income tax works",
+ "work": "money-1",
+ "chapter": 11,
+ "unlocksAfter": 11,
+ "grounding": "source",
+ "questions": [
+  {
+   "id": "q01",
+   "type": "mc",
+   "question": "A couple has wages of $90,000 and a standard deduction of $32,200. What is their taxable income?",
+   "options": [
+    "$32,200",
+    "$57,800",
+    "$90,000",
+    "$122,200"
+   ],
+   "correctAnswer": "$57,800",
+   "explanation": "$90,000 − $32,200 = $57,800.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "procedure"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.taxable",
+   "level": "apply",
+   "source": {
+    "chapter": 11,
+    "quote": "What is left is **taxable income**."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "computed"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py"
+   },
+   "x": {
+    "kind": "procedure",
+    "compute": "90000-32200"
+   }
+  },
+  {
+   "id": "q02",
+   "type": "mc",
+   "question": "The first $24,800 of taxable income is taxed at 10% and the next layer at 12%. What is the tax on $44,800 of taxable income?",
+   "options": [
+    "$4,480",
+    "$4,880",
+    "$5,376",
+    "$9,856"
+   ],
+   "correctAnswer": "$4,880",
+   "explanation": "$24,800 × 10% = $2,480, and $20,000 × 12% = $2,400. Together, $4,880.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "procedure"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.layers",
+   "level": "apply",
+   "source": {
+    "chapter": 11,
+    "quote": "Each rate applies only to the income inside its own layer."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "computed"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py"
+   },
+   "x": {
+    "kind": "procedure",
+    "compute": "bracket_tax(44800, [[24800, 0.10], [100800, 0.12], [None, 0.22]])"
+   }
+  },
+  {
+   "id": "q03",
+   "type": "mc",
+   "question": "Priya's raise lifts her taxable income from the 12% bracket into the 22% bracket. What happens to her income tax?",
+   "options": [
+    "All of her income is now taxed at 22%",
+    "Her pay after tax falls below what it was",
+    "Nothing changes until the following tax year",
+    "Only the part above the line is taxed at 22%"
+   ],
+   "correctAnswer": "Only the part above the line is taxed at 22%",
+   "explanation": "Brackets are layers. The income below the line is taxed exactly as it was before the raise.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "concept"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.layers",
+   "level": "understand",
+   "source": {
+    "chapter": 11,
+    "quote": "A raise that reaches a higher layer is taxed at the higher rate only on the part inside that layer."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "blind_closed_book"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py",
+    "checker": "gemma4:12b-it-qat",
+    "date": "2026-12-30"
+   },
+   "x": {
+    "kind": "concept",
+    "wrongIdea": "All of her income is now taxed at 22%"
+   }
+  },
+  {
+   "id": "q04",
+   "type": "mc",
+   "question": "Sam's marginal rate is 22%, and his income tax comes to 11% of his income. Which figure tells him how an extra $1,000 of pay is taxed?",
+   "options": [
+    "Neither: extra pay is taxed a year later",
+    "The two added together, 33%",
+    "The marginal rate, 22%",
+    "The average rate, 11%"
+   ],
+   "correctAnswer": "The marginal rate, 22%",
+   "explanation": "The next dollar lands in the highest layer he has reached, so it is taxed at the marginal rate.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "concept"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.tworates",
+   "level": "apply",
+   "source": {
+    "chapter": 11,
+    "quote": "The marginal rate tells you what the next dollar of pay keeps."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "blind_closed_book"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py",
+    "checker": "gemma4:12b-it-qat",
+    "date": "2026-12-30"
+   },
+   "x": {
+    "kind": "concept",
+    "wrongIdea": "The average rate, 11%"
+   }
+  },
+  {
+   "id": "q05",
+   "type": "mc",
+   "question": "Elena gets a tax refund of $2,400 and calls it a gift from the government. What is it?",
+   "options": [
+    "Interest earned on the tax she paid during the year",
+    "A bonus paid to people who file their return on time",
+    "A loan she repays through next year's withholding",
+    "Her own pay, withheld above what she owed"
+   ],
+   "correctAnswer": "Her own pay, withheld above what she owed",
+   "explanation": "Withholding is an estimate. A refund is the part of it that turned out to be more than the year's tax.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "concept"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.withholding",
+   "level": "understand",
+   "source": {
+    "chapter": 11,
+    "quote": "If more was withheld than the tax, the difference comes back as a refund."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "blind_closed_book"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py",
+    "checker": "gemma4:12b-it-qat",
+    "date": "2026-12-30"
+   },
+   "x": {
+    "kind": "concept",
+    "wrongIdea": "A bonus paid to people who file their return on time"
+   }
+  },
+  {
+   "id": "q06",
+   "type": "mc",
+   "question": "A household pays $6,000 of income tax on $80,000 of income. What is its average rate?",
+   "options": [
+    "6%",
+    "7.5%",
+    "12%",
+    "13.3%"
+   ],
+   "correctAnswer": "7.5%",
+   "explanation": "$6,000 ÷ $80,000 = 7.5%.",
+   "tags": [
+    "money-1",
+    "u11-tax",
+    "procedure"
+   ],
+   "topic": "How income tax works",
+   "difficulty": "medium",
+   "concept": "u11.tworates",
+   "level": "apply",
+   "source": {
+    "chapter": 11,
+    "quote": "The average rate is the whole tax divided by the whole income."
+   },
+   "validation": {
+    "checks": [
+     "derived_from_course",
+     "computed"
+    ],
+    "writer": "learning/courses/money-1/tools/build.py"
+   },
+   "x": {
+    "kind": "procedure",
+    "compute": "6000/80000"
+   }
+  }
+ ],
+ "contentHash": "5e5b49c259e4a0d1"
+}

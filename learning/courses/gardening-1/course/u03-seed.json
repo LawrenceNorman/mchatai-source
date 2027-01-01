@@ -1,0 +1,60 @@
+{
+ "id": "u03-seed", "order": 3, "title": "Seed against a young plant", "minutes": 25,
+ "canDo": ["Read a seed packet and work out when to look for sprouts and leaves", "Choose seed or a young plant for a crop, and pick a sound plant from a tray", "Check whether a plant can poison a child or a pet before it comes home"],
+ "assumes": ["A pot filled with damp potting mix, from unit 2"],
+ "ideas": [
+  {"id": "u03.packet", "kind": "procedure", "title": "Dates from a packet", "canDo": "Turn a packet's days into dates", "needs": [], "quote": "It tells you when to sow, how deep, how far apart, how many days to sprouting and how many days to harvest."},
+  {"id": "u03.depth", "kind": "concept", "title": "How deep", "canDo": "Say why a seed can be planted too deep, and choose a depth", "needs": ["u02.mix"], "quote": "A seed carries its own food, enough to reach the light and no more."},
+  {"id": "u03.choose", "kind": "concept", "title": "Seed or a young plant", "canDo": "Choose seed or a started plant for a crop, and choose a sturdy one", "needs": ["u01.sun"], "quote": "For one or two plants, buy them started."},
+  {"id": "u03.harden", "kind": "concept", "title": "Hardening off", "canDo": "Get an indoor plant used to outdoors over two weeks", "needs": ["u01.wind-water"], "quote": "Hardening off means getting it used to them slowly."},
+  {"id": "u03.poison", "kind": "fact", "title": "Plants that poison", "canDo": "Name garden plants that poison children or pets, and say whom to call", "needs": [], "quote": "Some common garden plants can poison a child or a pet, so check the name before you buy."},
+  {"id": "u03.task", "kind": "skill", "title": "A pot, sown", "canDo": "Sow a pot of leaf lettuce and predict its dates", "needs": ["u03.packet", "u03.depth", "u02.mix"], "quote": "Sow a pot of leaf lettuce, or another quick leaf from a packet."},
+  {"id": "u03.habit", "kind": "skill", "title": "A look each day", "canDo": "Look at the pot daily and keep the mix damp", "needs": ["u03.task"], "quote": "Look at the pot and touch the mix, and water gently if the top feels dry"}
+ ],
+ "terms": [
+  {"term": "transplant", "means": "a young plant raised in one place and moved to another"},
+  {"term": "hardening off", "means": "getting an indoor plant used to sun and wind over two weeks"}
+ ],
+ "does": [
+  {"id": "u03.task", "kind": "task", "heading": "A pot, sown",
+   "prompt": "Sow a pot of leaf lettuce, or another quick leaf from a packet. Plant at the packet's depth in damp mix, and label the pot with the name and the date. Before you sow, write down two dates: when sprouts are due and when leaves are due. For lettuce, expect small green loops in 7 to 10 days, and leaves to pick in 6 to 8 weeks. If nothing shows after three weeks, sow again: old seed or a cold sill is the usual reason.",
+   "points": ["The seed is at the depth the packet gives", "The pot has a label with a name and a date", "You wrote down both dates before you sowed", "You looked up whether the plant is toxic to anyone in your home"], "tested": false}
+ ],
+ "habit": {"id": "u03.habit", "does": "Look at the pot and touch the mix, and water gently if the top feels dry", "times": 1, "every": "day", "log": "self"},
+ "figures": {
+  "f1": {"kind": "timeline", "caption": "Forty-five days on a line: the seed goes in on day 0, sprouts show from day 7 to day 10, the weakest are thinned out at about day 21, and the first leaves are picked at about day 45.",
+   "from": 0, "to": 50, "ticks": [0, 10, 20, 30, 40, 50], "unit": "days after sowing",
+   "events": [{"at": 0, "name": "Sow, Feb 6", "row": 0, "colour": 2}, {"at": 7, "to": 10, "name": "Sprouts", "row": 1, "colour": 1}, {"at": 21, "name": "Thin to five", "row": 0, "colour": 0}, {"at": 45, "name": "Pick, Mar 23", "row": 1, "colour": 1}]}
+ },
+ "cites": [
+  {"source": "umn-seeds", "ideas": ["u03.depth", "u03.choose", "u03.harden"], "note": "Depth, weak windowsill light, and hardening off.", "quote": "a rule of thumb is to plant a seed two times as deep as its width"},
+  {"source": "usu-lettuce", "ideas": ["u03.packet"], "note": "How long lettuce takes to come up.", "quote": "will emerge in 7-10 days"},
+  {"source": "umn-tomatoes", "ideas": ["u03.choose"], "note": "What a good tomato transplant looks like.", "quote": "They should have stems at least the diameter of a pencil with leaves closely spaced up the stem."},
+  {"source": "poison-plants", "ideas": ["u03.poison"], "note": "An illustrated list, and the number to call.", "quote": "Find out the names of your plants."},
+  {"source": "fda-lilies", "ideas": ["u03.poison"], "note": "Why no lily belongs near a cat.", "quote": "The entire lily plant is toxic: the stem, leaves, flowers, pollen, and even the water in a vase."},
+  {"source": "aspca-tomato", "ideas": ["u03.poison"], "note": "The tomato plant and pets.", "quote": "Toxic to Dogs, Toxic to Cats, Toxic to Horses"}
+ ],
+ "answers": [
+  {"n": 1, "text": "Between March 27 and March 30.", "check": "day_after('2027-03-20', 7)", "value": "27"},
+  {"n": 2, "text": "About May 10: 20 days are left in April, and 10 more make 30.", "check": "day_after('2027-04-10', 30)", "value": "10"},
+  {"n": 3, "text": "Two times its width: 0.75 of an inch, or three-quarters.", "check": "2 * 3/8", "value": "0.75"},
+  {"n": 4, "text": "Get them out of the house today. Every part of a true lily is toxic to cats, even the pollen and the vase water. If a cat has touched them, she should call a vet at once and not wait for signs."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u03.packet", "kind": "procedure", "level": "apply", "question": "A packet of spinach says \"ready in 40 days\". You sow it on April 5. On which day of May is it due?", "options": ["May 15", "May 5", "May 10", "May 25"], "correctAnswer": "May 15", "compute": "day_after('2027-04-05', 40)", "explanation": "25 days are left in April, and 40 − 25 = 15.", "quote": "It tells you when to sow, how deep, how far apart, how many days to sprouting and how many days to harvest."},
+  {"id": "q02", "concept": "u03.depth", "kind": "concept", "level": "understand", "question": "Why can a tiny seed fail when it is planted two inches deep?", "options": ["Its food runs out before it reaches light", "Deep soil is always too wet for seeds", "It cannot tell which way is up down there", "Deep planting is safer, so it should not fail"], "correctAnswer": "Its food runs out before it reaches light", "wrongIdea": "Deep planting is safer, so it should not fail", "explanation": "A small seed has a small store of food. It must reach light before the store is gone.", "quote": "Bury it too deep and it runs out on the way up."},
+  {"id": "q03", "concept": "u03.choose", "kind": "concept", "level": "apply", "question": "Someone has a dim windowsill and a short summer, and wants one tomato plant. What is the soundest plan?", "options": ["Buy a young plant once frosts are over", "Sow seed on the sill, since seed is always better", "Sow seed outdoors before the last frost", "Buy the tallest plant in the shop in March"], "correctAnswer": "Buy a young plant once frosts are over", "wrongIdea": "Sow seed on the sill, since seed is always better", "explanation": "Tomatoes are slow and need strong light when young. For one plant, buy it started.", "quote": "For one or two plants, buy them started."},
+  {"id": "q04", "concept": "u03.choose", "kind": "concept", "level": "apply", "question": "Four young tomato plants cost the same. Which is the best buy?", "options": ["A short one with a thick stem", "The tallest one, as it is furthest ahead", "A pale one with long gaps between leaves", "One with a thin stem tied to a stick"], "correctAnswer": "A short one with a thick stem", "wrongIdea": "The tallest one, as it is furthest ahead", "explanation": "Height with a thin stem means the plant was short of light. Look for a stem as thick as a pencil.", "quote": "Choose a short, sturdy one."},
+  {"id": "q05", "concept": "u03.harden", "kind": "concept", "level": "apply", "question": "A seedling has lived indoors since it sprouted. It is due to go into the garden in two weeks. What should happen now?", "options": ["A few hours a day in outdoor shade", "Full sun all day, to toughen it at once", "Nothing: keep it warm until the day itself", "A night outdoors, then back in for good"], "correctAnswer": "A few hours a day in outdoor shade", "wrongIdea": "Nothing: keep it warm until the day itself", "explanation": "Sun and wind are new to it, so they come a little at a time over two weeks.", "quote": "Two weeks before it moves out for good, stand it in the shade for a few hours on a mild afternoon, out of the wind."},
+  {"id": "q06", "concept": "u03.poison", "kind": "fact", "level": "remember", "question": "Which of these can cause fatal kidney failure in a cat that licks its pollen?", "options": ["A true lily", "A lettuce plant", "A basil plant", "A sunflower"], "correctAnswer": "A true lily", "explanation": "The whole lily is toxic to cats, and so is the water in the vase.", "quote": "With a cat in the house, have none."}
+ ],
+ "days": [
+  {"day": 1, "new": "The back of a seed packet.", "review": "What does potting mix have that bed soil lacks in a pot?", "do": "Read one packet, in a shop or online, line by line."},
+  {"day": 2, "new": "How deep a seed goes.", "review": "What does the packet tell you?", "do": "Write down your sprouting date and your picking date."},
+  {"day": 3, "new": "Seed or a young plant.", "review": "Why not two inches deep?", "do": "Sow your pot, and label it."},
+  {"day": 4, "new": "Choosing a sturdy plant.", "review": "Problems 1 and 2 of Your turn.", "do": "Name three crops: seed or plant for each?"},
+  {"day": 5, "new": "Hardening off.", "review": "Which crops hate being moved?", "do": "Find a spot outside with shade and no wind."},
+  {"day": 6, "new": "Plants that poison.", "review": "Problem 4 of Your turn.", "do": "Look up every plant you own, and save the poison center's number."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Look at the pot. The first sprouts may be a few days off."}
+ ]
+}

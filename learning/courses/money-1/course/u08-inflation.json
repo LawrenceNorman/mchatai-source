@@ -1,0 +1,150 @@
+{
+ "id": "u08-inflation",
+ "order": 8,
+ "title": "What inflation does",
+ "minutes": 25,
+ "canDo": [
+  "Say what inflation is and how it is measured",
+  "Turn a savings rate or a raise into a real rate",
+  "Put a price or a sum that is years away into today's money"
+ ],
+ "assumes": ["the growth factor, from unit 7", "APY, from unit 6"],
+ "ideas": [
+  {"id": "u08.inflation", "kind": "fact", "title": "Inflation, and how it is measured", "canDo": "Say what inflation is, what the Consumer Price Index tracks, and what rate the Federal Reserve aims for",
+   "needs": [], "quote": "**Inflation** is a general rise in prices across the whole economy."},
+  {"id": "u08.power", "kind": "procedure", "title": "Buying power", "canDo": "Work out a future price, and what a fixed sum will buy",
+   "needs": ["u07.factor", "u08.inflation"], "quote": "A sum of money that stays the same buys less by that same factor."},
+  {"id": "u08.real", "kind": "procedure", "title": "The real rate", "canDo": "Take inflation out of a savings rate",
+   "needs": ["u06.apy", "u08.inflation"], "quote": "The short way: the rate minus inflation."},
+  {"id": "u08.raise", "kind": "concept", "title": "A raise against prices", "canDo": "Say whether a raise gained or lost buying power",
+   "needs": ["u08.real"], "quote": "A raise below inflation leaves you with more dollars and less buying power."},
+  {"id": "u08.task", "kind": "skill", "title": "Your raise and your rate, against prices", "canDo": "Work out two real rates of your own",
+   "needs": ["u08.real", "u08.raise"], "quote": "Then work out two real rates of your own: your last raise against it, and your savings account's APY against it."},
+  {"id": "u08.habit", "kind": "skill", "title": "The month's figure", "canDo": "Read the inflation figure when it is published",
+   "needs": ["u08.inflation"], "quote": "Read the month's inflation figure when it comes out"}
+ ],
+ "terms": [
+  {"term": "inflation", "means": "a general rise in prices across the whole economy"},
+  {"term": "Consumer Price Index", "means": "the monthly measure of what a fixed basket of household goods and services costs"},
+  {"term": "buying power", "means": "what a sum of money can buy"},
+  {"term": "real rate", "means": "how fast buying power grows: the rate with inflation taken out"}
+ ],
+ "does": [
+  {"id": "u08.task", "kind": "task", "heading": "Your raise and your rate, against prices",
+   "prompt": "Find the latest twelve-month change in the Consumer Price Index on the Bureau of Labor Statistics site, and write it down with its month. Then work out two real rates of your own: your last raise against it, and your savings account's APY against it.",
+   "points": [
+    "The inflation figure is written with its month and year",
+    "Your last raise is written as a percent, and no raise counts as zero",
+    "Both real rates are worked out, the short way or the exact way",
+    "You can say in one sentence whether each gained or lost buying power",
+    "You noted one line of your own plan that rose faster than the index"
+   ]}
+ ],
+ "habit": {"id": "u08.habit", "does": "Read the month's inflation figure when it comes out", "times": 1, "every": "month", "log": "self",
+           "note": "One number, with its date. It is the yardstick for every rate in your plan."},
+ "findings": [
+  {"claim": "Inflation is a rise in the general level of prices, and the rise of one price is not inflation", "level": "settled", "source": "fed-inflation",
+   "quote": "Rather, inflation is a general increase in the overall price level of the goods and services in the economy."},
+  {"claim": "Inflation eats into any return that is fixed in dollars", "level": "settled", "source": "sec-risk",
+   "quote": "Inflation reduces purchasing power, which is a risk for investors receiving a fixed rate of interest."},
+  {"claim": "Money in an insured account cannot lose value", "level": "notShown", "source": "sec-cd",
+   "quote": "The risk with CDs is the risk that inflation will grow faster than your money, and lower your real returns over time."}
+ ],
+ "figures": {
+  "f1": {"kind": "lines", "caption": "What one thousand dollars buys as the years pass, if prices rise 2% a year or 4% a year. At 2%, it buys what $673 buys today after twenty years. At 4%, what $456 buys.",
+         "series": [
+          {"name": "Prices rising 2% a year", "colour": 0, "at": [16, 830],
+           "points": [[0, 1000], [5, 906], [10, 820], [15, 743], [20, 673], [25, 610], [30, 552]]},
+          {"name": "Prices rising 4% a year", "colour": 4, "at": [13, 420], "anchor": "end",
+           "points": [[0, 1000], [5, 822], [10, 676], [15, 555], [20, 456], [25, 375], [30, 308]]}
+         ],
+         "x": [0, 30], "y": [0, 1000], "xticks": [0, 5, 10, 15, 20, 25, 30], "yticks": [0, 250, 500, 750, 1000],
+         "xname": "years from now", "unit": "what $1,000 buys, in today's dollars"}
+ },
+ "cites": [
+  {"source": "fed-inflation", "ideas": ["u08.inflation"], "note": "What inflation is and how the Federal Reserve reads it.",
+   "quote": "Inflation is the increase in the prices of goods and services over time."},
+  {"source": "bls-cpi-about", "ideas": ["u08.inflation"], "note": "The home page of the index, with each month's release.",
+   "quote": "The Consumer Price Index (CPI) is a measure of the average change over time in the prices paid by urban consumers for a market basket of consumer goods and services."},
+  {"source": "bls-cpi", "ideas": ["u08.real", "u08.raise"], "note": "The release for November 2026.",
+   "quote": "The all items index rose 3.7 percent for the 12 months ending November.",
+   "shown": ["3.7 percent"], "year": 2026},
+  {"source": "fed-target", "ideas": ["u08.inflation", "u08.power"], "note": "Why the aim is 2 percent and not zero.",
+   "quote": "judges that inflation of 2 percent over the longer run, as measured by the annual change in the price index for personal consumption expenditures, is most consistent with the Federal Reserve's mandate for maximum employment and price stability."},
+  {"source": "ssa-cola", "ideas": ["u08.raise"], "note": "The yearly adjustment to benefits, announced each October.",
+   "quote": "The purpose of the COLA is to ensure that the purchasing power of Social Security and Supplemental Security Income (SSI) benefits is not eroded by inflation.",
+   "shown": ["3.6 percent"], "year": 2027}
+ ],
+ "answers": [
+  {"n": 1, "text": "$1,463 − $1,400 = $63, and $63 ÷ $1,400 = 4.5%.", "check": "(1463-1400)/1400", "value": "4.5%"},
+  {"n": 2, "text": "4.2% − 3.0% = 1.2%.", "check": "0.042-0.030", "value": "1.2%"},
+  {"n": 3, "text": "2.5% − 3.7% = −1.2%. The pay buys about 1.2% less than it did.", "check": "0.025-0.037", "value": "−1.2%"},
+  {"n": 4, "text": "$100 × 1.03^10 = $134.39.", "check": "grow(100, 0.03, 10)", "value": "$134.39"},
+  {"n": 5, "text": "The payment is fixed in dollars. As prices and pay rise around it, the same $230 is a smaller share of each month, and each dollar of it buys less."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u08.inflation", "kind": "concept", "level": "understand",
+   "question": "Gasoline jumps 20% in a month, while most other prices hold still. Is that inflation?",
+   "options": [
+    "No. Inflation is a general rise in prices, not a rise in one",
+    "Yes. Any price that goes up is inflation by definition",
+    "Yes, but only if the price is still higher a year later",
+    "No, because fuel prices are left out of every price index"
+   ],
+   "correctAnswer": "No. Inflation is a general rise in prices, not a rise in one",
+   "wrongIdea": "Yes. Any price that goes up is inflation by definition",
+   "explanation": "Inflation is measured across a whole basket of goods and services. One price can jump while the general level barely moves.",
+   "quote": "One price going up is not inflation."},
+  {"id": "q02", "concept": "u08.real", "kind": "procedure", "level": "apply",
+   "question": "Savings earn 5% in a year when prices rise 3%. By the short way, what is the real rate?",
+   "options": ["−2%", "2%", "8%", "15%"],
+   "correctAnswer": "2%", "compute": "0.05-0.03",
+   "explanation": "5% − 3% = 2%. The exact way gives 1.05 ÷ 1.03 − 1, about 1.9%.",
+   "quote": "The short way: the rate minus inflation."},
+  {"id": "q03", "concept": "u08.raise", "kind": "concept", "level": "apply",
+   "question": "Tom gets a raise of 3% in a year when prices rise 4%. What has happened to what his pay can buy?",
+   "options": [
+    "It fell by about 1%",
+    "It rose by 3%, the size of the raise",
+    "It rose by 7%, the two figures added",
+    "It did not change, since both went up"
+   ],
+   "correctAnswer": "It fell by about 1%",
+   "wrongIdea": "It rose by 3%, the size of the raise",
+   "explanation": "A raise is measured against prices. 3% more dollars against prices 4% higher is about 1% less buying power.",
+   "quote": "A raise below inflation leaves you with more dollars and less buying power."},
+  {"id": "q04", "concept": "u08.power", "kind": "procedure", "level": "apply",
+   "question": "At 2% inflation a year, prices are multiplied by about 1.22 over ten years. What does a $50 basket cost then?",
+   "options": ["$51", "$60", "$61", "$72"],
+   "correctAnswer": "$61", "compute": "50*1.22",
+   "explanation": "$50 × 1.22 = $61.",
+   "quote": "Prices compound like anything else."},
+  {"id": "q05", "concept": "u08.power", "kind": "concept", "level": "understand",
+   "question": "A grandmother keeps $10,000 in a box for twenty years while prices rise steadily. What is true on the day she opens it?",
+   "options": [
+    "It is still $10,000, and it buys a good deal less",
+    "Nothing has changed, since not one dollar was lost",
+    "It is worth more, since cash gains value as prices rise",
+    "It has to be exchanged for new bills at a lower value"
+   ],
+   "correctAnswer": "It is still $10,000, and it buys a good deal less",
+   "wrongIdea": "Nothing has changed, since not one dollar was lost",
+   "explanation": "The count of dollars is the same. Their buying power has fallen by the growth factor of prices over twenty years.",
+   "quote": "A sum of money that stays the same buys less by that same factor."},
+  {"id": "q06", "concept": "u08.inflation", "kind": "fact", "level": "remember",
+   "question": "What rate of inflation does the Federal Reserve aim for over the longer run?",
+   "options": ["Zero", "2 percent a year", "5 percent a year", "Whatever matches the growth of wages"],
+   "correctAnswer": "2 percent a year",
+   "explanation": "The Federal Reserve judges that 2 percent over the longer run fits its goals of maximum employment and stable prices.",
+   "quote": "The Federal Reserve says inflation of 2 percent over the longer run fits its goals best."}
+ ],
+ "days": [
+  {"day": 1, "new": "Inflation: a general rise in prices, not a rise in one.", "review": "What is a growth factor, from unit 7?", "do": "Find the latest twelve-month change in the Consumer Price Index and write it down with its month."},
+  {"day": 2, "new": "The Consumer Price Index: one basket, priced every month.", "review": "Is one price jumping the same as inflation?", "do": "Name one price in your own plan that rose this year, and by how much."},
+  {"day": 3, "new": "Buying power: a fixed sum buys less as prices compound.", "review": "Who prices the basket, and how often?", "do": "Work out what $100 of groceries costs in ten years at 3%."},
+  {"day": 4, "new": "The real rate, the short way and the exact way.", "review": "$50 today, prices times 1.22. What does it cost then?", "do": "Work out the real rate on your own savings account."},
+  {"day": 5, "new": "A raise against prices.", "review": "Savings at 5%, prices up 3%. The real rate?", "do": "Work out your own last raise against the year's inflation."},
+  {"day": 6, "new": "A fixed payment gets lighter, and some incomes are tied to prices.", "review": "Problems 1 to 5 of Your turn.", "do": "Write one sentence for each of your two real rates: gained or lost."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Note the date of the next inflation release."}
+ ]
+}

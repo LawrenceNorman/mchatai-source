@@ -1,0 +1,129 @@
+{
+ "id": "u02-bill", "order": 2, "title": "How a bill becomes law", "minutes": 25,
+ "canDo": [
+  "Say which gate a bill has reached, and which are left",
+  "Work out a majority and a two-thirds vote",
+  "Look up a bill and read its record"
+ ],
+ "assumes": ["The three branches and the veto, from unit 1", "Percent and division, from Learning Math"],
+ "ideas": [
+  {"id": "u02.path", "kind": "procedure", "title": "The six gates", "canDo": "Say which gate a bill has reached and which are left",
+   "needs": ["u01.branches"], "quote": "A bill is a proposal, and it has to get through several gates in a row."},
+  {"id": "u02.two", "kind": "concept", "title": "Two chambers, one text", "canDo": "Say why a bill passed by one chamber is not law",
+   "needs": ["u02.path"], "quote": "A bill must pass both, in exactly the same words."},
+  {"id": "u02.majority", "kind": "procedure", "title": "A quorum and a majority", "canDo": "Work out the votes needed to pass a bill",
+   "needs": ["u02.path"], "quote": "To pass a bill takes a majority: more than half of those voting."},
+  {"id": "u02.override", "kind": "procedure", "title": "Signing, the veto and the override", "canDo": "Work out the votes needed to override a veto",
+   "needs": ["u01.checks", "u02.majority"], "quote": "To override a veto takes two thirds of those voting, in each chamber."},
+  {"id": "u02.explain", "kind": "skill", "title": "Explain how a bill became the grant's law", "canDo": "Tell the path of one real law, gate by gate",
+   "needs": ["u02.path", "u02.two"], "quote": "Explain to someone how House bill 3684 became the law behind the grant."},
+  {"id": "u02.task", "kind": "skill", "title": "Look up one bill", "canDo": "Find a bill's record and say which gate it has reached",
+   "needs": ["u02.path"], "quote": "Open one bill and find the list of its actions."}
+ ],
+ "terms": [
+  {"term": "bill", "means": "a proposal for a law", "allowEarly": ["u01-who-decides"]},
+  {"term": "chamber", "means": "one of the two bodies of a legislature", "allowEarly": ["u01-who-decides"]},
+  {"term": "committee", "means": "a small group of members that works on bills in one subject"},
+  {"term": "quorum", "means": "the number of members who must be present to do business"},
+  {"term": "filibuster", "means": "long debate in the Senate used to delay or prevent a vote"}
+ ],
+ "does": [
+  {"id": "u02.explain", "kind": "explain", "heading": "Say it in your own words",
+   "prompt": "Explain to someone how House bill 3684 became the law behind the grant.",
+   "points": [
+    "A committee worked on it, and the House passed it.",
+    "The Senate passed a changed version, so the two chambers no longer agreed.",
+    "The House accepted the Senate's words, 228 to 206, and only then could it go on.",
+    "The President signed it, and it became a public law.",
+    "A veto would have needed two thirds of both chambers to override."
+   ]},
+  {"id": "u02.task", "kind": "task", "heading": "Show up: look up one bill",
+   "prompt": "Go to congress.gov, the public record of Congress. Search a subject you care about, or the number of a bill from the news. Open one bill and find the list of its actions. This is yours to do, and nobody counts it.",
+   "points": [
+    "You have the bill's number and its short title.",
+    "You know which chamber it started in.",
+    "You can name its latest action and the date.",
+    "You can say which gate comes next, or that it has stopped."
+   ]}
+ ],
+ "figures": {
+  "f1": {"kind": "steps", "per": 3,
+   "caption": "Six boxes show the gates in order: introduced, committee, a vote of the first chamber, the other chamber, the same words in both, and the President.",
+   "steps": [
+    {"name": "1 Introduced", "note": "by a member of Congress"},
+    {"name": "2 Committee", "note": "hearings, changes, a vote to send it on"},
+    {"name": "3 Floor vote", "note": "a majority of those voting"},
+    {"name": "4 Other chamber", "note": "committee and floor again", "colour": 1},
+    {"name": "5 Same words", "note": "both chambers pass one text", "colour": 1},
+    {"name": "6 President", "note": "signs, or vetoes", "colour": 2}
+   ]}
+ },
+ "cites": [
+  {"source": "constitution", "ideas": ["u02.override", "u02.majority"], "note": "Article One, section 7, on the veto. Section 5 sets the quorum.",
+   "quote": "if approved by two thirds of that House, it shall become a Law."},
+  {"source": "house-process", "ideas": ["u02.path", "u02.majority"], "note": "The House's own short account of the path.",
+   "quote": "If the bill passes by simple majority (218 of 435), the bill moves to the Senate."},
+  {"source": "plaw-117-58", "ideas": ["u02.path", "u02.two"], "note": "The law itself. Its last page lists the dates of its path.",
+   "quote": "Sept. 27, 28, Oct. 1, Nov. 5, House considered and concurred in Senate amendment."},
+  {"source": "house-vote-369", "ideas": ["u02.majority"], "note": "The House roll call of November 5.", "shown": ["228", "206"], "year": 2021},
+  {"source": "senate-vote-314", "ideas": ["u02.override"], "note": "The Senate roll call of August 10.", "shown": ["69", "30"], "year": 2021},
+  {"source": "senate-resume", "ideas": ["u02.path"], "note": "One year of Congress in numbers.", "shown": ["6,926", "368", "24", "45"], "year": 2025},
+  {"source": "senate-cloture", "ideas": ["u02.majority"], "note": "The Senate on its own rule for ending debate.",
+   "quote": "three-fifths of all senators duly chosen and sworn, or 60 of the 100-member Senate"}
+ ],
+ "answers": [
+  {"n": 1, "text": "No. It passed one chamber only, and stopped at the fourth gate."},
+  {"n": 2, "text": "425 ÷ 2 = 212.5, so 213 votes.", "check": "floor(425/2)+1", "value": "213"},
+  {"n": 3, "text": "96 × 2 ÷ 3 = 64 votes.", "check": "ceil(96*2/3)", "value": "64"},
+  {"n": 4, "text": "137 days.", "check": "days_between('2021-07-01', '2021-11-15')", "value": "137"},
+  {"n": 5, "text": "Both chambers must pass the same words. The Senate accepts the change, or the two settle a version that both pass."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u02.path", "kind": "concept", "level": "understand",
+   "question": "A bill passes the House by a wide margin. The Senate never votes on it. What is it?",
+   "options": ["Not law: it must pass both chambers", "Law, since the larger chamber approved it", "Law, unless the President objects within ten days", "Law when the next Congress first meets"],
+   "correctAnswer": "Not law: it must pass both chambers",
+   "wrongIdea": "Law, since the larger chamber approved it",
+   "explanation": "Passing one chamber is the third gate of six.",
+   "quote": "A bill must pass both, in exactly the same words."},
+  {"id": "q02", "concept": "u02.two", "kind": "concept", "level": "understand",
+   "question": "The House and the Senate pass versions of a bill that differ in one sentence. What must happen before it goes to the President?",
+   "options": ["Both chambers must pass the same words", "The President picks the version to sign", "The version with more votes in total goes on", "The Supreme Court settles the difference"],
+   "correctAnswer": "Both chambers must pass the same words",
+   "wrongIdea": "The President picks the version to sign",
+   "explanation": "One chamber accepts the other's text, or both pass a third.",
+   "quote": "If the words now differ, one chamber accepts the other's version, or the two settle on a third."},
+  {"id": "q03", "concept": "u02.majority", "kind": "procedure", "level": "apply",
+   "question": "In a House vote, 430 members vote. What is the smallest number of yes votes that passes a bill?",
+   "options": ["215", "216", "218", "287"], "correctAnswer": "216", "compute": "floor(430/2)+1",
+   "explanation": "Half of 430 is 215, and a majority is more than half.",
+   "quote": "To pass a bill takes a majority: more than half of those voting."},
+  {"id": "q04", "concept": "u02.override", "kind": "procedure", "level": "apply",
+   "question": "The President vetoes a bill. In the Senate, 99 senators vote on overriding it. How many votes does the override need there?",
+   "options": ["50", "60", "66", "67"], "correctAnswer": "66", "compute": "ceil(99*2/3)",
+   "explanation": "99 × 2 ÷ 3 = 66. It is two thirds of those voting.",
+   "quote": "To override a veto takes two thirds of those voting, in each chamber."},
+  {"id": "q05", "concept": "u02.override", "kind": "fact", "level": "remember",
+   "question": "What does the Constitution require to make a bill law over the President's veto?",
+   "options": ["Two thirds of each chamber", "A majority of each chamber, voting twice", "Three fifths of the Senate alone", "Approval by the Supreme Court"],
+   "correctAnswer": "Two thirds of each chamber",
+   "explanation": "Article One, section 7.",
+   "quote": "To override a veto takes two thirds of those voting, in each chamber."},
+  {"id": "q06", "concept": "u02.path", "kind": "concept", "level": "understand",
+   "question": "Thousands of bills are introduced in Congress each year. Where do most of them end?",
+   "options": ["In committee, never sent to the full chamber", "On the President's desk, by veto", "In the courts, struck down", "On the floor, voted down by the full chamber"],
+   "correctAnswer": "In committee, never sent to the full chamber",
+   "wrongIdea": "On the President's desk, by veto",
+   "explanation": "In 2025, House committees reported 368 of 6,926 House bills.",
+   "quote": "Even so, a committee is where most bills end."}
+ ],
+ "days": [
+  {"day": 1, "new": "A bill is a proposal. The six gates.", "review": "Unit 1: which branch makes the law?", "do": "Say the six gates in order."},
+  {"day": 2, "new": "Two chambers, and the same words in both.", "review": "What does a committee do with a bill?", "do": "Find a news story about a bill and name its gate."},
+  {"day": 3, "new": "A quorum and a majority.", "review": "Why is a bill passed by the House not yet law?", "do": "Work out a majority of 434."},
+  {"day": 4, "new": "The veto and two thirds.", "review": "How many votes pass a bill when 99 vote?", "do": "Work out two thirds of 434 and of 99."},
+  {"day": 5, "new": "The Senate's sixty, and the two views of it.", "review": "What can Congress do after a veto?", "do": "Say each view of the sixty-vote rule in one sentence."},
+  {"day": 6, "new": "The path of House bill 3684.", "review": "Problems 1 to 5 of \"Your turn\".", "do": "Look up one bill."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Tell someone how one bill became the grant's law."}
+ ]
+}

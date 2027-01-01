@@ -1,0 +1,59 @@
+{
+ "id": "u06-water", "order": 6, "title": "Watering", "minutes": 25,
+ "canDo": ["Turn an inch of water into gallons for your own bed", "Tell with a finger whether a plant needs water today", "Water so that it reaches the roots, and say why too much is as bad as too little"],
+ "assumes": ["Pots dry fast, from unit 2", "Sand, clay and loam, from unit 5"],
+ "ideas": [
+  {"id": "u06.inch", "kind": "procedure", "title": "An inch, in gallons", "canDo": "Work out the gallons in an inch of water on a bed", "needs": ["u01.wind-water"], "quote": "Then divide by 231, because a gallon is 231 cubic inches."},
+  {"id": "u06.shortfall", "kind": "procedure", "title": "What the rain left to do", "canDo": "Take the week's rain from an inch and carry the rest", "needs": ["u06.inch"], "quote": "When the sky gives less, you make up the difference."},
+  {"id": "u06.finger", "kind": "concept", "title": "The finger test", "canDo": "Decide by touch whether to water", "needs": ["u02.dry"], "quote": "If it is dry down there, water."},
+  {"id": "u06.deep", "kind": "concept", "title": "Deep, at the roots, in the morning", "canDo": "Say why one soak beats a daily sprinkle", "needs": ["u05.texture"], "quote": "A long soak goes down, and roots follow it."},
+  {"id": "u06.drown", "kind": "concept", "title": "Too much water", "canDo": "Tell a drowning plant from a dry one", "needs": ["u02.hole", "u06.finger"], "quote": "So when a plant droops, feel the soil before you pour."},
+  {"id": "u06.task", "kind": "skill", "title": "A week of water, measured", "canDo": "Measure a week's rain and a week's watering", "needs": ["u06.inch", "u06.shortfall"], "quote": "Measure one week of water for one bed or one pot."},
+  {"id": "u06.habit", "kind": "skill", "title": "The finger test", "canDo": "Test before watering", "needs": ["u06.finger"], "quote": "Push a finger two inches into the soil before you water, and pour only if it is dry there"}
+ ],
+ "terms": [
+  {"term": "rain gauge", "means": "a straight-sided container that shows how deep the rain was"},
+  {"term": "mulch", "means": "a layer spread over soil to keep it damp and shade out weeds"},
+  {"term": "finger test", "means": "feeling the soil two inches down before you water"}
+ ],
+ "does": [
+  {"id": "u06.task", "kind": "task", "heading": "A week of water, measured",
+   "prompt": "Measure one week of water for one bed or one pot. For a bed, work out an inch in gallons, stand a straight-sided can beside it to catch rain, and make up the difference with a watering can you have measured. For a pot, use a measuring cup, and write down what you pour each time until water runs from the hole. After the first soak, wait an hour and dig a small hole: you should see damp soil several inches down. By the end of the week you will have a number for how much this spot drinks.",
+   "points": ["You know how much your can or cup holds", "Rain and watering are written down for seven days", "You used the finger test before each watering", "You looked below the surface after one soak"], "tested": false}
+ ],
+ "habit": {"id": "u06.habit", "does": "Push a finger two inches into the soil before you water, and pour only if it is dry there", "times": 1, "every": "day", "log": "self"},
+ "figures": {
+  "f1": {"kind": "bars", "caption": "Water for Nell's bed in gallons: it needs 20 a week. In the week of May 24, rain gave 8 and the can gave 12. In the week of May 31, rain gave 22 and the can stayed dry.",
+   "bars": [{"label": "An inch", "parts": [["Needed", 20]], "colour": 5}, {"label": "Week of May 24", "parts": [["Rain", 8], ["Can", 12]]}, {"label": "Week of May 31", "parts": [["Rain", 22]]}],
+   "max": 25, "ticks": [0, 5, 10, 15, 20, 25], "unit": "gallons", "lines": [{"at": 20, "label": "20 gallons"}]}
+ },
+ "cites": [
+  {"source": "umn-water", "ideas": ["u06.inch", "u06.finger", "u06.deep", "u06.drown"], "note": "An inch in gallons, when to water, and wet roots.", "quote": "For a 100 square-foot area, one inch of rain is 62 gallons."},
+  {"source": "umn-tomatoes", "ideas": ["u06.deep"], "note": "What light watering does to roots.", "quote": "Light watering can cause shallow root development"},
+  {"source": "clemson-water", "ideas": ["u06.deep"], "note": "Morning watering and leaf disease.", "quote": "watering in early morning should reduce the chances for disease outbreaks"},
+  {"source": "umn-soil", "ideas": ["u06.deep"], "note": "What mulch does.", "quote": "Mulch and cover crops conserve soil moisture, minimize weeds, and reduce plant stress by moderating soil temperatures."}
+ ],
+ "answers": [
+  {"n": 1, "text": "18 square feet × 144 ÷ 231 = 11.2 gallons.", "check": "water_gallons(18)", "value": "11.2"},
+  {"n": 2, "text": "Three-quarters of an inch: 0.75 × 11.2 = 8.4 gallons.", "check": "water_gallons(18, 0.75)", "value": "8.4"},
+  {"n": 3, "text": "8.4 ÷ 1.5 = 5.6, so 6 trips, the last one not quite full.", "check": "ceil(water_gallons(18, 0.75) / 1.5)", "value": "6"},
+  {"n": 4, "text": "Feel the mix two inches down. If it is wet, the roots are short of air. Empty the saucer, stop watering, and wait until it is dry at that depth."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u06.inch", "kind": "procedure", "level": "apply", "question": "A bed is 4 feet by 10 feet. A gallon is 231 cubic inches. How many gallons is one inch of water on that bed?", "options": ["24.9 gallons", "40 gallons", "12.5 gallons", "62.3 gallons"], "correctAnswer": "24.9 gallons", "compute": "water_gallons(40)", "explanation": "40 × 144 ÷ 231 = 24.9.", "quote": "Then divide by 231, because a gallon is 231 cubic inches."},
+  {"id": "q02", "concept": "u06.shortfall", "kind": "procedure", "level": "apply", "question": "A bed needs 30 gallons for an inch of water. This week 0.3 of an inch of rain fell. How many gallons are left to give?", "options": ["21 gallons", "9 gallons", "27 gallons", "30 gallons"], "correctAnswer": "21 gallons", "compute": "(1 - 0.3) * 30", "explanation": "0.7 of an inch is left, and 0.7 × 30 = 21.", "quote": "When the sky gives less, you make up the difference."},
+  {"id": "q03", "concept": "u06.finger", "kind": "concept", "level": "apply", "question": "The top of the soil looks pale and dry. Two inches down it is damp. What should a gardener do?", "options": ["Wait, and test again tomorrow", "Water now, since the top is dry", "Water twice, to be safe", "Dig the damp soil up to the top"], "correctAnswer": "Wait, and test again tomorrow", "wrongIdea": "Water now, since the top is dry", "explanation": "The surface dries within hours. The roots are lower, and there is water where they are.", "quote": "If it is damp, wait and test again tomorrow."},
+  {"id": "q04", "concept": "u06.deep", "kind": "concept", "level": "understand", "question": "Why is one long soak better for a bed than a light sprinkle every evening?", "options": ["It draws the roots down deeper", "It washes the leaves clean", "It uses less water than none", "It is not: little and often is best"], "correctAnswer": "It draws the roots down deeper", "wrongIdea": "It is not: little and often is best", "explanation": "Light watering keeps roots near the surface, where the soil dries first.", "quote": "A long soak goes down, and roots follow it."},
+  {"id": "q05", "concept": "u06.deep", "kind": "concept", "level": "apply", "question": "When and where is the best place to pour water on a tomato plant?", "options": ["At its foot, in the morning", "Over its leaves, in the evening", "Over its leaves, at midday", "At its foot, only after it wilts"], "correctAnswer": "At its foot, in the morning", "wrongIdea": "Over its leaves, in the evening", "explanation": "Roots take up the water. Leaves that stay wet overnight are open to disease.", "quote": "Pour slowly at the foot of the plant, early in the day if you can."},
+  {"id": "q06", "concept": "u06.drown", "kind": "concept", "level": "apply", "question": "A potted plant droops, and its mix is soaking wet. What is the likeliest trouble?", "options": ["Its roots are short of air", "It is thirsty and needs more water", "Its pot is too full of light", "It is hungry and needs a feed"], "correctAnswer": "Its roots are short of air", "wrongIdea": "It is thirsty and needs more water", "explanation": "Waterlogged roots cannot breathe, and the leaves droop as they would in a drought.", "quote": "Roots need air, and in soaked soil they get none."}
+ ],
+ "days": [
+  {"day": 1, "new": "An inch a week, in gallons.", "review": "What is loam?", "do": "Work out an inch of water for your bed, or find what your pot takes."},
+  {"day": 2, "new": "Catching rain.", "review": "How many cubic inches in a gallon?", "do": "Stand a straight-sided can in the open."},
+  {"day": 3, "new": "The finger test.", "review": "Problem 1 of Your turn.", "do": "Test every pot you own before you water one."},
+  {"day": 4, "new": "Deep and seldom.", "review": "Why ignore the dry top?", "do": "Soak one plant, then dig a small hole an hour later."},
+  {"day": 5, "new": "Too much water.", "review": "Problem 4 of Your turn.", "do": "Empty any saucer that has water standing in it."},
+  {"day": 6, "new": "Covering the soil.", "review": "Morning or evening, and why?", "do": "Lay leaves or straw on one patch, and leave one bare to compare."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Add up the week: rain and can."}
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "id": "u09-fees",
+ "order": 9,
+ "title": "Fees",
+ "minutes": 25,
+ "canDo": [
+  "Turn a percent fee into dollars a year",
+  "Grow a sum with and without a fee, and say what share of the final sum the fee took",
+  "Turn a flat fee into a percent of a balance"
+ ],
+ "assumes": ["the growth factor and the monthly deposit, from unit 7", "the real rate, from unit 8", "percent, from Learning Math"],
+ "ideas": [
+  {"id": "u09.percent", "kind": "procedure", "title": "A percent of the balance, in dollars", "canDo": "Work out what a percent fee costs this year",
+   "needs": [], "quote": "The balance times the fee is this year's cost."},
+  {"id": "u09.factor", "kind": "procedure", "title": "A fee comes off the growth factor", "canDo": "Grow a sum at its rate after the fee",
+   "needs": ["u07.factor", "u09.percent"], "quote": "A fee comes straight off the yearly return."},
+  {"id": "u09.share", "kind": "concept", "title": "A share of the final sum", "canDo": "Say why a small yearly fee takes a large share over decades",
+   "needs": ["u09.factor", "u07.time", "u08.real"], "quote": "Because the fee is taken every year, each dollar it takes is also a dollar that never compounds."},
+  {"id": "u09.flat", "kind": "procedure", "title": "A flat fee as a percent", "canDo": "Turn a fee in dollars into a percent of the balance",
+   "needs": ["u09.percent"], "quote": "To compare, turn it into a percent: the year's fees divided by the balance."},
+  {"id": "u09.where", "kind": "fact", "title": "Where a fee is printed", "canDo": "Name where a fund, a plan at work and a bank account state their fees",
+   "needs": [], "quote": "A fund's fees are in the fee table near the front of its **prospectus**, the document that describes the fund."},
+  {"id": "u09.task", "kind": "skill", "title": "What one account costs you", "canDo": "Write one account's yearly cost in dollars and as a percent",
+   "needs": ["u09.percent", "u09.flat"], "quote": "Find every fee it charges and write the year's cost in dollars."},
+  {"id": "u09.habit", "kind": "skill", "title": "The fee line", "canDo": "Read the fee line on a statement",
+   "needs": ["u09.where"], "quote": "Read the fee line on each statement that has one"}
+ ],
+ "terms": [
+  {"term": "expense ratio", "means": "the percent of a fund's money used each year to pay for running the fund"},
+  {"term": "prospectus", "means": "the document that describes a fund: what it holds, its risks and its fees"},
+  {"term": "fee schedule", "means": "the list of everything an account can charge"}
+ ],
+ "does": [
+  {"id": "u09.task", "kind": "task", "heading": "What one account costs you",
+   "prompt": "Pick one account of your own that holds investments or charges a fee: a retirement account, a fund, or a bank account. Find every fee it charges and write the year's cost in dollars. Then write that cost as a percent of the balance.",
+   "points": [
+    "The account's balance is written with its date",
+    "Each percent fee is turned into dollars: the balance times the fee",
+    "Each flat fee is written for a whole year",
+    "The year's total is written in dollars and as a percent of the balance",
+    "You wrote where you found each number, or whom you asked for it"
+   ]}
+ ],
+ "habit": {"id": "u09.habit", "does": "Read the fee line on each statement that has one", "times": 1, "every": "month", "log": "self",
+           "note": "A glance is enough. You are looking for a fee that is new or that changed."},
+ "findings": [
+  {"claim": "A small difference in yearly fees makes a large difference to what an investment becomes over time", "level": "settled", "source": "sec-funds",
+   "quote": "Even small differences in fees can mean large differences in returns over time."},
+  {"claim": "In the Labor Department's example, 1 percent more in yearly fees leaves 28 percent less after 35 years", "level": "settled", "source": "dol-fees",
+   "quote": "in fees and expenses would reduce your account balance at retirement by 28 percent."},
+  {"claim": "A fund that charges more can be counted on to earn more", "level": "notShown", "source": "sec-funds",
+   "quote": "In addition, a fund with high costs must perform better than a low-cost fund to generate the same returns for you."}
+ ],
+ "figures": {
+  "f1": {"kind": "bars", "caption": "What $14,000 becomes in thirty years if it earns 6% a year before fees. With no fee it reaches $80,409. With a fee of 0.10% a year, $78,164. With a fee of 0.95% a year, $61,378.",
+         "bars": [
+          {"label": "No fee", "parts": [["", 80409]], "colour": 1},
+          {"label": "A fee of 0.10% a year", "parts": [["", 78164]], "colour": 0},
+          {"label": "A fee of 0.95% a year", "parts": [["", 61378]], "colour": 2}
+         ],
+         "max": 90000, "ticks": [0, 30000, 60000, 90000], "unit": "dollars after 30 years, if the money earns 6% before fees"}
+ },
+ "cites": [
+  {"source": "sec-fees", "ideas": ["u09.share", "u09.where"], "note": "Three fees on one investment over 20 years.",
+   "quote": "These fees may seem small, but over time they can have a major impact on your investment portfolio."},
+  {"source": "sec-expense-ratio", "ideas": ["u09.percent"], "note": "The definition of an expense ratio.",
+   "quote": "The percentage of a fund's average net assets used each year to pay the fund's operating expenses"},
+  {"source": "dol-fees", "ideas": ["u09.factor", "u09.share", "u09.flat"], "note": "The guide, with its worked example.",
+   "quote": "in fees and expenses would reduce your account balance at retirement by 28 percent.",
+   "shown": ["$227,000", "$163,000", "28 percent"], "year": 2019},
+  {"source": "sec-funds", "ideas": ["u09.share"], "note": "What funds charge, and why cost matters.",
+   "quote": "Even small differences in fees can mean large differences in returns over time."}
+ ],
+ "answers": [
+  {"n": 1, "text": "$8,000 × 0.60% = $48.00.", "check": "8000*0.006", "value": "$48.00"},
+  {"n": 2, "text": "7% − 1.2% = 5.8%, so the growth factor is 1.058.", "check": "0.07-0.012", "value": "5.8%"},
+  {"n": 3, "text": "With no fee, $10,000 × 1.05^20 = $26,532.98. With the fee, $10,000 × 1.04^20 = $21,911.23. The fee took $4,621.75, which is 17.4% of the final sum.", "check": "fee_share(0.05, 0.01, 20)", "value": "17.4%"},
+  {"n": 4, "text": "12 × $12 = $144 a year, and $144 ÷ $900 = 16%.", "check": "12*12/900", "value": "16%"},
+  {"n": 5, "text": "The fee is charged every year on the whole balance, and each dollar it takes would have gone on growing. The loss compounds the way a gain does."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u09.percent", "kind": "procedure", "level": "apply",
+   "question": "An account holds $20,000 in a fund that costs 0.50% a year. What is the fee this year?",
+   "options": ["$10", "$50", "$100", "$1,000"],
+   "correctAnswer": "$100", "compute": "20000*0.005",
+   "explanation": "$20,000 × 0.50% = $100.",
+   "quote": "The balance times the fee is this year's cost."},
+  {"id": "q02", "concept": "u09.factor", "kind": "procedure", "level": "apply",
+   "question": "Investments earn 7% in a year, before a fee of 1.5%. At what rate did the money grow?",
+   "options": ["1.5%", "5.5%", "7%", "8.5%"],
+   "correctAnswer": "5.5%", "compute": "0.07-0.015",
+   "explanation": "7% − 1.5% = 5.5%. The fee comes off the return.",
+   "quote": "A fee comes straight off the yearly return."},
+  {"id": "q03", "concept": "u09.share", "kind": "concept", "level": "understand",
+   "question": "Lena says a 1% yearly fee on her retirement account will cost her about 1% of what she ends up with after thirty years. What is closer to the truth?",
+   "options": [
+    "Far more: close to a quarter of the final sum",
+    "She is right: 1% a year comes to 1% of the total in the end",
+    "Less than 1%, because a fee shrinks as the balance grows",
+    "Exactly 30%, because thirty yearly fees of 1% add together"
+   ],
+   "correctAnswer": "Far more: close to a quarter of the final sum",
+   "wrongIdea": "She is right: 1% a year comes to 1% of the total in the end",
+   "explanation": "The fee is taken every year from the whole balance, and each dollar taken stops compounding.",
+   "quote": "Over thirty years, a fee under 1% removes close to a quarter of what the account would have become."},
+  {"id": "q04", "concept": "u09.flat", "kind": "procedure", "level": "apply",
+   "question": "A savings account holds $600 and charges $3 a month. What do a year's fees come to as a percent of the balance?",
+   "options": ["0.5%", "3%", "6%", "36%"],
+   "correctAnswer": "6%", "compute": "3*12/600",
+   "explanation": "12 × $3 = $36 a year, and $36 ÷ $600 = 6%.",
+   "quote": "To compare, turn it into a percent: the year's fees divided by the balance."},
+  {"id": "q05", "concept": "u09.percent", "kind": "concept", "level": "understand",
+   "question": "A fund with an expense ratio of 0.80% loses value this year. What happens to the fee?",
+   "options": [
+    "It is still charged, on the whole balance",
+    "It is waived, since fees come only out of gains",
+    "It is refunded by the fund at the end of the year",
+    "It doubles, to make up for the fund's lost income"
+   ],
+   "correctAnswer": "It is still charged, on the whole balance",
+   "wrongIdea": "It is waived, since fees come only out of gains",
+   "explanation": "An expense ratio is a percent of everything in the fund, charged each year whether the fund gained or lost.",
+   "quote": "It is charged on the whole balance, not on the gain, and it is charged in a year when the fund loses value too."},
+  {"id": "q06", "concept": "u09.where", "kind": "fact", "level": "remember",
+   "question": "Where does a mutual fund print what it charges each year?",
+   "options": [
+    "In the fee table of its prospectus",
+    "On the back of each investor's pay stub",
+    "In the credit report of each investor",
+    "Nowhere, because fund fees are kept private"
+   ],
+   "correctAnswer": "In the fee table of its prospectus",
+   "explanation": "The prospectus describes the fund, and its fee table lists the yearly costs as percents.",
+   "quote": "A fund's fees are in the fee table near the front of its **prospectus**, the document that describes the fund."}
+ ],
+ "days": [
+  {"day": 1, "new": "A percent fee is charged on the whole balance, every year.", "review": "What is a real rate, from unit 8?", "do": "Find one statement of your own that shows a fee, and circle the fee."},
+  {"day": 2, "new": "The balance times the fee is this year's cost in dollars.", "review": "Is a percent fee charged in a year when a fund loses value?", "do": "Turn one percent fee of your own into dollars for this year."},
+  {"day": 3, "new": "A fee comes off the growth factor.", "review": "$20,000 at 0.50% a year. The fee in dollars?", "do": "Work problem 2 of Your turn."},
+  {"day": 4, "new": "Over decades, a small fee is a large share of the final sum.", "review": "7% before a fee of 1.5%. The rate after it?", "do": "Work problem 3 of Your turn, line by line."},
+  {"day": 5, "new": "A flat fee, turned into a percent of the balance.", "review": "Why does a 1% fee take more than 1% in the end?", "do": "Add up a year of flat fees on one bank account of your own."},
+  {"day": 6, "new": "Where fees are printed: the prospectus, the plan's list, the fee schedule.", "review": "$3 a month on $600. What percent a year?", "do": "Write one account's whole cost for a year, in dollars and as a percent."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Write one question about fees to ask in writing."}
+ ]
+}

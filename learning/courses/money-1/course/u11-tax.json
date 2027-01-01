@@ -1,0 +1,149 @@
+{
+ "id": "u11-tax",
+ "order": 11,
+ "title": "How income tax works",
+ "minutes": 30,
+ "canDo": [
+  "Work out taxable income from wages and the standard deduction",
+  "Work a federal income tax layer by layer",
+  "Tell the rate on the last dollar from the rate on all of it",
+  "Say what a refund is"
+ ],
+ "assumes": ["take-home pay, from unit 1", "percent, from Learning Math"],
+ "ideas": [
+  {"id": "u11.taxable", "kind": "procedure", "title": "Taxable income", "canDo": "Take the standard deduction off wages",
+   "needs": ["u01.takehome"], "quote": "Income tax is not charged on all your pay."},
+  {"id": "u11.layers", "kind": "procedure", "title": "Brackets as layers", "canDo": "Work a tax one layer at a time",
+   "needs": ["u11.taxable"], "quote": "Each rate applies only to the income inside its own layer."},
+  {"id": "u11.tworates", "kind": "concept", "title": "The rate on the last dollar, and on all of it", "canDo": "Say which rate answers which question",
+   "needs": ["u11.layers"], "quote": "The marginal rate tells you what the next dollar of pay keeps."},
+  {"id": "u11.withholding", "kind": "concept", "title": "Withholding and the refund", "canDo": "Say where a refund comes from",
+   "needs": ["u11.layers", "u01.takehome"], "quote": "A refund is your own pay, returned."},
+  {"id": "u11.task", "kind": "skill", "title": "Your own two rates", "canDo": "Find your marginal rate and work out your average rate",
+   "needs": ["u11.tworates"], "quote": "Write your marginal rate from that year's table of brackets, and work out your average rate."},
+  {"id": "u11.habit", "kind": "skill", "title": "The tax lines on a pay stub", "canDo": "Read what a pay stub withheld",
+   "needs": ["u11.withholding"], "quote": "Read the tax lines on one pay stub"}
+ ],
+ "terms": [
+  {"term": "standard deduction", "means": "a fixed amount, set each year, that comes off income before the tax is worked out"},
+  {"term": "taxable income", "means": "income after deductions: the part the income tax is charged on"},
+  {"term": "tax bracket", "means": "one layer of taxable income, with its own rate"},
+  {"term": "marginal rate", "means": "the rate on the last dollar: the rate of the highest layer your income reaches"},
+  {"term": "withholding", "means": "the tax an employer takes from each paycheck and sends in for you"}
+ ],
+ "does": [
+  {"id": "u11.task", "kind": "task", "heading": "Your own two rates",
+   "prompt": "Take last year's federal tax return. Find your taxable income and your total tax. Write your marginal rate from that year's table of brackets, and work out your average rate.",
+   "points": [
+    "Taxable income and total tax are copied from the return, with its year",
+    "The table of brackets is for the same year and your own filing status",
+    "Your marginal rate is the rate of the highest layer your taxable income reaches",
+    "Your average rate is worked out: the tax divided by your income",
+    "You can say what the next $100 of pay keeps after income tax"
+   ]}
+ ],
+ "habit": {"id": "u11.habit", "does": "Read the tax lines on one pay stub", "times": 1, "every": "month", "log": "self",
+           "note": "Withholding can drift after a raise or a change at home. The stub shows the year so far."},
+ "findings": [
+  {"claim": "A higher bracket's rate applies only to the income inside that bracket", "level": "settled", "source": "irs-brackets",
+   "quote": "You pay the higher rate only on the part that's in the new tax bracket."},
+  {"claim": "A raise that reaches a higher bracket can leave you with less after income tax", "level": "notShown", "source": "irs-brackets",
+   "quote": "When your income jumps to a higher tax bracket, you don't pay the higher rate on your entire income."},
+  {"claim": "A refund is money that was withheld above the year's tax, not a payment from the government", "level": "settled", "source": "irs-withholding",
+   "quote": "Too much can mean you won't have use of the money until you receive a tax refund."}
+ ],
+ "figures": {
+  "f1": {"kind": "bars", "caption": "Two incomes cut into layers. Of the household's $84,000 of wages, $32,200 is the standard deduction and is not taxed, $24,800 is taxed at 10%, and $27,000 at 12%. At wages of $160,000 the first two parts are the same, $76,000 is taxed at 12%, and only the top $27,000 at 22%.",
+         "bars": [
+          {"label": "Wages of $84,000", "parts": [["Not taxed", 32200], ["10%", 24800], ["12%", 27000]]},
+          {"label": "Wages of $160,000", "parts": [["Not taxed", 32200], ["10%", 24800], ["12%", 76000], ["22%", 27000]]}
+         ],
+         "max": 180000, "ticks": [0, 60000, 120000, 180000], "unit": "dollars of wages in 2026, a married couple filing jointly"}
+ },
+ "cites": [
+  {"source": "irs-2026", "ideas": ["u11.taxable", "u11.layers"], "note": "The standard deduction and the brackets for tax year 2026.",
+   "quote": "For tax year 2026, the standard deduction increases to $32,200 for married couples filing jointly.",
+   "shown": ["$32,200", "$24,800", "$100,800"], "year": 2026},
+  {"source": "irs-brackets", "ideas": ["u11.layers", "u11.tworates"], "note": "How brackets work, with the table for each filing status.",
+   "quote": "You pay tax as a percentage of your income in layers called tax brackets."},
+  {"source": "irs-fica", "ideas": ["u11.taxable"], "note": "The rates for Social Security and Medicare.",
+   "quote": "The current tax rate for Social Security is 6.2% for the employer and 6.2% for the employee, or 12.4% total.",
+   "shown": ["6.2%", "1.45%"], "year": 2026},
+  {"source": "irs-withholding", "ideas": ["u11.withholding"], "note": "What withholding is, and when to check it.",
+   "quote": "The federal income tax is a pay-as-you-go tax."},
+  {"source": "irs-vita", "ideas": ["u11.task"], "note": "Free help with a basic return.",
+   "quote": "The IRS's Volunteer Income Tax Assistance (VITA) and Tax Counseling for the Elderly (TCE) programs offer free basic tax return preparation to qualified individuals."}
+ ],
+ "answers": [
+  {"n": 1, "text": "$70,000 − $32,200 = $37,800.", "check": "70000-32200", "value": "$37,800"},
+  {"n": 2, "text": "The first layer is $24,800 × 10% = $2,480. The second is $13,000 × 12% = $1,560. The tax is $4,040.", "check": "bracket_tax(37800, [[24800, 0.10], [100800, 0.12], [None, 0.22]])", "value": "$4,040"},
+  {"n": 3, "text": "The marginal rate is 12%. The average rate is $4,040 ÷ $70,000, about 5.8%.", "check": "round(4040/70000, 3)", "value": "5.8%"},
+  {"n": 4, "text": "A refund: $4,400 − $4,040 = $360.", "check": "4400-4040", "value": "$360"},
+  {"n": 5, "text": "Only the dollars above the line are taxed at the higher rate. Every dollar below it is taxed as before, so the overtime still adds to take-home pay."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u11.taxable", "kind": "procedure", "level": "apply",
+   "question": "A couple has wages of $90,000 and a standard deduction of $32,200. What is their taxable income?",
+   "options": ["$32,200", "$57,800", "$90,000", "$122,200"],
+   "correctAnswer": "$57,800", "compute": "90000-32200",
+   "explanation": "$90,000 − $32,200 = $57,800.",
+   "quote": "What is left is **taxable income**."},
+  {"id": "q02", "concept": "u11.layers", "kind": "procedure", "level": "apply",
+   "question": "The first $24,800 of taxable income is taxed at 10% and the next layer at 12%. What is the tax on $44,800 of taxable income?",
+   "options": ["$4,480", "$4,880", "$5,376", "$9,856"],
+   "correctAnswer": "$4,880", "compute": "bracket_tax(44800, [[24800, 0.10], [100800, 0.12], [None, 0.22]])",
+   "explanation": "$24,800 × 10% = $2,480, and $20,000 × 12% = $2,400. Together, $4,880.",
+   "quote": "Each rate applies only to the income inside its own layer."},
+  {"id": "q03", "concept": "u11.layers", "kind": "concept", "level": "understand",
+   "question": "Priya's raise lifts her taxable income from the 12% bracket into the 22% bracket. What happens to her income tax?",
+   "options": [
+    "Only the part above the line is taxed at 22%",
+    "All of her income is now taxed at 22%",
+    "Her pay after tax falls below what it was",
+    "Nothing changes until the following tax year"
+   ],
+   "correctAnswer": "Only the part above the line is taxed at 22%",
+   "wrongIdea": "All of her income is now taxed at 22%",
+   "explanation": "Brackets are layers. The income below the line is taxed exactly as it was before the raise.",
+   "quote": "A raise that reaches a higher layer is taxed at the higher rate only on the part inside that layer."},
+  {"id": "q04", "concept": "u11.tworates", "kind": "concept", "level": "apply",
+   "question": "Sam's marginal rate is 22%, and his income tax comes to 11% of his income. Which figure tells him how an extra $1,000 of pay is taxed?",
+   "options": [
+    "The marginal rate, 22%",
+    "The average rate, 11%",
+    "The two added together, 33%",
+    "Neither: extra pay is taxed a year later"
+   ],
+   "correctAnswer": "The marginal rate, 22%",
+   "wrongIdea": "The average rate, 11%",
+   "explanation": "The next dollar lands in the highest layer he has reached, so it is taxed at the marginal rate.",
+   "quote": "The marginal rate tells you what the next dollar of pay keeps."},
+  {"id": "q05", "concept": "u11.withholding", "kind": "concept", "level": "understand",
+   "question": "Elena gets a tax refund of $2,400 and calls it a gift from the government. What is it?",
+   "options": [
+    "Her own pay, withheld above what she owed",
+    "A bonus paid to people who file their return on time",
+    "Interest earned on the tax she paid during the year",
+    "A loan she repays through next year's withholding"
+   ],
+   "correctAnswer": "Her own pay, withheld above what she owed",
+   "wrongIdea": "A bonus paid to people who file their return on time",
+   "explanation": "Withholding is an estimate. A refund is the part of it that turned out to be more than the year's tax.",
+   "quote": "If more was withheld than the tax, the difference comes back as a refund."},
+  {"id": "q06", "concept": "u11.tworates", "kind": "procedure", "level": "apply",
+   "question": "A household pays $6,000 of income tax on $80,000 of income. What is its average rate?",
+   "options": ["6%", "7.5%", "12%", "13.3%"],
+   "correctAnswer": "7.5%", "compute": "6000/80000",
+   "explanation": "$6,000 ÷ $80,000 = 7.5%.",
+   "quote": "The average rate is the whole tax divided by the whole income."}
+ ],
+ "days": [
+  {"day": 1, "new": "Two taxes on a paycheck: a flat one on wages, and the income tax.", "review": "What is take-home pay, from unit 1?", "do": "Find the tax lines on your last pay stub."},
+  {"day": 2, "new": "Taxable income: pay, less the deductions.", "review": "Which tax is a flat percent from the first dollar?", "do": "Find the standard deduction for your filing status and the year."},
+  {"day": 3, "new": "Brackets are layers, each with its own rate.", "review": "Wages $90,000, deduction $32,200. Taxable income?", "do": "Work problems 1 and 2 of Your turn."},
+  {"day": 4, "new": "The marginal rate and the average rate.", "review": "Does a higher bracket tax all of your income at its rate?", "do": "Find the layer your own taxable income reaches."},
+  {"day": 5, "new": "Withholding is an estimate, and a refund is the difference.", "review": "Which rate tells you about the next dollar?", "do": "Work out your own average rate from last year's return."},
+  {"day": 6, "new": "A large refund or a small one: both sides.", "review": "Problems 3 to 5 of Your turn.", "do": "Divide your last refund or bill by twelve, and write the monthly figure."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Write what the next $100 of your pay keeps after income tax."}
+ ]
+}
