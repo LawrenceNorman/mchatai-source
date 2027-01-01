@@ -196,6 +196,10 @@ def check(guide, materials, program, chapters, quizzes, index=None, files=None):
             review = parts["review"]
             if isinstance(review, dict) and review.get("mode") not in REVIEW_MODES:
                 say(f"{where}: review mode must be one of {', '.join(sorted(REVIEW_MODES))}")
+            elif isinstance(review, dict) and review.get("material") and review.get("mode") != "unitCheck":
+                # The server builds a due or missing review from the learner's record and drops its material,
+                # so the card would show the words with nothing to open (web-api learningGuide.js, buildCard).
+                say(f"{where}: a review that opens a material must have the mode unitCheck")
 
     # ── the index ─────────────────────────────────────────────────────────────
     if index is not None:

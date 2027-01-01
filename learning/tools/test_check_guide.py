@@ -92,6 +92,7 @@ class CheckGuideTests(unittest.TestCase):
             (lambda g, m, p, *_: p["units"][0]["days"].pop(), "needs day cards 1 to 7"),
             (lambda g, m, p, *_: p["units"][0]["days"][2]["new"].update(material="u00.video"), "which is not in the materials list"),
             (lambda g, m, p, *_: p["units"][0]["days"][2]["review"].update(mode="later"), "review mode must be one of"),
+            (lambda g, m, p, *_: p["units"][0]["days"][2]["review"].update(material="u00.chapter"), "must have the mode unitCheck"),
             (lambda g, m, p, *_: p["units"][0]["days"][2].update(new=None, review=None), "an empty card"),
             (lambda g, m, p, *_: p["units"].reverse(), "in the book's order"),
             (lambda g, m, p, c, q, i, *_: i["guides"].clear(), "does not list this guide"),
