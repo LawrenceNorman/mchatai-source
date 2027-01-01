@@ -147,7 +147,8 @@ def program(course):
             new = None if d["new"].startswith("Nothing new") else {"text": d["new"], "material": chapter}
             review = {"text": d["review"], "mode": "missing" if d["day"] == 7 else "due"}
             if d["review"].startswith("Check yourself"):
-                review["material"] = f"{course['id']}-{unit['id']}-quiz"
+                # The server opens a set only for a unit check; on any other review it drops the material.
+                review.update(mode="unitCheck", material=f"{course['id']}-{unit['id']}-quiz")
             days.append({"day": d["day"], "new": new, "review": review, "do": {"text": d["do"]}})
         units.append({"id": unit["id"], "order": unit["order"], "title": unit["title"], "canDo": "; ".join(unit["canDo"]),
                       "idea": unit["ideas"][0]["id"], "quizSet": f"{course['id']}-{unit['id']}", "days": days})
