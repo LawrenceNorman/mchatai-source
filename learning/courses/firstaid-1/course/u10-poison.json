@@ -1,0 +1,63 @@
+{
+ "id": "u10-poison", "order": 10, "title": "Poison and overdose", "minutes": 25,
+ "canDo": ["Choose between calling 911 and Poison Help", "Say what not to do for a swallowed poison", "Name signs of an opioid overdose and what follows naloxone", "Say what 988 is for"],
+ "assumes": ["Calling 911 and answering the call-taker, from unit 1", "Compressions, from unit 2"],
+ "ideas": [
+  {"id": "u10.number", "kind": "procedure", "title": "Which number", "canDo": "Choose 911 or Poison Help", "needs": ["u01.call"], "quote": "Do not wait for symptoms to appear."},
+  {"id": "u10.waiting", "kind": "concept", "title": "While you wait", "canDo": "Follow the specialist and do not force vomiting", "needs": ["u10.number"], "quote": "Do what the specialist says."},
+  {"id": "u10.overdose", "kind": "concept", "title": "Opioid overdose and naloxone", "canDo": "Call 911, use naloxone by its label and stay", "needs": ["u01.call", "u02.compressions"], "quote": "The medicine does not last long, so 911 is still needed even if they wake."},
+  {"id": "u10.crisis", "kind": "fact", "title": "The 988 Lifeline", "canDo": "Say who 988 is for", "needs": [], "quote": "It is for emotional distress, alcohol or drug use concerns, or needing someone to talk to."},
+  {"id": "u10.task", "kind": "skill", "title": "Lock and post", "canDo": "Put poisons out of reach and the numbers in a phone", "needs": ["u10.number"], "quote": "Put every medicine and cleaning product you find in a locked place"},
+  {"id": "u10.habit", "kind": "skill", "title": "Put it back", "canDo": "Return medicines and cleaners after use", "needs": ["u10.task"], "quote": "After using a cleaner or an everyday medicine, put it back in its locked or high place at once"}
+ ],
+ "terms": [
+  {"term": "Poison Help", "means": "the national number that reaches a poison center", "allowEarly": ["u01-first-minute", "u08-burns"]},
+  {"term": "overdose", "means": "more of a drug than the body can take", "allowEarly": ["u09-heat-cold"]},
+  {"term": "naloxone", "means": "a medicine that reverses an opioid overdose for a while"},
+  {"term": "988 Suicide and Crisis Lifeline", "means": "a number for people in emotional distress or crisis"}
+ ],
+ "does": [
+  {"id": "u10.task", "kind": "task", "heading": "Lock and post", "prompt": "Put every medicine and cleaning product you find in a locked place, or out of sight and reach, in its own bottle. Emergency medicines, such as an injector or naloxone, stay where an adult can grab them at once, out of a child's reach and not behind a lock. Then save 1-800-222-1222 and 988 in your phone and write both on the card by your door or fridge.", "points": ["Everyday medicines are locked or out of reach", "Emergency medicines are out of a child's reach and not locked away", "Cleaners are in their original bottles", "1-800-222-1222 is saved in the phone", "988 is saved in the phone", "Both numbers are written where visitors can see them"], "tested": false}
+ ],
+ "habit": {"id": "u10.habit", "does": "After using a cleaner or an everyday medicine, put it back in its locked or high place at once", "times": 1, "every": "day", "log": "self"},
+ "findings": [
+  {"claim": "A person who may have swallowed a poison should not be made to vomit unless Poison Control or a health professional says so.", "level": "settled", "source": "mp-poison", "quote": "DO NOT make a person throw up unless told to do so by poison control or a health care professional."},
+  {"claim": "Keeping ipecac syrup at home to make a person vomit is a good idea.", "level": "notShown", "source": "pc-first", "quote": "Ipecac syrup is no longer recommended."},
+  {"claim": "Naloxone quickly reverses the effects of opioids during an overdose, but its effect does not last long.", "level": "settled", "source": "fda-naloxone", "quote": "Naloxone is a life-saving drug that, when sprayed into the nose or injected, quickly reverses the powerful effects of opioids during an overdose."}
+ ],
+ "figures": {"f1": {"kind": "table", "caption": "Three numbers and what each is for. Call 911 when a life is in danger, Poison Help for a possible poisoning, and 988 for emotional distress or crisis.", "head": ["Number", "For"], "rows": [["911", "a life in danger"], ["1-800-222-1222", "possible poisoning"], ["988", "distress or crisis"]]}},
+ "cites": [
+  {"source": "pc-first", "ideas": ["u10.waiting"], "note": "Clothing with a spill on it.", "quote": "Remove contaminated clothing first (that's clothing with a spill)."},
+  {"source": "mp-poison", "ideas": ["u10.overdose"], "note": "Breathing and CPR after a poisoning.", "quote": "If necessary, begin rescue breathing and CPR"},
+  {"source": "pc-first", "ideas": ["u10.number", "u10.waiting"], "note": "What to do for a poison by where it got in.", "quote": "If the individual collapses, has a seizure, has trouble breathing, or can't be awakened: Call 911 IMMEDIATELY.", "shown": ["15 minutes", "15 to 20 minutes", "1-800-222-1222"], "year": 2027},
+  {"source": "hrsa-poison", "ideas": ["u10.number"], "note": "What Poison Help offers.", "quote": "Poison Help is available 24/7 in over 100 languages.", "shown": ["100 languages"], "year": 2027},
+  {"source": "mp-poison", "ideas": ["u10.waiting"], "note": "What not to do, and how to wait.", "quote": "The person should be rolled onto the left side, and remain there while getting or waiting for medical help."},
+  {"source": "fda-naloxone", "ideas": ["u10.overdose"], "note": "Signs of overdose and what follows naloxone.", "quote": "After giving someone naloxone and calling 911, stay with the person, even if they are conscious, until emergency medical help arrives."},
+  {"source": "nida-naloxone", "ideas": ["u10.overdose"], "note": "When naloxone is given.", "quote": "Naloxone should be given to any person who shows signs of an opioid overdose or when an overdose is suspected."},
+  {"source": "l988", "ideas": ["u10.crisis"], "note": "Who the Lifeline is for.", "quote": "People do not have to be suicidal to call."},
+  {"source": "aap-poison", "ideas": ["u10.number"], "note": "Where to keep medicines and cleaners.", "quote": "in their original packaging in locked cabinets or containers, out of sight and reach of children."}
+ ],
+ "answers": [
+  {"n": 1, "text": "Call Poison Help at 1-800-222-1222 now, with the bottle in your hand. Do not wait for symptoms. Call 911 if the child collapses, has a seizure, cannot breathe well or cannot be woken."},
+  {"n": 2, "text": "No. Do not make him vomit unless Poison Control or a health professional says to. Call Poison Help."},
+  {"n": 3, "text": "Call 911, and use naloxone by its label if you have it. Check breathing: if it is not normal, do CPR on their back as the dispatcher says; if they are unconscious but breathing normally, lay them on their side. Stay."},
+  {"n": 4, "text": "988. Anyone in distress may call, and so may someone worried about her. Call 911 if her life is in danger."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u10.number", "kind": "concept", "level": "apply", "question": "A boy drank from a bottle of cleaner. He is awake and breathing well. What is the best first step?", "options": ["Call Poison Help with the bottle in hand", "Wait an hour to see whether he gets sick", "Give him salt water so he throws up", "Put him to bed and check in the morning"], "correctAnswer": "Call Poison Help with the bottle in hand", "wrongIdea": "Wait an hour to see whether he gets sick", "explanation": "Poison Help advises at once. Symptoms may come later.", "quote": "Do not wait for symptoms to appear."},
+  {"id": "q02", "concept": "u10.waiting", "kind": "concept", "level": "apply", "question": "Someone swallowed a poison and a friend says to bring it back up. What fits the guidance?", "options": ["Do not, unless Poison Control says to", "Yes, as quickly as possible with fingers", "Yes, but only after a large glass of oil", "Only if the bottle has a warning label"], "correctAnswer": "Do not, unless Poison Control says to", "wrongIdea": "Yes, as quickly as possible with fingers", "explanation": "Both sources say not to induce vomiting on your own.", "quote": "MedlinePlus says not to make the person throw up unless Poison Control or a health professional tells you to."},
+  {"id": "q03", "concept": "u10.overdose", "kind": "concept", "level": "apply", "question": "A woman wakes after naloxone and says she is fine. What should happen next?", "options": ["Still call 911 and stay with her", "Let her walk home to sleep it off", "Give a second dose right away anyway", "Leave once she is able to speak"], "correctAnswer": "Still call 911 and stay with her", "wrongIdea": "Let her walk home to sleep it off", "explanation": "The effect does not last long.", "quote": "The medicine does not last long, so 911 is still needed even if they wake."},
+  {"id": "q04", "concept": "u10.overdose", "kind": "concept", "level": "understand", "question": "Which set of signs points to an opioid overdose?", "options": ["Cannot be woken, shallow breath, blue lips", "Sneezing, itchy eyes and a runny nose", "Sharp pain low in the back and a fever", "A bright red face and very heavy sweating"], "correctAnswer": "Cannot be woken, shallow breath, blue lips", "wrongIdea": "A bright red face and very heavy sweating", "explanation": "These are among the FDA's signs.", "quote": "breathing is shallow, they are limp, and lips, gums or fingertips turn blue."},
+  {"id": "q05", "concept": "u10.crisis", "kind": "concept", "level": "understand", "question": "A man is very distressed but not thinking of suicide. May he call 988?", "options": ["Yes, it is for distress of many kinds", "No, only for people planning suicide", "No, only for doctors and police officers", "Only after seeing a counselor first"], "correctAnswer": "Yes, it is for distress of many kinds", "wrongIdea": "No, only for people planning suicide", "explanation": "People do not have to be suicidal to call.", "quote": "Its page says people do not have to be suicidal to call"},
+  {"id": "q06", "concept": "u10.number", "kind": "concept", "level": "apply", "question": "A girl swallowed something and now cannot be woken. Which call comes first?", "options": ["911", "Poison Help", "988", "Her school nurse"], "correctAnswer": "911", "wrongIdea": "Poison Help", "explanation": "Not waking is a 911 sign.", "quote": "Poison Control says to **call 911** at once."}
+ ],
+ "days": [
+  {"day": 1, "new": "When to call 911 and when Poison Help.", "review": "What do you do in a heat stroke?", "do": "Save 1-800-222-1222."},
+  {"day": 2, "new": "While you wait.", "review": "Which signs mean 911?", "do": "Look under the sink."},
+  {"day": 3, "new": "Opioid overdose signs.", "review": "What does a dispatcher ask?", "do": "Ask a pharmacist about naloxone."},
+  {"day": 4, "new": "Naloxone and staying.", "review": "Why not force vomiting?", "do": "Write the signs on your card."},
+  {"day": 5, "new": "The 988 Lifeline.", "review": "Why still call 911 after naloxone?", "do": "Save 988."},
+  {"day": 6, "new": "Safe storage.", "review": "Problems 1 to 4 of Your turn.", "do": "Move one cleaner up or lock it."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Read your card aloud once."}
+ ]
+}

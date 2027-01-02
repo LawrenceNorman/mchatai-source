@@ -1,0 +1,34 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "mchatai.course-book/1",
+ "title": "A learning book's course file (the nine books of 2026-12-30)",
+ "description": "course.json, made by tools/build.py from course/book.json and course/uNN-*.json + .md. tools/check.py holds it to the rules a schema cannot say: ideas taught before used, every worked line recomputed, every quote found in sources/, the book's safety gate, nothing the reader does quizzed.",
+ "type": "object",
+ "required": ["schema", "id", "subject", "title", "subtitle", "collection", "position", "quadrant", "level", "reader", "example", "books", "sources", "materials", "x", "units"],
+ "properties": {
+  "id": {"type": "string", "pattern": "^[a-z]+-\\d+$"},
+  "quadrant": {"enum": ["reason", "story", "craft", "care", "people"]},
+  "sources": {"type": "object", "additionalProperties": {"type": "object", "required": ["title", "url", "who", "date"]}},
+  "x": {"type": "object", "required": ["prefix", "audiobook", "field", "cover"],
+        "properties": {"evidence": {"type": "boolean"}, "dated": {"type": "boolean"}, "untested": {"type": "boolean"},
+                       "unitOneSays": {"type": "array", "items": {"type": "string"}},
+                       "gate": {"type": "array", "items": {"type": "object", "required": ["pattern", "why"]}},
+                       "say": {"type": "array"}, "audioMinutes": {"type": "array", "items": {"type": "integer"}}}},
+  "units": {"type": "array", "items": {"type": "object",
+   "required": ["id", "order", "status", "title", "minutes", "canDo", "assumes", "ideas", "terms", "does", "findings", "figures", "cites", "answers", "quiz", "days", "sections"],
+   "properties": {
+    "id": {"type": "string", "pattern": "^u\\d\\d-[a-z0-9-]+$"},
+    "ideas": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "title", "canDo", "needs", "quote"],
+              "properties": {"kind": {"enum": ["fact", "procedure", "concept", "story", "skill"]}}}},
+    "does": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "object", "required": ["id", "kind", "heading", "prompt", "points"],
+             "properties": {"kind": {"enum": ["explain", "task"]}, "tested": {"type": "boolean"}}}},
+    "habit": {"type": "object", "required": ["id", "does", "times", "every", "log"]},
+    "findings": {"type": "array", "items": {"type": "object", "required": ["claim", "level", "source", "quote"],
+                 "properties": {"level": {"enum": ["settled", "promising", "notShown"]}}}},
+    "cites": {"type": "array", "items": {"type": "object", "required": ["source", "ideas", "note"]}},
+    "quiz": {"type": "array", "items": {"type": "object", "required": ["id", "concept", "kind", "level", "question", "options", "correctAnswer", "explanation", "quote"]}},
+    "days": {"type": "array", "minItems": 7, "maxItems": 7},
+    "sections": {"type": "object", "required": ["problem", "exampleTitle", "example", "idea", "worked", "yourTurn", "today", "next"]}
+   }}}
+ }
+}

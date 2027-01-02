@@ -1,0 +1,61 @@
+{
+ "id": "u09-heat-cold", "order": 9, "title": "Too hot and too cold", "minutes": 25,
+ "canDo": ["Tell heat exhaustion from heat stroke", "Cool a person with heat stroke while help comes", "Warm a cold person and treat frostbite as the sources say"],
+ "assumes": ["Calling 911, from unit 1", "Compressions, from unit 2", "That the body keeps its temperature steady, as in Learning Biology"],
+ "ideas": [
+  {"id": "u09.exhaustion", "kind": "fact", "title": "Heat exhaustion", "canDo": "Name signs and care", "needs": [], "quote": "shows as heavy sweating, weakness, cool pale clammy skin"},
+  {"id": "u09.stroke", "kind": "concept", "title": "Heat stroke", "canDo": "Call and cool at once", "needs": ["u09.exhaustion", "u01.call"], "quote": "is a severe medical emergency."},
+  {"id": "u09.hypothermia", "kind": "concept", "title": "Hypothermia", "canDo": "Warm slowly and call", "needs": ["u01.call"], "quote": "means the body's temperature has dropped too low."},
+  {"id": "u09.frostbite", "kind": "concept", "title": "Frostbite", "canDo": "Decide whether to rewarm, and never rub", "needs": ["u09.hypothermia"], "quote": "Do not thaw if it may freeze again."},
+  {"id": "u09.task", "kind": "skill", "title": "Cool room and neighbor", "canDo": "Plan a cool and a warm room and check on someone", "needs": ["u09.exhaustion"], "quote": "Choose your coolest room and your warmest"},
+  {"id": "u09.habit", "kind": "skill", "title": "Knock", "canDo": "Check on a neighbor in extreme weather", "needs": ["u09.task"], "quote": "On a very hot day or a very cold night, call or knock on one person who lives alone"}
+ ],
+ "terms": [
+  {"term": "heat exhaustion", "means": "the body struggling with heat, with heavy sweating and weakness"},
+  {"term": "heat stroke", "means": "a dangerous overheating with confusion or fainting"},
+  {"term": "hypothermia", "means": "body temperature that has dropped too low", "allowEarly": ["u01-first-minute"]},
+  {"term": "frostbite", "means": "skin and tissue frozen by cold"}
+ ],
+ "does": [
+  {"id": "u09.task", "kind": "task", "heading": "Cool room, warm room", "prompt": "Choose your coolest room and your warmest and write them on a card. Write the name of one neighbor or relative you would check on in a heat wave or cold snap, and ask them if they would like that.", "points": ["Both rooms are written down", "One person is named and has agreed", "The card says call 911 for confusion", "It says no rubbing frostbite", "Nothing was tried on a person"], "tested": false}
+ ],
+ "habit": {"id": "u09.habit", "does": "On a very hot day or a very cold night, call or knock on one person who lives alone", "times": 1, "every": "week", "log": "self"},
+ "findings": [
+  {"claim": "Heat stroke is a medical emergency that needs 911 and fast cooling.", "level": "settled", "source": "nws-heat", "quote": "Call 911 or get the victim to a hospital immediately. Heat stroke is a severe medical emergency. Delay can be fatal."},
+  {"claim": "Rubbing a frostbitten part warms it safely.", "level": "notShown", "source": "rc-frost", "quote": "Never rub a frostbitten area because it can cause additional damage to the tissue."}
+ ],
+ "figures": {"f1": {"kind": "table", "caption": "Heat exhaustion and heat stroke side by side. Exhaustion has sweating, pale clammy skin and clear thinking, so cool and sip. Stroke has confusion and hot skin, so call 911 and cool fast.", "head": ["", "Exhaustion", "Heat stroke"], "rows": [["Skin", "cool, clammy", "hot"], ["Thinking", "clear", "confused"], ["First", "cool and sip", "call 911, cool"]]}},
+ "cites": [
+  {"source": "osha-heat", "ideas": ["u09.stroke"], "note": "Staying with a person who has heat illness.", "quote": "Never leave a worker with heat-related illness alone."},
+  {"source": "nws-heat", "ideas": ["u09.exhaustion", "u09.stroke"], "note": "Signs and care for heat illness.", "quote": "Offer sips of water.", "shown": ["103°F"], "year": 2027},
+  {"source": "mp-heat", "ideas": ["u09.exhaustion", "u09.stroke"], "note": "Position, drinks and when to call.", "quote": "The person has a fever over 102°F (38.9°C).", "shown": ["12 inches", "102°F"], "year": 2027},
+  {"source": "rc-heatstroke", "ideas": ["u09.stroke"], "note": "Rapid cooling.", "quote": "Immerse the person up to the neck in cold water for 15 minutes or until they are no longer confused.", "shown": ["15 minutes"], "year": 2027},
+  {"source": "mp-hypo", "ideas": ["u09.hypothermia"], "note": "Warming and what to avoid.", "quote": "Do not use direct heat (such as hot water, a heating pad, or a heat lamp) to warm the person."},
+  {"source": "rc-hypo", "ideas": ["u09.hypothermia"], "note": "Gentle warming far from care.", "quote": "Rewarm the person slowly."},
+  {"source": "mp-frost", "ideas": ["u09.frostbite"], "note": "When to rewarm and how.", "quote": "Thaw out a frostbitten area if it cannot be kept thawed."},
+  {"source": "rc-frost", "ideas": ["u09.frostbite"], "note": "Water temperature and rubbing.", "quote": "If frostbite has caused blisters, do not break them."}
+ ],
+ "answers": [
+  {"n": 1, "text": "Get him somewhere cool, loosen clothing, apply cool wet cloths, offer sips of water, and watch. Seek care if he vomits, gets worse or it lasts past an hour."},
+  {"n": 2, "text": "Call 911, then cool him fast, in cold water to the neck if possible, or with ice packs and wet sheets."},
+  {"n": 3, "text": "Swap wet clothes for dry and wrap in blankets. No alcohol. Call 911 if you suspect hypothermia."},
+  {"n": 4, "text": "Refreezing can damage the tissue more."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u09.exhaustion", "kind": "fact", "level": "understand", "question": "Which set fits heat exhaustion?", "options": ["Heavy sweating and cool, clammy skin", "A red rash and a high, barking cough", "Blue lips and no sweating in the cold", "One arm weak and speech badly slurred"], "correctAnswer": "Heavy sweating and cool, clammy skin", "explanation": "These are the Weather Service's exhaustion signs.", "quote": "shows as heavy sweating, weakness, cool pale clammy skin"},
+  {"id": "q02", "concept": "u09.stroke", "kind": "concept", "level": "apply", "question": "A hiker is hot and talking nonsense. What is the first step?", "options": ["Call 911 and begin cooling fast", "Let him rest in shade until tonight", "Give him a fever pill and water", "Walk him home and let him recover there"], "correctAnswer": "Call 911 and begin cooling fast", "wrongIdea": "Let him rest in shade until tonight", "explanation": "Confusion in heat points to heat stroke.", "quote": "is a severe medical emergency."},
+  {"id": "q03", "concept": "u09.hypothermia", "kind": "concept", "level": "apply", "question": "A man is very cold and confused indoors, and help is coming. What is a fair step?", "options": ["Dry clothes and blankets, warm slowly", "Put him into a very hot bath at once", "Hand him a strong alcoholic drink now", "Make him run up and down to get warm"], "correctAnswer": "Dry clothes and blankets, warm slowly", "wrongIdea": "Put him into a very hot bath at once", "explanation": "Warm slowly, avoid direct heat.", "quote": "Warm them slowly."},
+  {"id": "q04", "concept": "u09.frostbite", "kind": "concept", "level": "apply", "question": "A friend rubs her white, numb fingers with snow. Which reply fits?", "options": ["Stop rubbing them, that damages tissue", "Rub harder so the blood comes back", "Hold them to the campfire to thaw", "Snow is fine as long as it melts"], "correctAnswer": "Stop rubbing them, that damages tissue", "wrongIdea": "Rub harder so the blood comes back", "explanation": "Never rub a frostbitten area.", "quote": "The Red Cross says never to rub."},
+  {"id": "q05", "concept": "u09.frostbite", "kind": "concept", "level": "understand", "question": "When should frostbite not be thawed in the field?", "options": ["When it may freeze again", "When it is on a toe tip", "When water is nearby", "When the skin already has blisters"], "correctAnswer": "When it may freeze again", "wrongIdea": "When the skin already has blisters", "explanation": "Refreezing does more damage.", "quote": "Do not thaw if it may freeze again."},
+  {"id": "q06", "concept": "u09.stroke", "kind": "concept", "level": "understand", "question": "Why does the Weather Service warn about a fan in heat stroke?", "options": ["On very hot days it can add heat", "It is only meant for sleeping", "Moving air makes the skin scorch and burn", "It dries out the person's eyes"], "correctAnswer": "On very hot days it can add heat", "wrongIdea": "Moving air makes the skin scorch and burn", "explanation": "In very hot air a fan can make you hotter.", "quote": "warns that a fan can make you hotter when it is very hot."}
+ ],
+ "days": [
+  {"day": 1, "new": "Heat exhaustion.", "review": "How long to cool a burn?", "do": "Fill a water bottle."},
+  {"day": 2, "new": "Heat stroke.", "review": "Name three signs of exhaustion.", "do": "Find your coolest room."},
+  {"day": 3, "new": "Fast cooling.", "review": "What number do you call?", "do": "Check where cold packs or ice are kept."},
+  {"day": 4, "new": "Hypothermia.", "review": "What does confusion in heat mean?", "do": "Find your spare blankets."},
+  {"day": 5, "new": "Frostbite.", "review": "Why warm slowly?", "do": "Choose a neighbor to check on."},
+  {"day": 6, "new": "Where sources differ.", "review": "Problems 1 to 4 of Your turn.", "do": "Write your card."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Ask your neighbor if they want a knock."}
+ ]
+}
