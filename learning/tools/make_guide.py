@@ -14,8 +14,8 @@ Writes into learning/guides/<subject>/ (made files: never edit them, edit the co
 and puts the guide in learning/guides/index.json, the list of guides the apps offer. A guide is offered only
 once this tool has made it: a folder under learning/guides/ that is still being written is not in the list.
 
-The subject is the first word of the course id (spanish-1 → spanish). Only a Spanish course (schema
-mchatai.course/1) is read today. The other learning books write their own map, materials list and day cards
+The subject is the first word of the course id (spanish-1 → spanish, french-1 → french). A language course (schema
+mchatai.course/1) in any language of learning/languages/ is read. The other learning books write their own map, materials list and day cards
 (mchatai_macOS/docs/LEARNING_BOOKS_SESSION_BRIEF.md); their program comes from those files in a later pass.
 
 Then check it:  python3 learning/tools/check_guide.py spanish
@@ -29,6 +29,7 @@ import unicodedata
 
 import build_unit
 import check_course
+import language
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 GUIDES = ROOT / "learning" / "guides"
@@ -37,6 +38,7 @@ READING_WORDS_A_MINUTE = 180
 
 def slug(text, limit=48):
     """A lowercase ASCII id part: 'el café' → 'el-cafe'."""
+    text = text.replace("œ", "oe").replace("æ", "ae")
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:limit].strip("-")
 
@@ -60,16 +62,18 @@ def quote_in(chapter, *candidates):
     raise SystemExit(f"none of these is in the chapter: {candidates!r}")
 
 
-def spanish_guide(course, units_dir):
+def language_guide(course, units_dir):
     """A mchatai.course/1 course → (guide, materials, program). Words are facts, the unit's grammar idea is a
     procedure, the lines to say and the scene to follow are skills."""
     subject = course["id"].split("-")[0]
+    code = course["teaches"]
+    concept = language.get(code).data["articleConcept"]
     source = f"learning/courses/{course['id']}/units"
     library = f"{course['id']}-{course['teaches']}-{course['from']}"     # the audiobook's Library item
     voice = course.get("variety") or course["teaches"]                    # the language a card's `hear` lines are said in
     ideas, materials, program_units = [], [], []
     by_key = {}             # what a quiz question's `concept` holds → the idea it tests
-    articles = min((u["order"] for u in course["units"] if build_unit.ARTICLE_IDEA.search(u.get("idea", ""))), default=None)
+    articles = min(build_unit.article_units(course), default=None)
 
     for unit in course["units"]:
         n, uid = unit["order"], unit["id"]
@@ -100,23 +104,23 @@ def spanish_guide(course, units_dir):
         can_do = unit["canDo"] if isinstance(unit["canDo"], str) else "; ".join(unit["canDo"])   # three short lines → one
         the_idea = add("idea", "skill" if n == 0 else "procedure", unit["idea"], can_do,
                        [f"u{n - 1:02d}.idea"] if n else [],
-                       quote_in(chapter, first_sentence(how if isinstance(how, str) else " ".join(how)), unit["title"]["es"]),
-                       ["un / una, el / la"] if n == articles else [])
+                       quote_in(chapter, first_sentence(how if isinstance(how, str) else " ".join(how)), unit["title"][code]),
+                       [concept] if n == articles else [])
         unit_ideas = [the_idea]
         for word in unit["words"]:
-            unit_ideas.append(add(slug(word["es"]), "fact", word["es"], f"Know what it means: {word['en']}", [],
-                                  quote_in(chapter, check_course.printed(word["es"]), word["es"]), [word["es"]]))
+            unit_ideas.append(add(slug(word[code]), "fact", word[code], f"Know what it means: {word['en']}", [],
+                                  quote_in(chapter, check_course.printed(word[code]), word[code]), [word[code]]))
         recited = unit.get("set")
         if recited:
             unit_ideas.append(add(f"set-{slug(recited['id'])}", "fact", recited["title"], f"Recite them in order: {recited['title'].lower()}",
-                                  [], quote_in(chapter, recited["items"][0]["es"], recited["title"])))
+                                  [], quote_in(chapter, recited["items"][0][code], recited["title"])))
         said = []
         for line in unit["sayIt"]:
-            said.append(add(f"say-{slug(line['es'], 40)}", "skill", line["es"], f"Say it out loud: {line['en']}",
-                            [the_idea], quote_in(chapter, line["es"]), [line["es"]]))
+            said.append(add(f"say-{slug(line[code], 40)}", "skill", line[code], f"Say it out loud: {line['en']}",
+                            [the_idea], quote_in(chapter, line[code]), [line[code]]))
         asked = [q["concept"] for q in quiz["questions"] if q["tags"][-1] == "dialogue"]
         scene = add("scene", "skill", f"The scene: {unit['title']['en']}", "Follow the scene by ear, with the page closed",
-                    [the_idea], quote_in(chapter, unit["dialogue"][0]["es"]),
+                    [the_idea], quote_in(chapter, unit["dialogue"][0][code]),
                     [line for line in dict.fromkeys(asked) if line not in by_key])
         unit_ideas += said + [scene]
 
@@ -137,14 +141,14 @@ def spanish_guide(course, units_dir):
             materials.append(row)
             return row["id"]
 
-        name = f"Unit {n} · {unit['title']['es']}"
+        name = f"Unit {n} · {unit['title'][code]}"
         m = {
             "chapter": material("chapter", "book", f"{name}: the chapter", f"source:{source}/{uid}/chapter.md", unit_ideas,
                                 "teaches", max(1, round(len(chapter.split()) / READING_WORDS_A_MINUTE))),
             "dialogue": material("audio-dialogue", "audio", f"{name}: the scene", f"library:{library}?chapter={3 * n + 1}",
                                  [scene, the_idea], "teaches"),
             "say": material("audio-say", "audio", f"{name}: say it out loud", f"library:{library}?chapter={3 * n + 2}", said, "practises"),
-            "story": material("audio-story", "audio", f"{name}: the story, {unit['story']['title']['es']}",
+            "story": material("audio-story", "audio", f"{name}: the story, {unit['story']['title'][code]}",
                               f"library:{library}?chapter={3 * n + 3}", [the_idea], "practises"),
             "quiz": material("quiz", "quiz", f"{name}: the quiz", f"source:{source}/{uid}/quiz.json", tested, "tests",
                              max(1, round(len(quiz["questions"]) / 2)), {"set": quiz["id"]}),
@@ -185,7 +189,7 @@ def spanish_guide(course, units_dir):
                     do["material"] = m["tutor"]
                 card["do"] = do
             days.append(card)
-        program_units.append({"id": uid, "order": n, "title": unit["title"]["es"], "subtitle": unit["title"]["en"],
+        program_units.append({"id": uid, "order": n, "title": unit["title"][code], "subtitle": unit["title"]["en"],
                               "canDo": can_do, "idea": the_idea, "quizSet": quiz["id"], "days": days})
 
     head = {"id": subject, "course": course["id"], "title": course["title"]}
@@ -222,7 +226,7 @@ def main():
     course = json.loads((folder / "course.json").read_text(encoding="utf-8"))
     if course.get("schema") != "mchatai.course/1":
         sys.exit(f"{args.course}: only a mchatai.course/1 course is read today, not {course.get('schema')!r}")
-    guide, materials, program = spanish_guide(course, folder / "units")
+    guide, materials, program = language_guide(course, folder / "units")
     out = GUIDES / guide["id"]
     write(out / "guide.json", guide)
     write(out / "materials.json", materials)
