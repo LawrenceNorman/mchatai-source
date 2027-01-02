@@ -1,0 +1,60 @@
+{
+ "id": "u09-diary", "order": 9, "title": "Reading your diary", "minutes": 25,
+ "canDo": ["Work out a week's average from a diary", "Work out time asleep as a share of time in bed", "Say what a tracker can and cannot show"],
+ "assumes": ["The sleep diary, from unit 1", "The adult range, from unit 2", "Percent and average, from Learning Math"],
+ "ideas": [
+  {"id": "u09.average", "kind": "procedure", "title": "The weekly average", "canDo": "Average the nights written, leaving blanks out", "needs": ["u01.diary"], "quote": "A night you missed is left out."},
+  {"id": "u09.share", "kind": "procedure", "title": "Share asleep", "canDo": "Work out time asleep over time in bed as a percent", "needs": ["u09.average"], "quote": "is the time asleep as a percent of the time in bed."},
+  {"id": "u09.pattern", "kind": "concept", "title": "A hunch, not a proof", "canDo": "Read a pattern without claiming a cause", "needs": ["u09.average"], "quote": "Two weeks can give you a hunch. It cannot prove a cause."},
+  {"id": "u09.tracker", "kind": "concept", "title": "What a tracker can show", "canDo": "Say why a tracker number is not a diagnosis", "needs": ["u01.stages"], "quote": "cannot be used to diagnose or treat sleep disorders."},
+  {"id": "u09.task", "kind": "skill", "title": "Read your two weeks", "canDo": "Work out an average, a share and one pattern", "needs": ["u09.share"], "quote": "Take the nights you have written"}
+ ],
+ "terms": [
+  {"term": "weekly average", "means": "the nights written down, added up and divided by how many there are"},
+  {"term": "share asleep", "means": "time asleep as a percent of time in bed"},
+  {"term": "sleep restriction therapy", "means": "a clinician's treatment that sets the time spent in bed"},
+  {"term": "sleep tracker", "means": "a device or app that estimates sleep"}
+ ],
+ "does": [
+  {"id": "u09.task", "kind": "task", "heading": "Your two weeks", "prompt": "Take the nights you have written and work out one week's average and one share asleep. Write one pattern you notice as a guess. If the numbers worry you, stop and write that down instead.", "points": ["Only nights you wrote are averaged", "The share uses time asleep over time in bed", "The pattern is written as a guess", "You have not set yourself a new, shorter time in bed", "You know you may stop if it adds worry"], "tested": false}
+ ],
+ "findings": [
+  {"claim": "Sleep tools without validation or FDA clearance cannot diagnose or treat sleep disorders.", "level": "settled", "source": "pm-cst", "quote": "Given the lack of validation and United States Food and Drug Administration (FDA) clearance, CSTs cannot be utilized for the diagnosis and/or treatment of sleep disorders at this time."},
+  {"claim": "A tracker's sleep stages are reliable.", "level": "notShown", "source": "pm-trackers", "quote": "Device sleep stage assessments were inconsistent."},
+  {"claim": "Chasing ideal tracker numbers can become a worry of its own.", "level": "promising", "source": "pm-ortho", "quote": "may become a perfectionistic quest for the ideal sleep"}
+ ],
+ "figures": {"f1": {"kind": "bars", "caption": "Renata's average sleep: 6.5 hours in the first week and about 6.9 in the second, both out of 8 hours in bed.", "bars": [{"label": "week one", "parts": [["asleep", 6.5]], "colour": 0}, {"label": "week two", "parts": [["asleep", 6.9]], "colour": 2}, {"label": "in bed", "parts": [["in bed", 8]], "colour": 5}], "max": 9, "ticks": [0, 3, 6, 9], "unit": "h"}},
+ "cites": [
+  {"source": "aasm-diary", "ideas": ["u09.average"], "note": "What a diary records and who can see it.", "quote": "You can share your completed sleep diary with your health care provider."},
+  {"source": "nhlbi-insomnia", "ideas": ["u09.share"], "note": "Setting time in bed is a treatment.", "quote": "Sleep restriction therapy gives you a specific amount of time to spend in bed, even if you are not able to sleep during this time."},
+  {"source": "pm-cst", "ideas": ["u09.tracker"], "note": "The academy's position on consumer tools.", "quote": "CSTs cannot be utilized for the diagnosis and/or treatment of sleep disorders at this time.", "year": 2018},
+  {"source": "pm-trackers", "ideas": ["u09.tracker"], "note": "A test of trackers against a laboratory.", "quote": "devices tended to perform worse on nights with poorer/disrupted sleep.", "shown": ["34"], "year": 2020},
+  {"source": "pm-ortho", "ideas": ["u09.tracker"], "note": "When tracking becomes a worry.", "quote": "may become a perfectionistic quest for the ideal sleep", "year": 2017},
+  {"source": "aasm-seven", "ideas": ["u09.average"], "note": "The adult floor the averages are read against.", "quote": "seven or more hours of sleep per night is recommended for all healthy adults.", "year": 2015},
+  {"source": "pm-cbti", "ideas": ["u09.share"], "note": "Who may not be safe with less time in bed.", "quote": "this treatment may be contraindicated in certain populations such as those working in high risk occupations", "year": 2021},
+  {"source": "l988", "ideas": ["u09.pattern"], "note": "The crisis line.", "quote": "Call: 988"}
+ ],
+ "answers": [
+  {"n": 1, "text": "7.2 over 9 is 80%.", "check": "share_asleep(7.2*60, 9*60)", "value": "80"},
+  {"n": 2, "text": "The three written nights make 21 hours, so the average is 7 hours.", "check": "week_average([6,7,None,8])", "value": "7"},
+  {"n": 3, "text": "Trackers read stages inconsistently and cannot diagnose. How he feels in the day matters, and if it worries him he may stop."},
+  {"n": 4, "text": "A good answer averages only written nights, gives a share, and calls the pattern a guess."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u09.average", "kind": "procedure", "level": "apply", "question": "Nights of 5, 7 and 6 hours were written, and one was missed. What is the average?", "options": ["6 hours", "4.5 hours", "7 hours", "18 hours"], "correctAnswer": "6 hours", "compute": "week_average([5,7,6,None])", "explanation": "The missed night is left out, not counted as zero.", "quote": "A night you missed is left out."},
+  {"id": "q02", "concept": "u09.share", "kind": "procedure", "level": "apply", "question": "Someone is in bed 8 hours and asleep 6. What percent of the time in bed is spent asleep?", "options": ["75", "60", "80", "133"], "correctAnswer": "75", "compute": "share_asleep(360,480)", "explanation": "Six over eight is three quarters.", "quote": "is the time asleep as a percent of the time in bed."},
+  {"id": "q03", "concept": "u09.pattern", "kind": "concept", "level": "apply", "question": "Mia's two short nights both followed a late coffee. What is the fair conclusion?", "options": ["It is a guess worth testing, not a proven cause", "Coffee has been proven to be the only cause", "Nothing can be learned from any diary at all", "She should set herself a much shorter bed time"], "correctAnswer": "It is a guess worth testing, not a proven cause", "wrongIdea": "Coffee has been proven to be the only cause", "explanation": "Two nights cannot prove a cause.", "quote": "Two weeks can give you a hunch. It cannot prove a cause."},
+  {"id": "q04", "concept": "u09.tracker", "kind": "concept", "level": "understand", "question": "Raj's tracker shows little deep sleep and he thinks something must be badly wrong. Which reply fits?", "options": ["A tracker number cannot diagnose a sleep disorder", "The tracker is a laboratory test and he has a disorder", "The number proves he must spend less time in bed", "Deep sleep on a tracker is exact to the last minute"], "correctAnswer": "A tracker number cannot diagnose a sleep disorder", "wrongIdea": "The tracker is a laboratory test and he has a disorder", "explanation": "Stage readings are inconsistent, and a number is not a diagnosis.", "quote": "cannot be used to diagnose or treat sleep disorders."},
+  {"id": "q05", "concept": "u09.share", "kind": "concept", "level": "understand", "question": "A man sees a low share asleep and plans to stay in bed fewer hours on his own. What is right?", "options": ["Leave that to a clinician, who runs it as a treatment", "Halve the hours in bed at once and see how it goes", "Do it on work nights only, when he has to drive", "It needs no care, since the share is only a number"], "correctAnswer": "Leave that to a clinician, who runs it as a treatment", "wrongIdea": "Halve the hours in bed at once and see how it goes", "explanation": "Setting time in bed is a clinician's treatment.", "quote": "It belongs to a clinician."},
+  {"id": "q06", "concept": "u09.tracker", "kind": "fact", "level": "remember", "question": "In a 2020 test of trackers against a laboratory, what was inconsistent?", "options": ["Their reading of sleep stages", "Their ability to count days", "Their ability to keep the time", "Their reading of room heat"], "correctAnswer": "Their reading of sleep stages", "explanation": "Stage readings varied.", "quote": "Their reading of sleep stages was inconsistent"}
+ ],
+ "days": [
+  {"day": 1, "new": "What a diary is for.", "review": "What do you do after a bad night?", "do": "Find your diary pages."},
+  {"day": 2, "new": "The weekly average.", "review": "Who do you ring for a lift?", "do": "Average the nights you have."},
+  {"day": 3, "new": "Share asleep.", "review": "How do you find a midpoint?", "do": "Work out one night's share."},
+  {"day": 4, "new": "Looking for a pattern.", "review": "What does a late drink do?", "do": "Write one hunch."},
+  {"day": 5, "new": "Trackers.", "review": "Your turn, problems 1 and 2.", "do": "Read your tracker, if you have one, as a guess."},
+  {"day": 6, "new": "When to stop.", "review": "Your turn, problems 3 and 4.", "do": "Notice whether the diary adds worry."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Decide whether to keep writing."}
+ ]
+}

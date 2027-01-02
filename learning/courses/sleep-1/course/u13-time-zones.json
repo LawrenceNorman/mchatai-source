@@ -1,0 +1,58 @@
+{
+ "id": "u13-time-zones", "order": 13, "title": "Crossing time zones", "minutes": 25,
+ "canDo": ["Estimate the days to adjust to a flight", "Write a plan for an eastward or westward trip", "Say who must ask before using melatonin or moving a medicine"],
+ "assumes": ["The body clock, from unit 3", "Light, from unit 4", "Never driving when sleepy, from unit 8"],
+ "ideas": [
+  {"id": "u13.direction", "kind": "concept", "title": "East and west", "canDo": "Say which way is usually harder and which way to shift", "needs": ["u03.clock"], "quote": "flying east is usually harder than flying west."},
+  {"id": "u13.days", "kind": "procedure", "title": "Days to adjust", "canDo": "Estimate one day for each zone crossed", "needs": ["u13.direction"], "quote": "estimates one day for each time zone crossed"},
+  {"id": "u13.habits", "kind": "concept", "title": "Light, drink and naps", "canDo": "Choose what to do before, during and after a flight", "needs": ["u04.light", "u03.nap"], "quote": "Treat any timing as approximate"},
+  {"id": "u13.ask", "kind": "concept", "title": "Ask first", "canDo": "Say who asks before melatonin or moving a medicine", "needs": ["u10.medicines"], "quote": "If you take a medicine at set times, ask before the trip how to time it."},
+  {"id": "u13.task", "kind": "skill", "title": "A flight card", "canDo": "Write a plan for one trip", "needs": ["u13.days"], "quote": "Write a plan card for one trip"}
+ ],
+ "terms": [
+  {"term": "jet lag", "means": "the trouble that comes when the body clock is still set to home after a long flight", "allowEarly": ["u01-night", "u03-two-things", "u04-light", "u12-shifts-ages"]}
+ ],
+ "does": [
+  {"id": "u13.task", "kind": "task", "heading": "Your flight card", "prompt": "Write a plan card for one trip, real or imagined: which way, how many zones, the days to adjust, one thing before, one on the flight, one after, and the way from the airport. Put any medicine question first.", "points": ["It names the direction and the number of zones", "It estimates the days at one a zone", "It has no alcohol plan for sleeping on the flight", "It has a way from the airport that does not depend on you staying alert", "Any medicine or supplement has a question for a pharmacist or doctor"], "tested": false}
+ ],
+ "findings": [
+  {"claim": "Melatonin supplements may help travelers with jet lag.", "level": "promising", "source": "nccih-melatonin", "quote": "Research suggests that melatonin supplements may help with jet lag."},
+  {"claim": "Flying east is usually harder to adjust to than flying west.", "level": "settled", "source": "aasm-jetlag", "quote": "Flying east is usually more difficult of an adjustment than westward travel."}
+ ],
+ "figures": {"f1": {"kind": "steps", "caption": "Renata's six zones at one day a zone: about one zone caught up each day, so about six days to settle.", "steps": [{"name": "Day 1", "note": "one zone", "colour": 0}, {"name": "Day 2", "note": "two", "colour": 0}, {"name": "Day 3", "note": "three", "colour": 0}, {"name": "Day 4", "note": "four", "colour": 2}, {"name": "Day 5", "note": "five", "colour": 2}, {"name": "Day 6", "note": "all six", "colour": 1}], "per": 3}},
+ "cites": [
+  {"source": "aasm-jetlag", "ideas": ["u13.days", "u13.direction"], "note": "East against west, and a day a zone.", "quote": "It is estimated that it takes one day per time zone for your body clock to fully adjust to local time.", "year": 2020},
+  {"source": "aasm-jetlag", "ideas": ["u13.ask"], "note": "What the academy says melatonin can do.", "quote": "Melatonin supplements can help your body adjust to jet lag by adjusting your circadian rhythms."},
+  {"source": "cdc-jetlag", "ideas": ["u13.direction"], "note": "Which way to move bed time.", "quote": "If traveling east, go to bed an hour or two earlier than usual."},
+  {"source": "cdc-jetlag", "ideas": ["u13.habits"], "note": "Alcohol and short naps.", "quote": "If you are sleepy during the day, take short naps, no more than 15-20 minutes", "shown": ["15", "20"], "year": 2027},
+  {"source": "nhs-jetlag", "ideas": ["u13.ask"], "note": "England's health service on melatonin.", "quote": "Melatonin tablets are not recommended on the NHS for jet lag because there's not enough evidence to show they work."},
+  {"source": "nccih-melatonin", "ideas": ["u13.ask"], "note": "Who needs medical supervision.", "quote": "people with epilepsy and those taking blood thinner medications need to be under medical supervision"},
+  {"source": "duk-travel", "ideas": ["u13.ask"], "note": "Insulin and time zones.", "quote": "Speak to your healthcare team for advice about adjusting your insulin doses."},
+  {"source": "fda-drive", "ideas": ["u13.ask"], "note": "Sleep medicines the morning after.", "quote": "some sleep medicines could make you less able to perform daily activities, including driving."},
+  {"source": "nhlbi-light", "ideas": ["u13.habits"], "note": "Who asks before light therapy.", "quote": "Ask your doctor before using light therapy if you have an eye condition or use medicines that make you sensitive to light."},
+  {"source": "nhlbi-clock-live", "ideas": ["u13.habits"], "note": "Too tired to drive.", "quote": "Consider using public transportation if you are too tired to drive."}
+ ],
+ "answers": [
+  {"n": 1, "text": "About 3 days.", "check": "days_to_adjust(3,1)", "value": "3"},
+  {"n": 2, "text": "For a trip that short she could stay on home time."},
+  {"n": 3, "text": "Do not work it out for him. He asks his care team before he flies."},
+  {"n": 4, "text": "A good card names the direction, zones, days, three actions and a ride."}
+ ],
+ "quiz": [
+  {"id": "q01", "concept": "u13.days", "kind": "procedure", "level": "apply", "question": "By the one day per zone estimate, how long to adjust after crossing five zones?", "options": ["5 days", "2 days", "10 days", "1 day"], "correctAnswer": "5 days", "compute": "days_to_adjust(5,1)", "explanation": "One day for each zone, as an estimate.", "quote": "estimates one day for each time zone crossed"},
+  {"id": "q02", "concept": "u13.direction", "kind": "concept", "level": "understand", "question": "Before flying east, which change might a traveler make for a few nights?", "options": ["Go to bed and get up an hour or so earlier", "Go to bed later and get up much later too", "Sleep half as long so the flight feels easy", "Drink in the evening to bring sleep sooner"], "correctAnswer": "Go to bed and get up an hour or so earlier", "wrongIdea": "Go to bed later and get up much later too", "explanation": "East means earlier.", "quote": "Going east, an hour or two earlier."},
+  {"id": "q03", "concept": "u13.habits", "kind": "concept", "level": "apply", "question": "Ana wants to sleep on a night flight and is offered wine. Which choice fits the sources?", "options": ["Skip it, because alcohol disrupts sleep", "Have two, so that sleep comes sooner", "Mix it with a sleep aid from the bag", "Have coffee with it to balance it out"], "correctAnswer": "Skip it, because alcohol disrupts sleep", "wrongIdea": "Have two, so that sleep comes sooner", "explanation": "Avoid alcohol.", "quote": "avoid alcohol, because it disrupts sleep."},
+  {"id": "q04", "concept": "u13.ask", "kind": "concept", "level": "apply", "question": "Bo is on a blood thinner and asks about melatonin for a trip. What comes first?", "options": ["Ask a pharmacist or doctor before taking any", "Buy it at the airport and take it on boarding", "Take it each night until he feels adjusted", "Skip the blood thinner on the travel days"], "correctAnswer": "Ask a pharmacist or doctor before taking any", "wrongIdea": "Buy it at the airport and take it on boarding", "explanation": "Blood thinners call for supervision.", "quote": "take a blood thinner"},
+  {"id": "q05", "concept": "u13.ask", "kind": "concept", "level": "understand", "question": "Cal uses insulin and will cross many zones. What should he do about timing?", "options": ["Ask his care team before the trip", "Keep to home time for ten days", "Work it out in the seat on the plane", "Leave out his insulin on the day he flies"], "correctAnswer": "Ask his care team before the trip", "wrongIdea": "Work it out in the seat on the plane", "explanation": "The team plans it with him.", "quote": "ask before the trip how to time it."},
+  {"id": "q06", "concept": "u13.habits", "kind": "concept", "level": "apply", "question": "Deb lands after a night in the air and has a hire car booked, but feels heavy. What is right?", "options": ["Take a train, a cab or a lift instead", "Drive at once before she gets worse", "Drive with a strong coffee in the cup holder", "Open every window and drive the short way"], "correctAnswer": "Take a train, a cab or a lift instead", "wrongIdea": "Drive with a strong coffee in the cup holder", "explanation": "Nobody drives sleepy.", "quote": "Do not drive on arrival if you are sleepy or short of sleep."}
+ ],
+ "days": [
+  {"day": 1, "new": "What jet lag is.", "review": "What is the body clock?", "do": "Think of your last long trip."},
+  {"day": 2, "new": "East, west and days.", "review": "What does light do in the morning?", "do": "Count the zones to a place you would visit."},
+  {"day": 3, "new": "Before the flight.", "review": "Your turn, problems 1 and 2.", "do": "Write one change for the nights before."},
+  {"day": 4, "new": "Flight and arrival.", "review": "How long is a short nap?", "do": "Write your airport ride."},
+  {"day": 5, "new": "Melatonin and pills.", "review": "What do you ask before any sleep aid?", "do": "Note a question for a pharmacist."},
+  {"day": 6, "new": "Medicines on a clock.", "review": "Your turn, problem 3.", "do": "List anything you take at set times."},
+  {"day": 7, "new": "Nothing new today.", "review": "Check yourself, with the chapter closed.", "do": "Finish your flight card."}
+ ]
+}
