@@ -16,7 +16,11 @@ PY=~/mystuff/mchatai-library/.bookmaker-venv/bin/python:
 A track is the built chapter.md read in order, down to "Next", with each picture's words. The sources, the quiz, the day
 cards and the answers stay in the book, and the track says so. A row shows the book's text; `voice` makes the words
 Easton is given for it, and book.json carries them as one exact `say` rule a row. A book's own respellings are
-x.say in course/book.json: [[regex, words], ...], applied last. Started from courses/econ-1/tools/audiobook.py."""
+x.say in course/book.json: [[regex, words], ...], applied last. Started from courses/econ-1/tools/audiobook.py.
+
+A number a person dials is said digit by digit, never as a quantity: 911 is "nine one one" and 1-800-222-1222 is
+"one, eight hundred, two two two, one two two two". 911 and 988 are always read that way unless they are part of a
+larger figure; a book in which one of them is a quantity turns it back with x.say."""
 import json
 import pathlib
 import re
@@ -42,6 +46,11 @@ UNITS = {"min": "minutes", "h": "hours", "hr": "hours", "g": "grams", "kg": "kil
          "GB": "gigabytes", "MB": "megabytes", "px": "pixels", "fps": "frames a second", "gal": "gallons", "qt": "quarts",
          "tbsp": "tablespoons", "tsp": "teaspoons", "sq ft": "square feet", "bpm": "beats a minute", "Mbps": "megabits a second",
          "L": "litres", "ml": "millilitres", "mL": "millilitres"}
+# What a person dials. Left to the number rules, 911 was "nine hundred and eleven" and a toll-free number a run of ranges.
+DIGITS = "zero one two three four five six seven eight nine".split()
+TOLL_FREE = re.compile(r"\b1[-.](8(?:00|33|44|55|66|77|88))[-.](\d{3})[-.](\d{4}|[A-Z]{4})(?: \((\d{4})\))?")
+DIALED = re.compile(r"(?<![\d$.,])(?:9-1-1|911|988)(?![\d%]|[.,]\d)")
+TEXTED = re.compile(r"(\b[Tt]ext(?:s|ed|ing)?\b[^.?!]*?\bto )(\d{5,6})\b")          # text START to 88788
 UNIT = re.compile(r"(?<=\d) ?(" + "|".join(sorted(map(re.escape, UNITS), key=len, reverse=True)) + r")(?![A-Za-z])")
 SAY = [
     *[[rf"\b{a}\b", " ".join(a)] for a in ("US", "UK", "UN", "AI", "TV", "DIY", "LED", "GFCI", "CO", "IRS", "FDIC", "CFPB", "SEC",
@@ -175,6 +184,23 @@ def worked(text):
     return re.sub(r",\s*,", ",", text)
 
 
+def digits(number):
+    return " ".join(DIGITS[int(c)] for c in number if c.isdigit())
+
+
+def toll_free(m):
+    """1-800-222-1222 in its groups. A number spelled with a word, 1.800.799.SAFE (7233), gives the word and then its digits."""
+    area = "eight hundred" if m[1] == "800" else digits(m[1])
+    last = digits(m[3]) if m[3].isdigit() else m[3].lower()
+    return f"one, {area}, {digits(m[2])}, {last}" + (f", or {digits(m[4])}" if m[4] else "")
+
+
+def dialed(text):
+    text = TOLL_FREE.sub(toll_free, text)
+    text = TEXTED.sub(lambda m: m[1] + digits(m[2]), text)
+    return DIALED.sub(lambda m: digits(m[0]), text)
+
+
 def clock(m):
     hour, minute, half = int(m.group(1)), m.group(2), (m.group(3) or "").replace(".", "").lower()
     said = f"{hour}" if minute == "00" else f"{hour} oh {int(minute)}" if minute[0] == "0" else f"{hour} {minute}"
@@ -193,7 +219,7 @@ def voice(text, extra=()):
     if str(LIBRARY) not in sys.path:
         sys.path.append(str(LIBRARY))
     from spoken_math import ordinal, speak
-    text = worked(text).replace("−$", "minus $")
+    text = worked(dialed(text)).replace("−$", "minus $")
     text = re.sub(r"\b401\(k\)", "four oh one k", text)
     text = re.sub(r"\b(\d{1,2}):(\d\d) ?([ap]\.?m\.?)", clock, text, flags=re.I)
     text = re.sub(r"\b(\d{1,2}):(\d{1,2})\b", r"\1 to \2", text)                       # a ratio, 16:9
@@ -205,6 +231,9 @@ def voice(text, extra=()):
     text = re.sub(r"\b(\d+)([A-Z])\b", r"\1 \2", text)                              # apartment 2B
     text = re.sub(r"\b(\d{1,2})([ab])\b", lambda m: f"{m[1]} {'ay' if m[2] == 'a' else 'bee'}", text)   # zone 5b
     text = re.sub(r"\b(1\d|20)(\d)0s\b", decade, text)                              # the 1800s, the 1990s
+    text = re.sub(r"\b([2-9])0s\b", lambda m: "twenties thirties forties fifties sixties seventies eighties nineties".split()[int(m[1]) - 2],
+                  text)                                                               # in her 30s
+    text = re.sub(r"(?<![\w.,])\.(\d{1,3})\b", lambda m: "point " + digits(m[1]), text)  # a link of .31
     text = re.sub(r"\b([1-9])00s\b", lambda m: "one two three four five six seven eight nine".split()[int(m[1]) - 1] + " hundreds", text)  # the 400s
     text = UNIT.sub(lambda m: " " + UNITS[m.group(1)], text)
     text = re.sub(r"\$([\d.]+) to \$([\d.]+ [mbtr]+illion)", r"\1 to \2 dollars", text)

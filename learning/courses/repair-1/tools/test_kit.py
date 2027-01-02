@@ -64,6 +64,28 @@ class Book(unittest.TestCase):
             missing = [w for w in want if w not in have]
             self.assertLess(len(missing), 0.01 * len(want) + 1, f"{unit['id']}: not read: {missing[:12]}")
 
+    @unittest.skipUnless((audiobook.LIBRARY / "spoken_math.py").exists(), "the Library's tools are not on this machine")
+    def test_a_number_a_person_dials_is_said_digit_by_digit(self):
+        """911 was read as nine hundred and eleven, and a toll-free number as a run of ranges: nobody can dial that."""
+        for text, said in (
+                ("Call 911, or Poison Help at 1-800-222-1222.",
+                 "Call nine one one, or Poison Help at one, eight hundred, two two two, one two two two."),
+                ("Call or text 988.", "Call or text nine eight eight."),
+                ("Dial 9-1-1 first.", "Dial nine one one first."),
+                ("Nurses answer at 1-833-852-6262.", "Nurses answer at one, eight three three, eight five two, six two six two."),
+                ("You can also text START to 88788.", "You can also text START to eight eight seven eight eight."),
+                ("Its page says “Call 1.800.799.SAFE (7233)”.",
+                 "Its page says Call one, eight hundred, seven nine nine, safe, or seven two three three.")):
+            self.assertEqual(audiobook.voice(text), said)
+        for quantity in ("She owed $911.", "That left $21,911.", "The edict came in 311.", "It fell to 98.8%.", "About 9,988 people."):
+            self.assertNotRegex(audiobook.voice(quantity), r"(nine|one|eight) (nine|one|eight) (nine|one|eight)")
+
+    @unittest.skipUnless((audiobook.LIBRARY / "spoken_math.py").exists(), "the Library's tools are not on this machine")
+    def test_an_age_in_decades_and_a_bare_decimal_are_said(self):
+        self.assertEqual(audiobook.voice("Some start in the 20s and 30s."), "Some start in the twenties and thirties.")
+        self.assertEqual(audiobook.voice("It rose from .31 to .64 by the 1930s."),
+                         "It rose from point three one to point six four by the nineteen thirties.")
+
     def test_made_files_are_current(self):
         for unit in self.course["units"]:
             made = (build.COURSE_DIR / "units" / unit["id"] / "chapter.md").read_text()
