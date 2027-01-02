@@ -21,21 +21,19 @@ It is a Thursday evening. She opens a new message to him, writes "Hi", and close
 
 ## The idea
 
-**You are not the only one.** In one set of studies, about nine people in ten said that they had lost touch with a friend they still cared about. Most were not at all keen to write. Fewer than a third did, even when they had the address, had the time, and thought that the friend would be glad.
+**You are not the only one.** In one team's studies, most people had lost touch with a friend they still cared about: about three in four in one, nine in ten in a group of students. The students were, on average, neither keen nor unwilling to write. Fewer than a third did, even when they had the address, had the time, and thought that the friend would be glad.
 
 Why? People worry that the friend does not want to hear from them, that it will be awkward, that too much time has gone by. And after long enough, an old friend begins to feel like a stranger, and people are as shy of them as of strangers.
 
-So **the hesitation is ordinary, and it is a poor guide.** It feels like information about the friend. It is only information about time.
+So **the hesitation is ordinary.** When nothing went wrong, it is mostly about time. If part of you is wary because of how they treated you, or because they asked you to stop, listen to it and choose someone else. You never have to write. If you are afraid of them, the National Domestic Violence Hotline is 1-800-799-7233, or text START to 88788; in danger now, 911.
 
-**What helps is a warm-up.** Telling people that their friend would be pleased did not get more of them to write. Something else did. One group first spent three minutes sending messages to friends they were already in touch with. Then they were asked to write to the old one. About half of them did it, against about a third of the others. Your hand gets used to it.
+**What helps is a warm-up.** Telling people that their friend would be pleased did not get more of them to write. Something else did. In one study of about 200 people on a UK campus, average age 23, one group first spent three minutes sending messages to friends they were already in touch with. Then they were asked to write to the old one. About half of them did it, against about a third of the others.
 
-So: two or three easy messages first. Then, before you sit back, the hard one.
-
-**What to write.** You already know, from unit 2: one real detail, something small, a way out. An old friendship has a cupboard full of real details. Do not explain the six years. Do not apologize for them unless you did something that needs it, and then use unit 7.
+**What to write.** You already know, from unit 2: one real detail, something small, a way out. An old friendship is full of real details. Do not explain the six years. Do not apologize for them unless you did something that needs it, and then use unit 7.
 
 **An open door.** Some gaps have a reason. A brother you quarrelled with. A cousin nobody talks to any more. A parent. I will not tell you that every tie must be mended. Some should not be. If a person harmed you, you owe them no letter, and a card at new year does not become your duty because a book said so.
 
-But sometimes you would like the door open. Then write something that asks for nothing at all. An open door says "I'm here, and you owe me nothing." "I saw the first snow and thought of you. I hope you're well." They may walk through it. They may not. Either way you have said something true.
+But sometimes you would like the door open. Then write something that asks for nothing at all. An open door says "I'm here, and you owe me nothing." "I saw the first snow and thought of you. I hope you're well." They may walk through it. They may not.
 
 **If the person has died, or cannot be found?** You can still write it. Then find someone who also knew them, and tell that person the story.
 
@@ -98,34 +96,34 @@ It could have gone another way. He might not have answered. She would have been 
 
 ## With a real person
 
-Write to one person you have lost touch with, and send it. First send two or three easy messages to people you are already in touch with. Then the one that counts, while your hand is warm. Then put the phone in a drawer.
+Write to one person you have lost touch with, and send it. Not one you are wary of, or who asked you to stop: you never have to write. First send two or three easy messages to people you are already in touch with. Then the one that counts, while your hand is warm. Then put the phone in a drawer.
 
-If nobody comes to mind, or if every name hurts, send the warm-up messages and stop there. That was a good evening's work.
+If nobody comes to mind, or if every name hurts, send the warm-up messages and stop there.
 
 ## Today
 
-We are the first people who can find nearly everyone we ever knew. It has not made it easier to write to them. We see an old friend's holiday, press a small heart, and both of us feel that something has been said. If you catch yourself pressing the heart, that is a fine moment to write one line. You already have the real detail in front of you.
+We see an old friend's holiday, press a small heart, and both of us feel that something has been said. If you catch yourself pressing the heart, that is a fine moment to write one line.
 
 ## Where this comes from
 
 The studies asked about friends who had simply drifted. They say nothing about people who had quarrelled or done harm, and neither do I, beyond what you have read here. This is one team's work, so take the numbers as a sign and not as a law.
 
-**[People are surprisingly hesitant to reach out to old friends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11332216/)**, Communications Psychology, 2024. “Interventions focused on changing attitudes were ineffective, but practicing reaching out to current friends first successfully encouraged people to reach out to old friends.” Lara Aknin and Gillian Sandstrom, 2024, seven studies. The two authors are old friends themselves.
+**[People are surprisingly hesitant to reach out to old friends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11332216/)**, Communications Psychology, 2024. “Interventions focused on changing attitudes were ineffective, but practicing reaching out to current friends first successfully encouraged people to reach out to old friends.” Lara Aknin and Gillian Sandstrom, 2024, seven studies.
 
-**[People are surprisingly hesitant to reach out to old friends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11332216/)**, Communications Psychology, 2024. “participants were no more willing to reach out to an old friend than they were to talk to a stranger” From the summary of the same paper.
+**[People are surprisingly hesitant to reach out to old friends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11332216/)**, Communications Psychology, 2024. “participants were no more willing to reach out to an old friend than they were to talk to a stranger”
 
-**[Loneliness and Social Isolation: Tips for Staying Connected](https://www.nia.nih.gov/health/loneliness-and-social-isolation/loneliness-and-social-isolation-tips-staying-connected)**, US National Institute on Aging. “Sending letters or cards is another good way to keep up friendships.” If a message feels too quick, a card is slow in a good way.
+**[Loneliness and Social Isolation: Tips for Staying Connected](https://www.nia.nih.gov/health/loneliness-and-social-isolation/loneliness-and-social-isolation-tips-staying-connected)**, US National Institute on Aging. “Sending letters or cards is another good way to keep up friendships.”
 
 ## Check yourself
 
 Answer these with the chapter closed. The answers are at the end.
 
-1. You feel shy about writing to a friend after eight years. What does that feeling most likely tell you?
+1. You feel shy about writing to a friend you simply drifted from eight years ago. What does that feeling most likely tell you?
 
    A. That you did something wrong
    B. That the friend does not want to hear from you
-   C. That the friendship was never real
-   D. That a long time has passed, which makes a friend feel like a stranger
+   C. That a long time has passed, which makes a friend feel like a stranger
+   D. That the friendship was never real
 
 2. In the 2024 studies by Aknin and Sandstrom, what got more people to write to an old friend?
 
@@ -164,14 +162,14 @@ Five to ten minutes a day. The next card waits until you want it.
 | 1 | Read The problem, The example and The idea up to the warm-up. | Unit 9: what makes a pause a pause? | Say the name of someone you miss, out loud. |
 | 2 | Read the rest of The idea. | What does the hesitation tell you? | Write three small true things that only the two of you know. |
 | 3 | Read the worked example. | What are the three parts of an easy message? | Write the message on paper. Leave it overnight. |
-| 4 | Read With a real person. | What is a warm-up? | Three easy messages, then the one that counts. |
-| 5 | Read Your turn, problems 2 to 6. | What does an open door ask for? | If you wrote on day 4, do something pleasant. If not, today is as good. |
+| 4 | Read With a real person. | What is a warm-up? | Three easy messages, then the one that counts, unless you are wary of them. |
+| 5 | Read Your turn, problems 2 to 6. | What does an open door ask for? | If you wrote on day 4, do something pleasant. If not, you never have to. |
 | 6 | Read Today and Where this comes from. | Unit 7: what are the two parts of a thank-you? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Tell someone a story about an old friend. |
 
 ## Next
 
-Old friends know who you were. The people you see most in a week may be the ones at work, and a good word there is rarer than you would think. Next: saying something useful to a colleague, and asking for the same.
+Old friends know who you were. The people you see most in a week may be the ones at work. Next: saying something useful to a colleague, and asking for the same.
 
 ## Answers
 
@@ -179,7 +177,7 @@ Old friends know who you were. The people you see most in a week may be the ones
 
 **1.** Your own. If all three make you smile, keep two for next time.
 
-**2.** That nearly everyone feels it, and that the feeling comes from the time that has passed, not from the friend. You could add: "Write to me first, then write to her."
+**2.** That many people feel it, and if nothing went wrong, it is mostly about the time that has passed. If something did, she need not write. You could add: "Write to me first, then write to her."
 
 **3.** For example: "I walked past our old school today and thought of you. I hope you're well. No need to answer."
 
@@ -191,7 +189,7 @@ Old friends know who you were. The people you see most in a week may be the ones
 
 ### Check yourself
 
-**1. D: That a long time has passed, which makes a friend feel like a stranger** The feeling is nearly universal, and it says little about the friend.
+**1. C: That a long time has passed, which makes a friend feel like a stranger** The feeling is common. When nothing went wrong, it is mostly about time.
 
 **2. C: Sending a few messages to current friends first** Changing people's minds did not help. Practising did: about half wrote, against a third.
 

@@ -48,6 +48,8 @@ Why do we do it? It is hard to sit beside another person's trouble with nothing 
 
 And if someone is in danger, drop all of this and help.
 
+**If they talk of suicide, or of hurting themselves, this is no longer practice.** The US National Institute of Mental Health gives five steps. Ask: "Are you thinking about suicide?" Be there: "Listening without judgment is key to learning what the person is thinking and feeling." Help keep them safe: "Reducing access to highly lethal items or places can help prevent suicide." Help them connect with the 988 Suicide & Crisis Lifeline (call or text 988, in the United States). Follow up: "Staying in touch with the person after they have experienced a crisis or been discharged from care can make a difference." If their life is in danger now, call 911.
+
 ## A picture
 
 Where the talk goes after Tess speaks.
@@ -110,7 +112,7 @@ Nora did not solve the clinic. She found out that the clinic was not the trouble
 
 ## With a real person
 
-For ten minutes, ask, and do not advise. Choose someone from your page and a time when neither of you is rushing. You do not need to announce it. Ask how something in their life is going, then stay with their answer. If advice comes up in you, let the bus go by.
+For ten minutes, ask, and do not advise. (If they speak of suicide, this is no longer practice: call or text 988, or 911 if there is danger now.) Choose someone from your page and a time when neither of you is rushing. You do not need to announce it. Ask how something in their life is going, then stay with their answer. If advice comes up in you, let the bus go by.
 
 You are not taking notes, and there is nothing to report. What they tell you is theirs. When it is over, notice one thing only: did you learn something that you did not expect?
 
@@ -121,6 +123,8 @@ The Irish health service teaches these same habits to people who want to help a 
 ## Where this comes from
 
 The list of four is a common one in books on listening, in many wordings. The names I use here are mine.
+
+**[5 Action Steps to Help Someone Having Thoughts of Suicide](https://www.nimh.nih.gov/health/publications/5-action-steps-to-help-someone-having-thoughts-of-suicide)**, US National Institute of Mental Health. “Are you thinking about suicide?” The first of the five steps.
 
 **[Being a good listener](https://www.hse.ie/mental-health/helping-someone-else/being-a-good-listener/)**, Health Service Executive (Ireland), with tips from the Samaritans. “Focus on the other person, make eye contact and put away your phone.” From a page of tips by the Samaritans, who answer calls from people in distress.
 
@@ -176,7 +180,7 @@ Five to ten minutes a day. The next card waits until you want it.
 | 1 | Read The problem, The example and The idea up to the four ways. | Unit 2: what makes a message easy to answer? | Listen for one of the four ways on the radio or at work. |
 | 2 | Read the rest of The idea. | Which of the four is your own favourite? | Put your phone in another room for one conversation. |
 | 3 | Read both versions of the call. | What does waiting do? | Wait three slow breaths, once, before you answer someone. |
-| 4 | Read With a real person. | Name the four ways. | Have your ten minutes. |
+| 4 | Read With a real person. | Name the four ways. | Have your ten minutes. If they speak of suicide, call or text 988. |
 | 5 | Read Your turn, problems 2 to 6. | What can you ask when you're not sure they want advice? | Reply to one message with a question and no advice. |
 | 6 | Read Today. | Unit 1: where can one person sit? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Keep this week's rhythm with one of your three stars. |

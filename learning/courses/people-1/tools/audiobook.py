@@ -37,6 +37,7 @@ SAY = [
     [r"\b1-800-799-7233\b", digits("1") + ", eight hundred, " + digits("799-7233")],
     [r"\b1-800-677-1116\b", digits("1") + ", eight hundred, " + digits("677-1116")],
     [r"\b988\b", "nine eight eight"], [r"\b911\b", "nine one one"],
+    [r"\b88788\b", "eight eight seven eight eight"], [r"\bthehotline\.org\b", "the hotline dot org"], [r"\bSTART\b", "start"],
     [r"\b4B\b", "four B"], [r"\b2023\b", "twenty twenty-three"], [r"\b2017\b", "twenty seventeen"],
     [r"\b2024\b", "twenty twenty-four"], [r"\b2018\b", "twenty eighteen"], [r"\b2016\b", "twenty sixteen"],
     [r"\b2019\b", "twenty nineteen"], [r"\b1950s\b", "nineteen fifties"],

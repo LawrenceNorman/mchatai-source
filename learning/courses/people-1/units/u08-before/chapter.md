@@ -23,7 +23,9 @@ She has not said a word about it. She has been a little too cheerful on Sundays.
 
 ## The idea
 
-**First: is it worth having?** You do not have to raise everything. Ask two questions. Will this still matter in a month? And if I say nothing, will I be fine, or will I grow cold? If you will be fine, let it go. If you will grow cold, silence is not peace. It is only slower.
+**Before anything else: are you afraid of how they will react?** Do they check your phone, hold back money, stop you seeing people, or punish you for disagreeing? Do they hurt or threaten you? Then do not use this unit; better sentences are not the answer. In the United States, call the National Domestic Violence Hotline, 1-800-799-7233, or text START to 88788, or chat at thehotline.org, at any hour. If your internet use may be watched, call, from a phone no one else checks. In danger now, call 911, or your own country's emergency number.
+
+**First: is it worth having?** Ask two questions. Will this still matter in a month? And if I say nothing, will I be fine, or will I grow cold? If you will be fine, let it go. If you will grow cold, silence is not peace. It is only slower.
 
 **Second: separate what happened from the story.** What happened is what a camera would have caught. The story is what you made of it.
 
@@ -34,7 +36,7 @@ The story may be right. But if you walk in with it, Tess will spend the whole ti
 
 A good test is to look for *always*, *never*, and any sentence about what someone is like. "You never tell me anything" is story. "I heard it from Aunt Ruth" is a fact.
 
-**Third: ask what you might not know.** Try to write one decent reason why a good person might have done this. It loosens your grip.
+**Third: ask what you might not know.** Try to write one decent reason why a good person might have done this. It loosens your grip. This is not for excusing behaviour that hurts or frightens you.
 
 **Fourth: know what you want.** One thing, for the future, that they could say yes to. That is unit 6. If the only thing you want is for them to feel bad, wait a few days.
 
@@ -45,8 +47,6 @@ A good test is to look for *always*, *never*, and any sentence about what someon
 There is no *you* in the first half, and that is on purpose. "You didn't tell me" points a finger. "I heard it from Aunt Ruth" is the same event seen from where you stood. The feeling is one plain word. And the question is open.
 
 **Then the time and the place.** Ask for them; do not spring it. "There's something about the house I'd like to talk over. When would be good this week?" Say what it is about, so that she does not lie awake. Choose somewhere private, where you can both sit, and either of you could leave. Not late at night, and not after wine. A phone call is fine if you live far apart. A text message is not the place: there is no voice in it.
-
-**When not to do this.** If you are afraid of what the person will do, this is not your unit. If someone hurts you, threatens you or controls you, better sentences are not the answer. In the United States you can call the National Domestic Violence Hotline at 1-800-799-7233 at any hour. If you are in danger now, call 911, or your own country's emergency number.
 
 ## A picture
 
@@ -90,7 +90,7 @@ The second try is a common trap. If you can put "that you" after "I feel", what 
 
 Tess answers an hour later: "Ok. Saturday at 10. I've been wanting to talk about that too."
 
-Nora reads the last sentence twice.
+
 
 ## Your turn
 
@@ -103,25 +103,25 @@ Nora reads the last sentence twice.
 
 ## With a real person
 
-Write your two opening sentences, then ask the person for a time. Start with something small. Do not begin with the ocean.
+Choose someone you are not afraid of. Write your two opening sentences, then ask the person for a time. Start with something small. Do not begin with the ocean.
 
 If you look at your sheet and find that the matter has shrunk, that is a good result as well. Let it go.
 
 ## Today
 
-Workplaces train managers in this now. The advice from Acas, the British service for problems at work, could have been written for Nora: establish the facts, think about what you know of the other person, find a private place, leave enough time. One line of it is worth keeping by the kettle: focus on the issue and not the person.
+The advice from Acas, the British service for problems at work, could have been written for Nora: establish the facts, think about what you know of the other person, find a private place, leave enough time. One line of it is worth keeping by the kettle: focus on the issue and not the person.
 
 ## Where this comes from
 
-For more, read *Difficult Conversations* by Douglas Stone, Bruce Patton and Sheila Heen, which is very good on facts and stories. There is little firm research on which opening works best.
+For more, read *Difficult Conversations* by Douglas Stone, Bruce Patton and Sheila Heen. There is little firm research on which opening works best.
 
-**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “Is the conflict important enough to bring up? If I do not try to resolve this issue, will it lead to feelings of anger and resentment?” The US manual from unit 6 asks much the same before anything is said.
+**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “Is the conflict important enough to bring up? If I do not try to resolve this issue, will it lead to feelings of anger and resentment?”
 
 **[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “you might bring up the conflict when the other person does not have the time to address it” Why you ask for a time.
 
-**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Remember to focus on the issue and not the person.” From a guide for managers.
+**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Remember to focus on the issue and not the person.”
 
-**[About the Hotline](https://www.thehotline.org/about/)**, National Domestic Violence Hotline (US). “24 hours a day, seven days a week, 365 days a year” The US number is 1-800-799-SAFE, which is 7233 on the keys.
+**[Get Help](https://www.thehotline.org/get-help/)**, National Domestic Violence Hotline (US). “Text "START" to 88788”
 
 ## Check yourself
 
@@ -168,13 +168,13 @@ Five to ten minutes a day. The next card waits until you want it.
 
 | Day | Something new | A look back | Something to do |
 |---|---|---|---|
-| 1 | Read The problem, The example and The idea up to "Third". | Unit 7: what are the five parts of an apology? | Make two columns for something small. |
-| 2 | Read the rest of The idea. | What would a camera have caught? | Write one decent reason why the other person did it. |
+| 1 | Read The problem, The example and The idea up to "Third". | Unit 7: what are the five parts of an apology? | Only with someone you do not fear: make two columns for something small. |
+| 2 | Read the rest of The idea. | What would a camera have caught? | Write one decent reason why they did it. Never to excuse what hurts or frightens you. |
 | 3 | Read the worked example, one step at a time. | What do the two opening sentences do? | Write yours. Read them aloud. |
 | 4 | Read Your turn, problems 2 to 6. | Why ask for a time? | Change one "you never" into a fact. |
-| 5 | Read With a real person. | Unit 5: what makes a question open? | Ask the person for a time, or fold the paper up. |
+| 5 | Read With a real person. | Unit 5: what makes a question open? | If you are not afraid of them, ask for a time. Or fold the paper up. |
 | 6 | Read Today. | Which two questions tell you if it is worth raising? | Check yourself, with the chapter closed. |
-| 7 | Nothing new today. | Go back to any question that tripped you up. | Say something kind and true to the person that you wrote about. |
+| 7 | Nothing new today. | Go back to any question that tripped you up. | Say something kind and true to someone you feel safe with. |
 
 ## Next
 
@@ -204,6 +204,6 @@ Saturday at ten. You have two sentences, a pen, and a sister who wants to talk a
 
 **3. D: It is an opinion about the other person, with "I feel" put in front** Tired, sad and left out are feelings. "That you are lazy" is a judgement.
 
-**4. C: Ask if it will still matter in a month, and if silence will turn you cold** If you would be fine, let it go. If you would grow cold, silence is only slower.
+**4. C: Ask if it will still matter in a month, and if silence will turn you cold** If you would be fine, let it go. If you would grow cold, and it is safe to raise it, silence is only slower.
 
 **5. A: "I'd like to talk about Mum's care. When is good for you this week?"** It says what it is about and asks for a time, so he need not lie awake.

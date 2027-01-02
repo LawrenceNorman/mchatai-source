@@ -11,7 +11,7 @@
 
 ## The problem
 
-The first two sentences go well. Then the other person says something that you did not have in your script, and it stings, and your face goes hot. Everything you planned leaves by the window. That is the moment this unit is about.
+The first two sentences go well. Then the other person says something that you did not have in your script, and it stings, and your face goes hot. Everything you planned leaves by the window.
 
 ## The example: Saturday at ten
 
@@ -21,27 +21,29 @@ Tess is on her own in the kitchen, five hours away. Nora has closed the door and
 
 ## The idea
 
-You need five moves, and you know most of them already.
+You need five moves.
+
+**These moves are for two people who are both safe.** If you are not, you may leave at any moment, and you need not come back. Call the National Domestic Violence Hotline at 1-800-799-7233, text START to 88788, or chat at thehotline.org, from a phone or computer no one else checks. In danger now, 911.
 
 **1. Open, then stop.** Say your two sentences. Then be quiet, even if it is a long quiet. You asked a question, so let it be answered.
 
-**2. Their side first.** Whatever comes back, do not answer it yet. Say back their side until they say yes, and only then add yours. This is the whole craft. A person who has not been understood cannot listen; they are still busy trying to be understood. It costs you nothing, because saying it back is not agreeing.
+**2. Their side first.** Whatever comes back, do not answer it yet. Say back their side until they say yes, and only then add yours. If yes never comes, or you are only being blamed, you may stop. A person who has not been understood cannot listen; they are still busy trying to be understood. It costs you nothing, because saying it back is not agreeing.
 
 It feels unfair. *You* were the one who was hurt! Yes. But someone has to go first.
 
 **3. Then your side, small.** One thing. No history. If you hear yourself say "and another thing", you have opened a second conversation. Write it down for another day.
 
-You may find that you have a part in it. Most of us do. Say it. "I did stop asking about Dad for a while" costs a little pride, and it changes the air in the room.
+You may find that you have a part in it. Most of us do. Say it. Never take the blame for their threats or shouting. "I did stop asking about Dad for a while" costs a little pride, and it changes the air in the room.
 
-**4. If it gets too hot, pause.** You know the signs in your own body: heat, a loud voice, a wish to win. Then say so. "I want to do this well, and I'm too worked up. Can we stop for twenty minutes?" A pause has a time on it. Walking out does not. Come back when you said you would. If they need the pause, give it to them.
+**4. If it gets too hot, pause.** You know the signs in your own body: heat, a loud voice, a wish to win. Then say so. "I want to do this well, and I'm too worked up. Can we stop for twenty minutes?" A pause has a time on it. Walking out does not. If you are both safe, come back when you said you would. If they need the pause, give it to them.
 
-**5. End on what happens next.** You will not always agree. You can still end well. Before you stop, say out loud who will do what, and by when. "So: you'll ring me before anything big is signed, and I'll take over the insurance letters from Monday." If it is small and clear, it can be kept.
+**5. End on what happens next.** You will not always agree. You can still end well. Before you stop, say out loud who will do what, and by when. "So: you'll ring me before anything big is signed, and I'll take over the insurance letters from Monday."
 
 Then thank them. It took two of you.
 
-**What if it goes badly?** Sometimes it does. They laugh, or attack, or hang up. You are only one of the two people in it. Then you can say, "I can hear that this isn't the moment. I'd still like to talk. I'll ask you again next week."
+**What if it goes badly?** Sometimes it does. They may laugh, or hang up. You are only one of the two people in it. Then you can say, "I can hear that this isn't the moment. I'd still like to talk. I'll ask you again next week."
 
-**And if it turns into fear?** If they threaten you, or you no longer feel safe, stop and leave. You owe nobody the end of a conversation. Unit 8 says whom to call.
+**And if it turns into fear?** If they insult, threaten, break things or frighten you, that is not a conversation going badly. Stop and leave, and do not ask again. Call 1-800-799-7233, or text START to 88788; in danger now, 911.
 
 ## A picture
 
@@ -112,23 +114,23 @@ Nora got what was on her paper, and a job she had not expected. Tess did not say
 
 ## With a real person
 
-Have the conversation, or say your two sentences aloud once to an empty chair. Saying it aloud is real practice. You will hear at once which word is wrong.
+Have the conversation, or say your two sentences aloud once to an empty chair. Only have it with someone you are not afraid of. Saying it aloud is real practice.
 
 If you have it, take your paper with you. You are allowed to look at it, and you can say so: "I wrote it down, because I wanted to get it right." Afterwards, do one kind thing for yourself. These are tiring.
 
 ## Today
 
-The pause is taught to people who work on their anger, to couples and to sports teams, under a name you know from the field: the timeout. It has the same rule as here: you may leave, and you agree to come back. And a good deal of hard conversation now happens on a screen, where nobody can hear a breath being drawn. If a chat gets hot, the best message you can send is often, "Can I call you?"
+The pause is taught to people who work on their anger, to couples and to sports teams, as the timeout. Where it is taught for anger, everyone agrees the rule first: you may leave, and you will come back. If a chat gets hot, the best message you can send is often, "Can I call you?"
 
 ## Where this comes from
 
-For more, read *Difficult Conversations* and *Crucial Conversations*. Both begin with the other person's side as well.
+For more, read *Difficult Conversations* and *Crucial Conversations*.
 
-**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “The person calling the timeout can leave the situation, if necessary.” The next sentence has them agree to come back, to finish the talk or to put it off together.
+**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “The person calling the timeout can leave the situation, if necessary.”
 
-**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Listen to what they have to say” The next words are "they may need to let off steam".
+**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Listen to what they have to say”
 
-**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “agreed outcomes with dates” What the guide says to write down at the end. At home, saying it aloud will do.
+**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “agreed outcomes with dates”
 
 ## Check yourself
 
@@ -179,7 +181,7 @@ Five to ten minutes a day. The next card waits until you want it.
 | 2 | Read moves 4 and 5, and what follows. | Whose side comes first? | Write a pause with a time on it, in your own words. |
 | 3 | Read the worked example. | Unit 4: what do you do with "no, it's more that..."? | Find the line where Nora wanted to defend herself. |
 | 4 | Read Your turn, problems 2 to 6. | What makes a pause different from walking out? | End one ordinary chat with who will do what. |
-| 5 | Read With a real person. | What do you say at the end? | Have the conversation, or say it to a chair. |
+| 5 | Read With a real person. | What do you say at the end? | If you feel safe with them, have the conversation. If not, leave it. |
 | 6 | Read Today. | Can you do all this and still have it go badly? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Rest, or ring someone who is easy to talk to. |
 
@@ -201,7 +203,7 @@ You have done the hardest thing in this book, or said it to a chair, which is ne
 
 **5.** Mark it, and keep to one thing: "That sounds important, and I want to hear it. Can we finish the money first, and talk about your mother tomorrow?"
 
-**6.** No. You are one of two people. Leave the door open: "I'd still like to talk. I'll ask you next week."
+**6.** No. You are one of two people. Leave the door open: "I'd still like to talk. I'll ask you next week." If they frightened you, do not ask.
 
 ### Check yourself
 
@@ -209,7 +211,7 @@ You have done the hardest thing in this book, or said it to a chair, which is ne
 
 **2. D: People can listen once they feel understood** Someone who does not feel understood is still busy trying to be. Saying it back is not agreeing.
 
-**3. A: "I'm too upset to be fair. Can we go on at eight?"** It has a time on it, so the other person knows that you are coming back.
+**3. A: "I'm too upset to be fair. Can we go on at eight?"** It has a time on it, so the other person knows that you are coming back. If you are not safe, just leave: you owe no time.
 
 **4. A: "You'll tell me by Friday, and I'll book the room."** Who will do what, and by when. Good intentions have no date.
 

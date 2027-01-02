@@ -97,7 +97,7 @@ If you cannot go out this week, learn the name of someone you already see: the d
 
 ## Today
 
-In many countries people now belong to fewer clubs, congregations and leagues than their parents did. The US Surgeon General's advisory of 2023 took this seriously enough to ask for "social infrastructure": parks, libraries, and groups that meet. You cannot build a library by Saturday. But every one of those places is held up by people who turn up again, and that part is open to you.
+In the United States, fewer people take part in clubs, congregations and leagues than some decades ago. The US Surgeon General's advisory of 2023 took this seriously enough to ask for "social infrastructure": parks, libraries, and groups that meet. You cannot build a library by Saturday. But every one of those places is held up by people who turn up again, and that part is open to you.
 
 ## Where this comes from
 

@@ -37,15 +37,13 @@ Then make each act smaller until you could do it in a bad week. "Call Tess for t
 
 **Change one thing at a time.** Every month or so, look at the page. What do you look forward to? Keep it. What do you dread? Make it smaller, or let it go. If there is someone who leaves you smaller each time, you may see less of them.
 
-**When loneliness lasts.** Sometimes you can do all of this and still feel alone. That does not mean that you did it wrong. A long loneliness changes how the world looks: other people begin to seem cold, or tired of you. That is when to bring in someone else.
+**When loneliness lasts.** Sometimes you can do all of this and still feel alone. That does not mean that you did it wrong. A long loneliness can make other people seem colder than they are. It is hard to judge from inside, which is why another person helps. That is when to bring in someone else.
 
-- **If it has gone on for two weeks or more and it is getting in the way of your days, talk to a doctor.** Trouble sleeping, no wish to eat, nothing gives you pleasure, you can't concentrate. You can say it in one sentence: "I've been feeling very alone for a while, and it's affecting my sleep." They have heard it before.
-- **Tell one person on your page.** Not the whole story, only: "I'm having a lonely patch. Could we talk this week?" Let someone be good to you.
-- **If you think about ending your life, or fear that you might hurt yourself, get help now.** In the United States, call or text **988**, at any hour. It is free and confidential. Someone will answer. If there is danger right now, call **911**. In another country, call your emergency number, or ask a doctor or a hospital for the crisis line there.
+- **If it has gone on for two weeks or more and it is getting in the way of your days, talk to a doctor.** Trouble sleeping, no wish to eat, nothing gives you pleasure, you can't concentrate. You can say it in one sentence: "I've been feeling very alone for a while, and it's affecting my sleep." With no doctor, in the United States a community health center adjusts its fees to your income.
+- **Tell one person on your page.** Not the whole story, only: "I'm having a lonely patch. Could we talk this week?" Let someone be good to you. If there is nobody to tell yet, that is not a fault of yours: 988 will talk with you.
+- **You do not have to be suicidal to call or text 988; loneliness is a reason.** If you think about ending your life, or fear that you might hurt yourself, get help now. In the United States, call or text **988**, at any hour. It is free and confidential. If there is danger right now, call **911**. In another country, call your emergency number, or ask a doctor or a hospital for the crisis line there.
 
 For older adults and their families in the United States, the Eldercare Locator knows what there is nearby: 1-800-677-1116.
-
-None of this is a last resort for other people. It is part of the page.
 
 ## A picture
 
@@ -89,7 +87,7 @@ Six things. "This person," she thinks, "will be in bed by Thursday."
 | Write to Leo | A photo of a risotto | Once a month |
 | Be a better neighbour | One earphone out | Any day, in the hall |
 
-**Then she fills in the foot of the page.** She does not need it today. On the day she does, she will not feel like looking for it.
+**Then she fills in the foot of the page.**
 
 **In July she is away from it.** Dad is in hospital for nine days, and she is with him and Tess. No Wednesday message, no garden. When she gets home there is a full letterbox and a great wish to hide.
 
@@ -122,13 +120,13 @@ When the World Health Organization reported on loneliness, it did not hand the w
 
 I have found no study that says what the right people week looks like. Yours is right if you keep it and like it.
 
-**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Seek professional help if you are experiencing severe or distressing symptoms that have lasted 2 weeks or more” The page gives a list; the examples in this unit come from it.
+**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Seek professional help if you are experiencing severe or distressing symptoms that have lasted 2 weeks or more”
 
-**[Loneliness and Social Isolation: Tips for Staying Connected](https://www.nia.nih.gov/health/loneliness-and-social-isolation/loneliness-and-social-isolation-tips-staying-connected)**, US National Institute on Aging. “If you are feeling isolated or lonely a lot of the time, you may want to tell your doctor or another health care professional.” It also gives the number of the Eldercare Locator.
+**[Loneliness and Social Isolation: Tips for Staying Connected](https://www.nia.nih.gov/health/loneliness-and-social-isolation/loneliness-and-social-isolation-tips-staying-connected)**, US National Institute on Aging. “If you are feeling isolated or lonely a lot of the time, you may want to tell your doctor or another health care professional.”
 
-**[Get Help](https://988lifeline.org/get-help/)**, 988 Suicide & Crisis Lifeline. “When you call, text, or chat the 988 Lifeline, your conversation is confidential.” The US lifeline, by phone, text or chat.
+**[Get Help](https://988lifeline.org/get-help/)**, 988 Suicide & Crisis Lifeline. “People do not have to be suicidal to call.”
 
-**[Social connection: questions and answers](https://www.who.int/news-room/questions-and-answers/item/social-connection)**, World Health Organization. “Community-based strategies, which improve “social infrastructure” such as parks, libraries, public transport” On the WHO's list of what helps.
+**[Social connection: questions and answers](https://www.who.int/news-room/questions-and-answers/item/social-connection)**, World Health Organization. “Community-based strategies, which improve “social infrastructure” such as parks, libraries, public transport”
 
 ## Check yourself
 
@@ -181,11 +179,11 @@ Five to ten minutes a day. The next card waits until you want it.
 | 4 | Read Your turn, problems 2 to 5. | Unit 4: what do you say back, the words or the meaning? | Do the first act on the page. |
 | 5 | Read With a real person. | How do you begin again after a gap? | Put your page where you will see it. |
 | 6 | Read Today. | Unit 9: how does a hard conversation end? | Check yourself, with the chapter closed. |
-| 7 | Nothing new today. | Go back to any question that tripped you up, in any unit. | Ring somebody. |
+| 7 | Nothing new today. | Go back to any question that tripped you up, in any unit. | Ring somebody. If there is nobody yet, call or text 988 (US). |
 
 ## Next
 
-That is Book 1. You have a page, a few rhythms, and some sentences that work. You do not need another chapter now. You need Sunday. Ring somebody.
+That is Book 1. You have a page, a few rhythms, and some sentences that work. You need Sunday. Ring somebody, or if there is nobody yet, 988.
 
 ## Answers
 
@@ -201,7 +199,7 @@ That is Book 1. You have a page, a few rhythms, and some sentences that work. Yo
 
 **5.** Say it back first: "That's months of it, and you're worn out." Then: "Would you talk to your doctor about it this week? I could sit with you while you ring." And keep in touch.
 
-**6.** Your own. In the United States, the crisis number is 988.
+**6.** Your own. In the United States, 988 is the crisis number, and you need not be suicidal to call it.
 
 ### Check yourself
 
@@ -211,6 +209,6 @@ That is Book 1. You have a page, a few rhythms, and some sentences that work. Yo
 
 **3. A: Talk to a doctor, and tell one person he trusts** It has lasted more than two weeks, and it is getting in the way of his days.
 
-**4. C: 988** It is the Suicide and Crisis Lifeline: free, confidential and open day and night. If there is danger right now, call 911.
+**4. C: 988** It is the Suicide and Crisis Lifeline: free, confidential, open day and night, and you need not be suicidal to call. If there is danger right now, call 911.
 
 **5. D: It will not survive a bad week, so she should cut it down** Make each act small enough for a bad week, and leave some evenings empty.

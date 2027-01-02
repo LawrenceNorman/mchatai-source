@@ -23,6 +23,8 @@ At home there is a message from Sam: "Great news, I'm in town for ten days! Can 
 
 ## The idea
 
+**Do not practise any of this on anyone you are afraid of.** If a no brings threats, rage or days of punishment, call the National Domestic Violence Hotline, 1-800-799-7233, or text START to 88788; in danger, 911.
+
 **A request says what you would like, in words the other person can say yes or no to.** It has three parts:
 
 1. **What**, exactly. Something a camera could see. "Send the figures" is one. "Be more considerate" is not.
@@ -99,9 +101,11 @@ Thank you, no, and something else that she means. Sam answers: "Lemons!!! Stayin
 
 ## With a real person
 
+Do not practise on anyone you are afraid of: the Hotline is 1-800-799-7233, or text START to 88788; in danger, 911.
+
 Make one clear request this week, and say one clear no. Start small. Ask for the window seat, or for the figures by Thursday. Say no to the extra leaflet, the second helping, the meeting that does not need you.
 
-A small request to a person who likes you is the best place to practise. If someone in your life answers a no with threats, or makes you afraid, this unit is not the tool for that. Unit 8 says where to turn.
+A small request to a person who likes you is the best place to practise.
 
 ## Today
 
@@ -109,13 +113,13 @@ Much of our asking has moved into messages, and a message has no face. A kind hi
 
 ## Where this comes from
 
-What, when and why, and the three parts of a no, are my wording. You will find close relatives in most books on this. Marshall Rosenberg's *Nonviolent Communication* is good on requests and demands.
+What, when and why, and the three parts of a no, are my wording. Marshall Rosenberg's *Nonviolent Communication* is good on requests and demands.
 
 **[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “My feelings, thoughts, and beliefs are important, and your feelings, thoughts, and beliefs are equally important.” From a free manual by the US agency for mental health, written for groups who work on anger. This is its message for the assertive way.
 
-**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “the goal of assertiveness is to express feelings of anger in a way that is respectful of other people” It adds that these ways of answering are learned, so they can be learned again.
+**[Anger Management for Substance Use Disorder and Mental Health Clients: a manual](https://library.samhsa.gov/sites/default/files/anger_management_manual_508_compliant.pdf)**, US Substance Abuse and Mental Health Services Administration, 2019. “the goal of assertiveness is to express feelings of anger in a way that is respectful of other people”
 
-**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Learn to say “no” to new tasks if you start to feel like you’re taking on too much.” On the national mental health institute's list of ways to look after yourself.
+**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Learn to say “no” to new tasks if you start to feel like you’re taking on too much.”
 
 ## Check yourself
 
@@ -163,10 +167,10 @@ Five to ten minutes a day. The next card waits until you want it.
 | Day | Something new | A look back | Something to do |
 |---|---|---|---|
 | 1 | Read The problem, The example and The idea up to the no. | Unit 5: what makes a question closed? | Spot one hint that you gave this week. |
-| 2 | Read the rest of The idea. | What are the three parts of a request? | Ask for one small thing, with a when and a why. |
-| 3 | Read the worked example. | How do you tell a request from a demand? | Write the no that you owe someone, and wait a night before you send it. |
-| 4 | Read Your turn, problems 2 to 6. | What are the three parts of a no? | Say one small no. |
-| 5 | Read With a real person. | Unit 4: is saying it back the same as agreeing? | Make your clear request. |
+| 2 | Read the rest of The idea. | What are the three parts of a request? | Ask someone safe for one small thing, with a when and a why. |
+| 3 | Read the worked example. | How do you tell a request from a demand? | Write a no to someone safe, and wait a night before you send it. |
+| 4 | Read Your turn, problems 2 to 6. | What are the three parts of a no? | Say one small no, to someone safe. |
+| 5 | Read With a real person. | Unit 4: is saying it back the same as agreeing? | Make your clear request, to someone safe. |
 | 6 | Read Today. | How many reasons does a no need? | Check yourself, with the chapter closed. |
 | 7 | Nothing new today. | Go back to any question that tripped you up. | Write to one of your three stars. Ask for nothing. |
 

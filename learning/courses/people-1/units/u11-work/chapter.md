@@ -35,7 +35,7 @@ No "you always". No "you're a bit dominant". Those are about what a person *is*,
 
 **Hard news: in private, soon, and with a question.** Never in front of others. Within a few days, while both of you can remember it. Then stop and ask, "How did you see it?" You may be missing something. Then say what you would like instead, as a request.
 
-**Are you the right person?** If you are not their boss, ask first: "Can I tell you something I noticed on Monday?" If they say no, that is your answer. And if it is about someone's safety, or bullying, or something illegal, it is not a matter for friendly feedback. Take it to a manager, to HR, to a union, or to whoever deals with it where you are.
+**Are you the right person?** If you are not their boss, ask first: "Can I tell you something I noticed on Monday?" If they say no, that is your answer. And if it is about someone's safety, or bullying, or something illegal, it is not a matter for friendly feedback, and do not take it up with the person alone. First write down what happened, with dates, and keep your own copy. Check your workplace's policy. A union, an employment adviser or the labor agency can tell you your protections before you report. Then take it to a manager who is no part of it, to HR, or to a union. The rules differ by place and employer.
 
 **Now the other direction.** "Any feedback for me?" gets "No, you're great!" It is too wide, and it is a little frightening to answer. Ask for one thing, about one piece of work.
 
@@ -43,7 +43,9 @@ No "you always". No "you're a bit dominant". Those are about what a person *is*,
 
 It is an open question, it is small, and it takes for granted that there is something. People can answer it.
 
-**Then the hard part: receive it.** You have one line: "Thank you, that's useful." You may ask a follow-up question to understand it better. You may not explain. If you explain, they learn that telling you things is hard work, and you will not be told again. You do not have to agree. Think it over, keep what is true, and leave the rest.
+**Then the hard part: receive it.** This is for everyday feedback between colleagues. If it is a formal warning or could affect your job, or it is wrong on the facts, say calmly that you see it differently, keep your own notes, reply in writing, and get advice from a union or an employment adviser.
+
+Otherwise you have one line: "Thank you, that's useful." You may ask a follow-up question to understand it better. You may not explain. If you explain, they learn that telling you things is hard work, and you will not be told again. You do not have to agree. Think it over, keep what is true, and leave the rest.
 
 Is all this cold? I think it is one of the warmer things you can do for a colleague. You are telling them that you noticed.
 
@@ -118,7 +120,7 @@ Then ask for one thing about one piece of work. When the answer comes, say thank
 
 ## Today
 
-More and more of our work passes through a screen, and praise has shrunk to a thumbs-up. A thumb says "seen". It does not say what was good. One written line, with a *when* and a *what it did*, takes thirty seconds, and people keep them. Quite a few of us have a folder somewhere with the three nice things that anyone ever wrote to us at work.
+More and more of our work passes through a screen, and praise has shrunk to a thumbs-up. A thumb says "seen". It does not say what was good. One written line, with a *when* and a *what it did*, takes thirty seconds, and people keep them.
 
 ## Where this comes from
 
@@ -126,7 +128,7 @@ When, what I saw and what it did is a very common shape in management training, 
 
 **[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Give specific examples and refer to dates, documents, work or specific interactions” This is *when* and *what I saw*, from the British guide for managers.
 
-**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Explain the impact the problem is having” And this is *what it did*.
+**[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “Explain the impact the problem is having”
 
 **[Challenging conversations and how to manage them](https://www.acas.org.uk/acas-guide-to-challenging-conversations-and-how-to-manage-them)**, Acas (Great Britain). “surprises can be very hard to handle!” Why hard news should come early and small.
 
@@ -201,7 +203,7 @@ At work, the people are given to you. The last circle on your page has to be wal
 
 **5.** For example: "Thank you, that's useful." "What would you have cut from the last one?"
 
-**6.** No. That is bullying, or close to it, and it needs someone with the power to stop it. Ask your colleague how they are, and what they would like you to do. Then help them take it to the right person.
+**6.** No. That is bullying, or close to it, and it needs someone with the power to stop it. Ask your colleague how they are, and what they would like you to do. Then help them take it to the right person, with a dated note of what happened.
 
 ### Check yourself
 

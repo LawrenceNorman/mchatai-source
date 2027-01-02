@@ -109,7 +109,7 @@ The first words are the same as before. The difference is whether Tess could say
 
 Say it back once, and wait for the yes or the no. Pick an ordinary conversation, at a counter, at supper or on the phone. When something in it carries a little weight, offer one short sentence of what you think they meant.
 
-If they say "yes", notice what they do next. If they say "no, it's more that...", smile, because that was the good part.
+If they say "yes", notice what they do next. If they say "no, it's more that...", smile, because that was the good part. If someone speaks of suicide, stop practising and call or text 988 (United States); if there is danger now, 911.
 
 ## Today
 

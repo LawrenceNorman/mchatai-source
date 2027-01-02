@@ -11,7 +11,7 @@
 
 ## The problem
 
-"Thanks for everything!" is kind, and it slides off. "I'm sorry if you were upset" is worse than silence. Both are vague, and the person who hears them can feel it. There are two short things that nearly everyone wants to hear and few people hear well said: *I saw what you did for me*, and *I did that, and I'm sorry*.
+"Thanks for everything!" is kind, and it slides off. "I'm sorry if you were upset" is worse than silence. Both are vague. There are two short things that nearly everyone wants to hear and few people hear well said: *I saw what you did for me*, and *I did that, and I'm sorry*.
 
 ## The example: Four parcels and a birthday
 
@@ -32,6 +32,8 @@ Compare "You're the best!" It is about how wonderful they are, and they have to 
 Do not add a joke to let the air out. Do not add a present to make it even. Say it, and let it stand there for a second. If they say "Oh, it was nothing", you can say, "It wasn't nothing to me," and go on with your day.
 
 We hold back because we think it will be awkward, or that they know already. They often do not. You will see below what happened when researchers checked.
+
+**Before any apology: is it yours?** You never owe one for someone else's shouting, threats or violence. If you are often made to apologize to keep someone calm, or are afraid not to, that is not repair. The National Domestic Violence Hotline is 1-800-799-7233, or text START to 88788; in danger, 911.
 
 **An apology has more parts, because it has more work to do.** An apology says what I did, that it was my doing, what it cost you, and what I will do now.
 
@@ -72,7 +74,7 @@ The two cards.
 
 He looks at his shoes. "I'm home anyway." Then: "Is he all right, your father?"
 
-She did not plan the second part. A specific thank-you often opens a door, because it has something real in it.
+A specific thank-you often opens a door, because it has something real in it.
 
 **The apology.** She reads her old message again and marks it.
 
@@ -111,19 +113,19 @@ Notice that Tess does not say "it's all right". It wasn't. But this call lasts f
 
 Give one specific thank-you this week. Say it to their face, or write it on paper. Two parts, then stop.
 
-If there is an apology that has been sitting in you, look at it honestly. Do you owe it? Then write the five parts on a scrap of paper, take out any *if* and *but*, and say it. If saying it would do the other person harm, or if they have asked you to leave them alone, then the kind thing is to leave them alone and do better by the next person.
+If there is an apology that has been sitting in you, look at it honestly. Do you owe it? (Never for someone else's shouting or violence.) Then write the five parts on a scrap of paper, take out any *if* and *but*, and say it. If saying it would do the other person harm, or if they have asked you to leave them alone, then the kind thing is to leave them alone and do better by the next person.
 
 ## Today
 
-Researchers in Chicago asked people to write a letter of thanks and to guess how it would be received. The writers thought that it would be more awkward than it was, and that the person would be less pleased than they were. In Ohio, researchers showed hundreds of people different apologies and asked which ones worked. Owning up mattered most. Offering to fix it came second. Asking for forgiveness mattered least. Those were made-up situations read from a page, so do not lean on the ranking too hard. But it fits what most of us know from the receiving end.
+Researchers in Chicago asked people to write a letter of thanks and to guess how it would be received. The writers thought that it would be more awkward than it was, and that the person would be less pleased than they were. In Ohio, researchers showed hundreds of people different apologies and asked which ones worked. Owning up mattered most. Offering to fix it came second. Asking for forgiveness mattered least. Those were made-up situations read from a page, so do not lean on the ranking too hard.
 
 ## Where this comes from
 
 **[Undervaluing Gratitude](https://pubmed.ncbi.nlm.nih.gov/29949445/)**, Psychological Science, 2018 (abstract). “overestimated how awkward recipients would feel, and underestimated how positive recipients would feel” Amit Kumar and Nicholas Epley, 2018.
 
-**[The 6 elements of an effective apology, according to science](https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/)**, Ohio State News, 12 April 2016. “Our findings showed that the most important component is an acknowledgment of responsibility.” Roy Lewicki, about a study in 2016 with Robert Lount and Beth Polin. They counted six parts. My five leave out asking for forgiveness, make the explanation optional, and add what it cost the other person.
+**[The 6 elements of an effective apology, according to science](https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/)**, Ohio State News, 12 April 2016. “Our findings showed that the most important component is an acknowledgment of responsibility.” Roy Lewicki, about a study in 2016 with Robert Lount and Beth Polin. They counted six parts. My five leave out asking for forgiveness, and add what it cost the other person.
 
-**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Remind yourself daily of things you are grateful for. Be specific.” The institute means a private list. It works out loud as well.
+**[Caring for Your Mental Health](https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health)**, US National Institute of Mental Health. “Remind yourself daily of things you are grateful for. Be specific.”
 
 ## Check yourself
 
@@ -176,7 +178,7 @@ Five to ten minutes a day. The next card waits until you want it.
 | 4 | Read With a real person. | Which two small words spoil an apology? | Write a thank-you on paper, and give it or post it. |
 | 5 | Read Today. | Unit 4: how do you say back a guess? | Swap one "sorry" for a "thank you" today. |
 | 6 | Read the answers to Your turn. | Which part does an apology need after "I'm sorry"? | Check yourself, with the chapter closed. |
-| 7 | Nothing new today. | Go back to any question that tripped you up. | If an apology is owed, say it. If not, ring one of your three stars. |
+| 7 | Nothing new today. | Go back to any question that tripped you up. | If an apology is truly yours to owe, and it is safe, say it. If not, ring one of your stars. |
 
 ## Next
 

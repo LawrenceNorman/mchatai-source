@@ -26,6 +26,8 @@ GUIDE_DIR = LEARNING / "guides" / "people"
 BLIND_CACHE = LEARNING / "tools" / ".cache" / "blind-people-1.json"
 MADE = "Made from learning/courses/people-1/course.json by learning/courses/people-1/tools/build.py. Do not edit."
 LETTERS = "ABCD"
+AUDIOBOOK = "staying-close-1-en"     # its Library item: chapter n is unit n
+AUDIO_MINUTES = [10, 10, 11, 10, 10, 11, 11, 10, 11, 10, 11, 10, 11]     # the published tracks, unit 1 first
 
 
 def load():
@@ -129,7 +131,12 @@ def materials(course):
         out.append({"id": f"{course['id']}-{unit['id']}-quiz", "kind": "quiz",
                     "title": f"Check yourself: unit {unit['order']}", "where": f"{base}/quiz.json",
                     "covers": [i["id"] for i in unit["ideas"] if "habit" not in i.get("x", {})],
-                    "role": "tests", "level": course["level"], "minutes": 5})
+                    "role": "tests", "level": course["level"], "minutes": 5,
+                    "x": {"set": f"{course['id']}-{unit['id']}"}})      # the Mac opens a missed question by its set
+        out.append({"id": f"{course['id']}-{unit['id']}-audio", "kind": "audio",
+                    "title": f"{course['title']}, unit {unit['order']}, read aloud",
+                    "where": f"library:{AUDIOBOOK}?chapter={unit['order']}", "covers": covers, "role": "teaches",
+                    "level": course["level"], "minutes": AUDIO_MINUTES[unit["order"] - 1]})
         for r in unit["sections"]["from"]:
             ideas = by_source.setdefault(r["source"], [])
             ideas.extend(i for i in r["ideas"] if i not in ideas)

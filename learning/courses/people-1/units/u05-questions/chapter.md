@@ -114,7 +114,7 @@ Nora lives in 4B. She now knows something about her own flat that she did not kn
 
 Ask three follow-up questions in one conversation this week. A short one will do: a hallway, a lift, the first five minutes of a visit. Start with one open question, then let their words give you the rest.
 
-Afterwards, see if you can remember one thing that you did not know before. That is all the marking there is.
+Afterwards, see if you can remember one thing that you did not know before. That is all the marking there is. If someone speaks of suicide, stop practising and call or text 988 (United States); if there is danger now, 911.
 
 ## Today
 
